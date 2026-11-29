@@ -283,18 +283,7 @@
       "today": "Bugün",
       "daysLeft": "{days} gün kaldı"
     },
-    "trendVsLastWeek": "vs geçen hafta",
-    "profileCard": {
-      "roles": "Rol",
-      "permissions": "İzin",
-      "sessions": "Oturum",
-      "editProfile": "Profili Düzenle",
-      "myRoles": "Rollerim",
-      "viewAllRoles": "Tüm rolleri görüntüle",
-      "system": "Sistem",
-      "more": "+{count} daha",
-      "defaultName": "Kullanıcı"
-    }
+    "trendVsLastWeek": "vs geçen hafta"
   },
   "paymentMethodTypes": {
     "cash": "Nakit",

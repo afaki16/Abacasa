@@ -283,18 +283,7 @@
       "today": "Today",
       "daysLeft": "{days} day left | {days} days left"
     },
-    "trendVsLastWeek": "vs last week",
-    "profileCard": {
-      "roles": "Roles",
-      "permissions": "Permissions",
-      "sessions": "Sessions",
-      "editProfile": "Edit Profile",
-      "myRoles": "My roles",
-      "viewAllRoles": "View all roles",
-      "system": "System",
-      "more": "+{count} more",
-      "defaultName": "User"
-    }
+    "trendVsLastWeek": "vs last week"
   },
   "paymentMethodTypes": {
     "cash": "Cash",
