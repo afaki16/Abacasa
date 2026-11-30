@@ -1,6 +1,6 @@
 <template>
   <UiCard elevation="0" border>
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">
+    <div class="ui-card-title">
       <div class="flex items-center gap-2">
         <span>{{ t('budgets.overviewTitle', { month: formatMonth(report.year, report.month) }) }}</span>
         <div class="flex-1" />

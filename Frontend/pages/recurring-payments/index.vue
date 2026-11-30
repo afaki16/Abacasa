@@ -1,29 +1,20 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('recurringPayments.title') }]"
-    />
+  <div class="ab-row rp-head">
+    <div class="ab-seg">
+      <button type="button" class="ab-seg__btn" :class="{ 'ab-seg__btn--on': tab === 'period' }" @click="tab = 'period'">{{ t('recurringPayments.tabs.period') }}</button>
+      <button type="button" class="ab-seg__btn" :class="{ 'ab-seg__btn--on': tab === 'plans' }" @click="tab = 'plans'">{{ t('recurringPayments.tabs.plans') }}</button>
+    </div>
+    <span class="ab-spacer" />
+    <button v-if="canCreatePlan" type="button" class="ab-btn ab-btn--outline" @click="addPlan"><AbIcon name="add" />{{ t('recurringPayments.addPlan') }}</button>
   </div>
-
-  <PageHero
-    icon="mdi-calendar-sync"
-    :title="t('recurringPayments.title')"
-    :subtitle="t('recurringPayments.subtitle')"
-  />
-
-  <UiTabs v-model="tab" color="primary" class="mb-4">
-    <UiTab value="period">{{ t('recurringPayments.tabs.period') }}</UiTab>
-    <UiTab value="plans">{{ t('recurringPayments.tabs.plans') }}</UiTab>
-  </UiTabs>
 
   <!-- Sekme her açılışta yeniden yüklenir; planlardaki değişiklik dönem sekmesine yansır -->
   <RecurringPaymentOccurrences v-if="tab === 'period'" />
-  <RecurringPaymentPlans v-else />
+  <RecurringPaymentPlans v-else ref="plansRef" />
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from "vue";
+import { ref, computed, nextTick } from "vue";
 import RecurringPaymentOccurrences from "~/components/RecurringPayments/RecurringPaymentOccurrences.vue";
 import RecurringPaymentPlans from "~/components/RecurringPayments/RecurringPaymentPlans.vue";
 
@@ -43,4 +34,18 @@ useHead({
 //#endregion
 
 const tab = ref<"period" | "plans">("period");
+
+// "Plan ekle": Planlar sekmesine geçip ekleme çekmecesini açar
+const { hasPermission } = useAuth();
+const canCreatePlan = computed(() => hasPermission("RecurringPayments.Create"));
+const plansRef = ref<InstanceType<typeof RecurringPaymentPlans> | null>(null);
+const addPlan = async () => {
+  tab.value = "plans";
+  await nextTick();
+  plansRef.value?.openCreateDialog();
+};
 </script>
+
+<style scoped>
+.rp-head { margin-bottom: 16px; }
+</style>

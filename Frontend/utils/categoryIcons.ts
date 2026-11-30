@@ -64,3 +64,20 @@ export function categoryMdiIcon(icon: string | null | undefined, name?: string |
   }
   return CATEGORY_ICON_MDI.category
 }
+
+// Web tasarımındaki ikon ailesi (Material Symbols Rounded, AbIcon). Anahtarlar çoğunlukla aynı ad;
+// bu ailede olmayanlar karşılığıyla değişir.
+const SYMBOL_ALIASES: Record<string, string> = {
+  'smartphone': 'phone_android',
+  'card-giftcard': 'redeem',
+}
+
+/** Kategorinin Material Symbols adı: seçilen ikon, yoksa addan tahmin, o da yoksa genel ikon. */
+export function categorySymbol(icon: string | null | undefined, name?: string | null): string {
+  let key = icon && CATEGORY_ICON_MDI[icon] ? icon : null
+  if (!key) {
+    const lower = ` ${(name ?? '').toLocaleLowerCase('tr-TR')} `
+    key = GUESSES.find(([words]) => words.some((w) => lower.includes(w)))?.[1] ?? 'category'
+  }
+  return SYMBOL_ALIASES[key] ?? key
+}

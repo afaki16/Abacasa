@@ -1,179 +1,122 @@
 <template>
-  <!-- Başlık: hane adı -->
-  <div class="flex items-center flex-wrap gap-2 mb-4">
-    <UiIcon icon="mdi-home-heart" :size="28" />
-    <h1 class="text-[1.5rem] leading-[2rem] font-bold mb-0">{{ household?.name ?? $t('household.fallbackName') }}</h1>
-    <UiBtn v-if="canUpdateHousehold" icon="mdi-pencil" size="small" variant="text" :title="$t('common.edit')" @click="openRename" />
-    <div class="flex-1" />
-    <span v-if="household" class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal text-black/60 dark:text-white/70">{{ $t('household.memberCount', { count: household.memberCount }, household.memberCount) }}</span>
-    <UiBtn
-      v-if="canUpdateHousehold"
-      size="small"
-      variant="tonal"
-      prepend-icon="mdi-microsoft-excel"
-      :loading="exporting"
-      :disabled="exporting"
-      @click="exportHousehold"
-    >
-      {{ $t('household.export') }}
-    </UiBtn>
-  </div>
-
-  <!-- Üyeler -->
-  <UiCard elevation="0" border class="mb-6">
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-bold">{{ $t('household.members.title') }}</div>
-    <table v-stack-table class="ui-table ui-table--comfortable">
-      <thead>
-        <tr>
-          <th>{{ $t('household.members.name') }}</th>
-          <th>{{ $t('household.email') }}</th>
-          <th>{{ $t('household.role') }}</th>
-          <th>{{ $t('household.linkedPerson') }}</th>
-          <th>{{ $t('household.members.joinedAt') }}</th>
-          <th class="!text-right">{{ $t('dataTable.actions') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="m in members" :key="m.membershipId">
-          <td>
-            {{ m.fullName }}
-            <span v-if="m.isCurrentUser" class="text-black/60 dark:text-white/70">{{ $t('household.members.you') }}</span>
-          </td>
-          <td>{{ m.email }}</td>
-          <td>
-            <UiChip size="small" :color="m.role === 'Admin' ? 'primary' : undefined" variant="tonal">{{ getRoleLabel(m.role) }}</UiChip>
-          </td>
-          <td>{{ m.personName ?? '—' }}</td>
-          <td>{{ formatDisplayDate(m.joinedAt) }}</td>
-          <td class="!text-right whitespace-nowrap">
-            <UiBtn v-if="canUpdateMembers" icon="mdi-account-edit" size="x-small" variant="text" :title="$t('household.members.roleAndPerson')" @click="openMemberEdit(m)" />
-            <UiBtn
-              v-if="canDeleteMembers && !m.isCurrentUser"
-              icon="mdi-account-remove"
-              size="x-small"
-              variant="text"
-              color="error"
-              :title="$t('household.members.remove')"
-              @click="memberToRemove = m"
-            />
-            <UiBtn v-if="m.isCurrentUser" size="small" variant="text" color="error" @click="leaveDialog = true">{{ $t('household.leave.title') }}</UiBtn>
-          </td>
-        </tr>
-        <tr v-if="!members.length">
-          <td colspan="6" class="text-black/60 dark:text-white/70">{{ $t('household.members.empty') }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </UiCard>
-
-  <!-- Modüller (yalnızca yönetici: Household.Update) -->
-  <UiCard v-if="canUpdateHousehold" elevation="0" border class="mb-6">
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-bold">{{ $t('household.modules.title') }}</div>
-    <div class="ui-card-text">
-      <div class="toggle-card">
-        <div>
-          <span class="toggle-card-title">{{ $t('household.modules.donationExtras') }}</span>
-          <span class="toggle-card-sub">{{ $t('household.modules.donationExtrasHint') }}</span>
+  <div class="hh">
+    <div class="hh-main">
+      <!-- Üyeler -->
+      <section class="ab-card ab-card--scroll">
+        <div class="hh-table">
+          <div class="ab-card__head ab-card__head--pad">
+            <h2 class="ab-card__title hh-title">
+              {{ $t('household.membersOf', { name: household?.name ?? $t('household.fallbackName') }) }}
+              <button v-if="canUpdateHousehold" type="button" class="ab-icon-btn ab-icon-btn--row" :title="$t('household.rename.title')" @click="openRename"><AbIcon name="edit" :size="18" /></button>
+            </h2>
+            <button v-if="canCreateMembers" type="button" class="ab-btn ab-btn--primary" @click="openInvite"><AbIcon name="person_add" />{{ $t('household.invitations.sendInvite') }}</button>
+          </div>
+          <div class="ab-table hh-members">
+            <div class="ab-table__head">
+              <span>{{ $t('household.members.member') }}</span>
+              <span>{{ $t('household.linkedPerson') }}</span>
+              <span>{{ $t('household.role') }}</span>
+              <span />
+            </div>
+            <div v-for="m in members" :key="m.membershipId" class="ab-table__row hh-row">
+              <span class="ab-cell-icon">
+                <span class="ab-avatar">{{ initials(m.fullName) }}</span>
+                <span class="ab-list__main">
+                  <span class="ab-list__title">{{ m.fullName }}<span v-if="m.isCurrentUser" class="ab-muted">&nbsp;{{ $t('household.members.you') }}</span></span>
+                  <span class="ab-list__meta ab-cell-trunc">{{ m.email }}</span>
+                </span>
+              </span>
+              <span class="ab-cell-muted ab-cell-trunc">{{ m.personName ?? $t('household.noLinkedPerson') }}</span>
+              <span><span class="ab-badge" :class="m.role === 'Admin' ? 'ab-badge--pri' : 'ab-badge--tq'">{{ getRoleLabel(m.role) }}</span></span>
+              <span class="ab-cell-actions">
+                <button v-if="canUpdateMembers" type="button" class="ab-icon-btn ab-icon-btn--row" :title="$t('household.members.roleAndPerson')" @click="openMemberEdit(m)"><AbIcon name="manage_accounts" /></button>
+                <button v-if="canDeleteMembers && !m.isCurrentUser" type="button" class="ab-icon-btn ab-icon-btn--row ab-icon-btn--danger" :title="$t('household.members.remove')" @click="memberToRemove = m"><AbIcon name="person_remove" /></button>
+              </span>
+            </div>
+            <div v-if="!members.length" class="hh-empty">{{ $t('household.members.empty') }}</div>
+          </div>
         </div>
-        <UiSwitch
-          :model-value="donationExtras"
-          color="primary"
-          hide-details
-          :disabled="savingModules"
-          :aria-label="$t('household.modules.donationExtras')"
-          @update:model-value="toggleDonationExtras"
-        />
-      </div>
-    </div>
-  </UiCard>
+      </section>
 
-  <!-- Davetler -->
-  <UiCard v-if="canReadMembers" elevation="0" border>
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-bold">
-      <div class="flex items-center">
-        {{ $t('household.invitations.title') }}
-        <div class="flex-1" />
-        <UiBtn v-if="canCreateMembers" color="primary" size="small" prepend-icon="mdi-email-plus" @click="openInvite">{{ $t('household.invitations.invite') }}</UiBtn>
-      </div>
+      <!-- Davetler -->
+      <section v-if="canReadMembers && invitations.length" class="ab-card">
+        <div class="ab-card__head ab-card__head--pad"><h2 class="ab-card__title">{{ $t('household.invitations.title') }}</h2></div>
+        <div v-for="i in invitations" :key="i.id" class="ab-list__row hh-invite">
+          <AbIcon :name="i.status === 'Accepted' ? 'mark_email_read' : 'schedule_send'" :size="22" color="var(--ab-ink2)" />
+          <span class="ab-list__main">
+            <span class="ab-list__title ab-cell-trunc">{{ i.email }}</span>
+            <span class="ab-list__meta">
+              {{ getRoleLabel(i.role) }}<template v-if="i.personName"> · {{ i.personName }}</template> · {{ $t('household.invitations.expiresOn', { date: formatDisplayDate(i.expiresAt) }) }}
+            </span>
+          </span>
+          <span class="ab-badge" :class="statusBadge(i.status)">{{ invitationStatusLabel(i.status) }}</span>
+          <button
+            v-if="canCreateMembers && (i.status === 'Pending' || i.status === 'Expired')"
+            type="button"
+            class="ab-btn ab-btn--text ab-btn--sm"
+            :disabled="busyInvitationId === i.id"
+            @click="resend(i)"
+          >{{ $t('household.invitations.resend') }}</button>
+          <button v-if="canDeleteMembers && i.status === 'Pending'" type="button" class="ab-btn ab-btn--danger-text ab-btn--sm" @click="invitationToRevoke = i">{{ $t('household.invitations.cancelInvite') }}</button>
+        </div>
+      </section>
     </div>
-    <table v-stack-table class="ui-table ui-table--comfortable">
-      <thead>
-        <tr>
-          <th>{{ $t('household.email') }}</th>
-          <th>{{ $t('household.role') }}</th>
-          <th>{{ $t('household.linkedPerson') }}</th>
-          <th>{{ $t('household.invitations.status') }}</th>
-          <th>{{ $t('household.invitations.expiresAt') }}</th>
-          <th class="!text-right">{{ $t('dataTable.actions') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="i in invitations" :key="i.id">
-          <td>{{ i.email }}</td>
-          <td>{{ getRoleLabel(i.role) }}</td>
-          <td>{{ i.personName ?? '—' }}</td>
-          <td>
-            <UiChip size="small" variant="tonal" :color="statusColor(i.status)">{{ invitationStatusLabel(i.status) }}</UiChip>
-          </td>
-          <td>{{ formatDisplayDate(i.expiresAt) }}</td>
-          <td class="!text-right whitespace-nowrap">
-            <UiBtn
-              v-if="canCreateMembers && (i.status === 'Pending' || i.status === 'Expired')"
-              size="small"
-              variant="text"
-              :loading="busyInvitationId === i.id"
-              @click="resend(i)"
-            >
-              {{ $t('household.invitations.resend') }}
-            </UiBtn>
-            <UiBtn v-if="canDeleteMembers && i.status === 'Pending'" size="small" variant="text" color="error" @click="invitationToRevoke = i">
-              {{ $t('common.cancel') }}
-            </UiBtn>
-          </td>
-        </tr>
-        <tr v-if="!invitations.length">
-          <td colspan="6" class="text-black/60 dark:text-white/70">{{ $t('household.invitations.empty') }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </UiCard>
 
-  <!-- Haneyi sil (eski outlined + color="error" görünümü: çerçeve ve başlık hata renginde) -->
-  <UiCard v-if="canDeleteHousehold" elevation="0" border class="danger-card mt-6">
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-bold">{{ $t('household.delete.title') }}</div>
-    <div class="ui-card-text">
-      <p class="mb-4 text-black/[0.87] dark:text-white/[0.87]">
-        {{ $t('household.delete.hint') }}
-      </p>
-      <UiForm @submit="removeHousehold">
-        <div class="ui-row ui-row--dense">
-          <div class="ui-col ui-col-12 ui-col-sm-6">
+    <div class="hh-side">
+      <!-- Ek modüller (yalnızca yönetici: Household.Update) -->
+      <section v-if="canUpdateHousehold" class="ab-card">
+        <div class="ab-card__head ab-card__head--pad hh-side__head"><h2 class="ab-card__title">{{ $t('household.modules.title') }}</h2></div>
+        <button type="button" class="hh-module" :disabled="savingModules" :aria-pressed="donationExtras" @click="toggleDonationExtras(!donationExtras)">
+          <span class="ab-list__main">
+            <span class="ab-list__title">{{ $t('household.modules.donationExtras') }}</span>
+            <span class="hh-module__desc">{{ $t('household.modules.donationExtrasHint') }}</span>
+          </span>
+          <span class="ab-toggle" :class="{ 'ab-toggle--on': donationExtras }" />
+        </button>
+      </section>
+
+      <!-- Hane işlemleri -->
+      <section class="ab-card ab-actions">
+        <button v-if="canUpdateHousehold" type="button" class="ab-action" :disabled="exporting" @click="exportHousehold">
+          <AbIcon name="download" :size="22" /><span class="ab-spacer">{{ $t('household.exportDesign') }}</span>
+        </button>
+        <button type="button" class="ab-action ab-action--danger" @click="leaveDialog = true">
+          <AbIcon name="logout" :size="22" />{{ $t('household.leave.title') }}
+        </button>
+        <button v-if="canDeleteHousehold" type="button" class="ab-action ab-action--danger" @click="showDelete = !showDelete">
+          <AbIcon name="delete_forever" :size="22" /><span class="ab-spacer">{{ $t('household.delete.title') }}</span>
+          <span class="ab-badge ab-badge--pri ab-badge--sm">{{ $t('household.adminOnly') }}</span>
+        </button>
+        <!-- Haneyi sil: hane adı ve şifre ile onay -->
+        <div v-if="canDeleteHousehold && showDelete" class="hh-delete">
+          <p class="hh-delete__hint">{{ $t('household.delete.hint') }}</p>
+          <UiForm @submit="removeHousehold">
             <UiTextField
               v-model="deleteConfirmName"
               :label="$t('household.delete.confirmName')"
               :placeholder="household?.name"
               density="compact"
+              class="mb-3"
               :disabled="deleting"
             />
-          </div>
-          <div class="ui-col ui-col-12 ui-col-sm-6">
             <UiTextField
               v-model="deletePassword"
               :label="$t('account.delete.password')"
               type="password"
               autocomplete="current-password"
               density="compact"
+              class="mb-3"
               :disabled="deleting"
             />
-          </div>
+            <div v-if="deleteErrors.length" class="ab-note ab-note--err mb-3">
+              <div v-for="(e, idx) in deleteErrors" :key="idx">{{ e }}</div>
+            </div>
+            <button type="submit" class="ab-btn ab-btn--danger" :disabled="deleting || !canConfirmDelete">{{ $t('household.delete.submit') }}</button>
+          </UiForm>
         </div>
-        <UiAlert v-if="deleteErrors.length" type="error" variant="tonal" density="compact" class="mb-3">
-          <div v-for="(e, idx) in deleteErrors" :key="idx">{{ e }}</div>
-        </UiAlert>
-        <UiBtn type="submit" color="error" :loading="deleting" :disabled="!canConfirmDelete">{{ $t('household.delete.submit') }}</UiBtn>
-      </UiForm>
+      </section>
     </div>
-  </UiCard>
+  </div>
 
   <!-- Hane adı -->
   <UiDialog v-model="renameDialog" max-width="440">
@@ -367,8 +310,20 @@ const requiredRule = (label: string) => (v: string) => !!v?.trim() || t('househo
 const maxRule = (label: string, max: number) => (v: string) => (v ?? '').trim().length <= max || t('household.rules.max', { label, max })
 const emailRule = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v ?? '') || t('household.rules.email')
 
-const statusColor = (status: InvitationStatus) =>
-  status === 'Pending' ? 'warning' : status === 'Accepted' ? 'success' : undefined
+const statusBadge = (status: InvitationStatus) =>
+  status === 'Pending' ? 'ab-badge--warn' : status === 'Accepted' ? 'ab-badge--ok' : ''
+
+// Avatar baş harfleri (ad + soyad)
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toLocaleUpperCase())
+    .join('')
+
+// "Haneyi sil" satırına basınca onay formu açılır
+const showDelete = ref(false)
 
 // Kişi listesi: başka üyeliğe bağlı olmayanlar (düzenlenen üyenin kendi kişisi listede kalır)
 const personItemsFor = (ownPersonId?: number | null) => {
@@ -608,10 +563,34 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.danger-card {
-  border-color: rgb(var(--color-error));
+.hh { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.hh-main { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.hh-side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.hh-table { min-width: 600px; }
+.hh-title { display: flex; align-items: center; gap: 4px; flex: 1; }
+.hh-members { --ab-cols: minmax(220px, 2fr) minmax(140px, 1fr) 110px 84px; --ab-table-min: 600px; }
+.hh-members .ab-table__head { border-top: 1px solid var(--ab-bd); height: 38px; }
+.hh-row { min-height: 60px; }
+.hh-empty { padding: 20px 18px; font: 500 14px Inter, sans-serif; color: var(--ab-ink2); border-top: 1px solid var(--ab-bd); }
+.hh-invite { min-height: 56px; flex-wrap: wrap; padding-top: 6px; padding-bottom: 6px; }
+.hh-invite:hover { background: transparent; }
+.hh-side__head { padding-bottom: 6px; }
+.hh-module {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 18px;
+  border: none;
+  border-top: 1px solid var(--ab-bd);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ab-ink);
 }
-.danger-card > .ui-card-title {
-  color: rgb(var(--color-error));
-}
+.hh-module:disabled { cursor: wait; opacity: 0.7; }
+.hh-module__desc { font: 400 13px Inter, sans-serif; color: var(--ab-ink2); }
+.hh-delete { padding: 14px 18px 18px; border-top: 1px solid var(--ab-bd); }
+.hh-delete__hint { margin: 0 0 12px; font: 400 13px/1.5 Inter, sans-serif; color: var(--ab-ink2); }
 </style>

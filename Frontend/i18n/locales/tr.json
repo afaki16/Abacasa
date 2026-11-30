@@ -24,15 +24,17 @@
     "ok": "Tamam",
     "totalRecords": "Toplam kayıt",
     "fullscreen": "Tam ekran",
-    "exitFullscreen": "Tam ekranı kapat"
+    "exitFullscreen": "Tam ekranı kapat",
+    "all": "Tümü",
+    "exportExcel": "Excel’e aktar"
   },
   "auth": {
-    "login": "Giriş Yap",
+    "login": "Giriş yap",
     "logout": "Çıkış Yap",
-    "email": "E-posta Adresi",
+    "email": "E-posta",
     "password": "Şifre",
-    "rememberMe": "Beni Hatırla",
-    "forgotPassword": "Şifremi Unuttum",
+    "rememberMe": "Beni hatırla",
+    "forgotPassword": "Şifremi unuttum",
     "noAccount": "Hesabınız yok mu?",
     "createAccount": "Hesap Oluştur",
     "brandBadge": "Güvenli Platform",
@@ -54,14 +56,14 @@
     "phoneLabel": "Telefon Numarası (Opsiyonel)",
     "confirmPasswordLabel": "Şifreyi Onayla",
     "passwordStrength": "Şifre Gücü",
-    "createAccountTitle": "Hesap Oluştur",
+    "createAccountTitle": "Hesap oluştur",
     "createAccountSubtitle": "Bize bugün katılın ve başlayın",
     "agreeTo": "Şunu kabul ediyorum:",
     "and": "ve",
     "termsOfService": "Hizmet Şartları",
     "privacyPolicy": "Gizlilik Politikası",
     "alreadyHaveAccount": "Zaten hesabınız var mı?",
-    "signIn": "Giriş Yap",
+    "signIn": "Giriş yap",
     "pageTitleRegister": "Hesap Oluştur - Abacasa",
     "strengthWeak": "Zayıf",
     "strengthFair": "Orta",
@@ -73,7 +75,7 @@
     "sendResetLink": "Bağlantı Gönder",
     "resetLinkSent": "Bu e-posta adresi kayıtlıysa şifre sıfırlama bağlantısı gönderdik. Lütfen gelen kutunuzu kontrol edin.",
     "tooManyRequests": "Çok fazla deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.",
-    "backToLogin": "Giriş Sayfasına Dön",
+    "backToLogin": "Girişe dön",
     "resetPasswordTitle": "Yeni Şifre Belirle",
     "resetPasswordSubtitle": "Hesabınız için yeni bir şifre belirleyin",
     "newPasswordLabel": "Yeni Şifre",
@@ -161,10 +163,22 @@
       "mustAcceptTerms": "Kullanım koşullarını kabul etmelisiniz",
       "mustAcknowledgePrivacy": "Aydınlatma metnini okuduğunuzu onaylamalısınız",
       "failed": "Kayıt tamamlanamadı",
-      "householdPlaceholder": "Örn. Fakı Hanesi"
+      "householdPlaceholder": "Örn. Fakı Hanesi",
+      "designSubtitle": "İlk haneni de birlikte kuralım."
     },
     "metaDescriptionRegister": "Abacasa hesabınızı oluşturun",
-    "accountDeleted": "Hesabınız silindi."
+    "accountDeleted": "Hesabınız silindi.",
+    "loginTitle": "Giriş yap",
+    "loginSubtitle": "Hanenin bütçesine kaldığın yerden devam et.",
+    "signUp": "Kayıt ol",
+    "shell": {
+      "headline": "Hanenin bütçesi, birlikte ve tek yerde.",
+      "lead": "Harcamaları, sabit ödemeleri, bağışları ve borçları ailece aynı anda takip et.",
+      "sampleTitle": "{month} · Dönem toplamı",
+      "sampleHousehold": "Yılmaz Ailesi",
+      "sampleRent": "Kira",
+      "sampleMarket": "Haftalık market"
+    }
   },
   "sidebar": {
     "context": {
@@ -177,7 +191,7 @@
       "empty": "Hane bulunamadı"
     },
     "menu": {
-      "dashboard": "Anasayfa",
+      "dashboard": "Özet",
       "userManagement": "Kullanıcı Yönetimi",
       "users": "Kullanıcılar",
       "tenants": "Haneler",
@@ -199,11 +213,13 @@
       "people": "Kişiler",
       "paymentMethods": "Ödeme araçları",
       "settings": "Ayarlar",
-      "profile": "Profil"
+      "profile": "Profil",
+      "exchangeRates": "Döviz kurları",
+      "system": "Sistem"
     },
     "actions": {
       "support": "Destek",
-      "logout": "Çıkış Yap"
+      "logout": "Çıkış yap"
     },
     "brand": {
       "tagline": "Güvenli Kimlik Doğrulama Sistemi"
@@ -251,15 +267,22 @@
     "household": "Hane",
     "noRecords": "Kayıt yok",
     "cards": {
-      "periodTotal": "Dönem toplamı (yemek kartı hariç)",
+      "periodTotal": "Dönem toplamı",
       "periodBreakdown": "Harcama {expenses} · Bağış {donations} · Bekleyen {pending}",
       "unknownAmounts": "{count} kalemin tutarı belli değil",
       "recurring": "Sabit ödemeler",
       "recurringBreakdown": "Ödenen {paid} · Bekleyen {pending}",
-      "openDebt": "Açık borç (TL karşılığı)",
+      "openDebt": "Açık borç",
       "missingRate": "{currencies} kuru girilmemiş",
       "mealCard": "Yemek kartı",
-      "mealCardBreakdown": "Harcanan {spent} · Bekleyen {pending}"
+      "mealCardBreakdown": "Harcanan {spent} · Bekleyen {pending}",
+      "expenses": "Harcama",
+      "donations": "Bağış",
+      "pending": "Bekleyen",
+      "paid": "Ödenen",
+      "paidSuffix": "ödendi",
+      "mealCardExcluded": "Dönem toplamına dahil değil",
+      "mealCardSplit": "Harcanan {spent} · Bekleyen {pending}"
     },
     "byPaymentMethod": "Ödeme aracına göre",
     "byPerson": "Kişiye göre",
@@ -281,9 +304,20 @@
       "overdue": "Gecikti",
       "empty": "Yaklaşan ödeme yok",
       "today": "Bugün",
-      "daysLeft": "{days} gün kaldı"
+      "daysLeft": "{days} gün kaldı",
+      "all": "Tümü",
+      "allPaid": "Bu dönemin tüm sabit ödemeleri yapıldı.",
+      "daysLate": "{days} gün gecikti",
+      "amountUnknown": "tutar belli değil"
     },
-    "trendVsLastWeek": "vs geçen hafta"
+    "trendVsLastWeek": "vs geçen hafta",
+    "breakdowns": "Kırılımlar",
+    "breakdownTabs": {
+      "category": "Kategori",
+      "paymentMethod": "Ödeme aracı",
+      "person": "Kişi"
+    },
+    "vehicleReminders": "Araç hatırlatmaları"
   },
   "paymentMethodTypes": {
     "cash": "Nakit",
@@ -561,7 +595,18 @@
     "superAdminRevokeHint": "Herhangi bir kullanıcıyı tüm cihazlarından çıkış yaptırabilirsiniz.",
     "selectUser": "Kullanıcı seçin",
     "searchUser": "İsim veya e-posta ile ara...",
-    "signOutUser": "Çıkış Yaptır"
+    "signOutUser": "Çıkış Yaptır",
+    "language": "Dil",
+    "languageHint": "Uygulamanın dili",
+    "theme": "Tema",
+    "themeHint": "Sistem seçilirse cihaz ayarını izler",
+    "themeLight": "Açık",
+    "themeDark": "Koyu",
+    "themeSystem": "Sistem",
+    "terms": "Kullanım koşulları",
+    "privacy": "Aydınlatma metni",
+    "version": "Abacasa web · Sürüm {version}",
+    "adminTitle": "Yönetim"
   },
   "permissions": {
     "title": "İzinler",
@@ -606,7 +651,10 @@
     "period": {
       "calendarMonth": "Takvim ayı",
       "statementPeriod": "Kart dönemi",
-      "creditCard": "Kredi kartı"
+      "creditCard": "Kredi kartı",
+      "mode": "Dönem türü",
+      "previous": "Önceki dönem",
+      "next": "Sonraki dönem"
     }
   },
   "budgets": {
@@ -680,7 +728,13 @@
     "deleteMessage": "{date} tarihli {amount} tutarındaki harcamayı silmek istediğinizden emin misiniz?",
     "form": {
       "descriptionPlaceholder": "Örn. Haftalık market alışverişi"
-    }
+    },
+    "clearFilters": "Filtreleri temizle",
+    "recordCount": "{count} kayıt",
+    "totalLabel": "Toplam",
+    "mealCardSeparate": "Yemek kartı (ayrı)",
+    "noMatch": "Bu filtrelerle kayıt yok",
+    "pageOf": "Sayfa {page} / {total}"
   },
   "donations": {
     "title": "Bağışlar",
@@ -707,7 +761,20 @@
       "foreignAmount": "Tutar ({currency})",
       "quantity": "Adet (çeyrek)",
       "amountInTry": "TL karşılığı: {amount}"
-    }
+    },
+    "fundDistributedNote": "Emanetten dağıtılan {amount} toplama girmez.",
+    "targetsTitle": "Bağış hedefleri · {year}",
+    "targetDone": "Tamamlandı",
+    "targetGiven": "Gerçekleşen {amount}",
+    "targetAmount": "Hedef {amount}",
+    "noTargets": "Bu yıl için hedef yok.",
+    "fundReceived": "Alındı {date}",
+    "fundOnHand": "Elde kalan",
+    "fundLine": "Alınan {got} · Dağıtılan {gave}",
+    "noOpenFunds": "Açık emanet yok.",
+    "modulesOff": "Hedefler ve emanetler kapalı. Hane ayarlarından açabilirsin.",
+    "records": "Bağış kayıtları",
+    "fromFund": "Emanetten"
   },
   "donationTargets": {
     "title": "Bağış hedefleri",
@@ -821,7 +888,15 @@
       "undoMessageDonation": "Oluşturulan bağış kaydı silinecek.",
       "undoMessageExpense": "Oluşturulan harcama kaydı silinecek.",
       "paymentSaved": "Ödeme kaydedildi",
-      "paymentUndone": "Ödeme geri alındı"
+      "paymentUndone": "Ödeme geri alındı",
+      "progress": "Dönem ilerlemesi · %{pct}",
+      "paidCount": "Ödenen · {count}",
+      "pendingCount": "Bekleyen · {count}",
+      "item": "Kalem",
+      "installmentOf": "{no} / {count} taksit",
+      "statusPaid": "Ödendi",
+      "statusLate": "Gecikti",
+      "markPaid": "Ödendi işaretle"
     },
     "plans": {
       "title": "Planlar",
@@ -851,7 +926,8 @@
       "nameRequired": "Ad alanı zorunludur",
       "dueDayRange": "Vade günü 1 ile 31 arasında olmalıdır",
       "installmentCountRange": "Taksit sayısı 2 ile 120 arasında olmalıdır"
-    }
+    },
+    "addPlan": "Plan ekle"
   },
   "categories": {
     "title": "Kategoriler",
@@ -951,7 +1027,13 @@
       "amountEur": "Tutar (€)",
       "amountTry": "Tutar (₺)",
       "positive": "0'dan büyük olmalıdır"
-    }
+    },
+    "creditorLine": "Alacaklı: {name}",
+    "remainingOf": "kalan · toplam {total}",
+    "partiesLine": "Alacaklı: {creditor} · Borçlu: {debtor}",
+    "paymentCount": "{count} ödeme",
+    "rateLine": "Kur {rate}",
+    "noPayments": "Henüz ödeme yok."
   },
   "exchangeRates": {
     "title": "Kurlar (elle)",
@@ -969,7 +1051,20 @@
     "asOfTitle": "{date} tarihinde geçerli kurlar",
     "asOfEmpty": "Bu tarih için kur yok",
     "manual": "Elle",
-    "useRate": "Kullan"
+    "useRate": "Kullan",
+    "pageTitle": "Döviz kurları - Abacasa",
+    "enterRate": "Kur gir",
+    "enterManually": "Elle gir",
+    "backToTcmb": "Merkez bankasına dön",
+    "previousDay": "Önceki gün",
+    "nextDay": "Sonraki gün",
+    "noRate": "Bu tarih için kur yok",
+    "sourceTcmb": "Merkez bankası",
+    "sourceTcmbOn": "Merkez bankası · {date}",
+    "sourceManual": "Elle girildi",
+    "sourceManualOn": "Elle girildi · {date}",
+    "goldUnit": "1 adet",
+    "pageHint": "Dolar ve euro için her gün merkez bankası (TCMB) döviz satış kuru alınır. Elle girdiğin kur, tarihi daha yeniyse ya da aynı günse onun yerine geçer. Çeyrek altın fiyatı elle girilir."
   },
   "ledger": {
     "title": "Yıllık tablo",
@@ -1029,7 +1124,15 @@
     "rows": {
       "category": "Harcamalar · {name}",
       "donations": "Bağışlar (plan dışı)"
-    }
+    },
+    "previousYear": "Önceki yıl",
+    "nextYear": "Sonraki yıl",
+    "kpi": {
+      "income": "Yıl geliri",
+      "expense": "Yıl gideri",
+      "net": "Yıl neti"
+    },
+    "pageNote": "Sabit ödemeler, harcamalar ve bağışlar kayıtlardan otomatik gelir; gelirler ve “elle” kalemleri bu tablodan düzenlenir."
   },
   "paymentMethods": {
     "title": "Ödeme araçları",
@@ -1095,7 +1198,8 @@
       "name": "Ad",
       "plate": "Plaka",
       "owner": "Sahip",
-      "type": "Tür"
+      "type": "Tür",
+      "operation": "İşlem"
     },
     "types": {
       "Car": "Otomobil",
@@ -1148,6 +1252,14 @@
       "updated": "İşlem güncellendi",
       "created": "İşlem eklendi",
       "deleted": "İşlem silindi"
+    },
+    "ownerLine": "Sahip: {name}",
+    "noOperations": "Bu araç için kayıtlı işlem yok.",
+    "badge": {
+      "late": "{days} gün gecikti",
+      "valid": "Geçerli",
+      "allValid": "Tarihler yolunda",
+      "inactive": "Pasif · hatırlatma yok"
     }
   },
   "ui": {
@@ -1219,7 +1331,8 @@
     "switchToLight": "Light moda geç",
     "switchToDark": "Dark moda geç",
     "defaultUserName": "Kullanıcı",
-    "noHousehold": "Hane yok"
+    "noHousehold": "Hane yok",
+    "addExpense": "Harcama ekle"
   },
   "household": {
     "roles": {
@@ -1244,7 +1357,8 @@
     "nameMax": "Hane adı en fazla 100 karakter olabilir",
     "switcher": {
       "select": "Hane seç",
-      "failed": "Haneye geçilemedi"
+      "failed": "Haneye geçilemedi",
+      "yourHouseholds": "Hanelerin"
     },
     "fallbackName": "Hane",
     "memberCount": "{count} üye",
@@ -1269,7 +1383,8 @@
       "editSubtitle": "Hanedeki rolü ve bağlı kişi",
       "removeTitle": "Üyeyi çıkar",
       "removeConfirm": "{name} haneden çıkarılsın mı?",
-      "updateFailed": "Üye güncellenemedi"
+      "updateFailed": "Üye güncellenemedi",
+      "member": "Üye"
     },
     "leave": {
       "title": "Haneden ayrıl",
@@ -1299,7 +1414,10 @@
       "emailNotSent": "Davet oluşturuldu ama e-posta gönderilemedi; yeniden göndermeyi deneyin",
       "sent": "Davet gönderildi",
       "resent": "Davet yeniden gönderildi",
-      "createFailed": "Davet oluşturulamadı"
+      "createFailed": "Davet oluşturulamadı",
+      "sendInvite": "Davet gönder",
+      "expiresOn": "Son gün {date}",
+      "cancelInvite": "İptal et"
     },
     "delete": {
       "title": "Haneyi sil",
@@ -1312,7 +1430,11 @@
       "title": "Hane adını düzenle",
       "subtitle": "Hane adı tüm üyelere görünür.",
       "success": "Hane adı güncellendi"
-    }
+    },
+    "membersOf": "Üyeler · {name}",
+    "noLinkedPerson": "Bağlı kişi yok",
+    "exportDesign": "Hane verisini Excel olarak indir",
+    "adminOnly": "Yalnızca yönetici"
   },
   "legal": {
     "consent": {
@@ -1433,7 +1555,9 @@
       "hours": "{n} saat",
       "minutes": "{n} dakika",
       "lessThanMinute": "< 1 dakika"
-    }
+    },
+    "logoutTitle": "Çıkış yapılsın mı?",
+    "logoutConfirm": "Bu cihazdaki oturumun kapanır."
   },
   "currencies": {
     "try": "TL",

@@ -1,20 +1,5 @@
 <template>
-  <!-- Breadcrumb -->
-    <div class="mb-6">
-      <BreadCrumb :items="[
-        { text: t('common.home'), to: '/' },
-        { text: t('roles.title') }
-      ]" />
-    </div>
-
      <!-- DataTable -->
-     <PageHero
-       icon="mdi-shield-account-outline"
-       :title="t('roles.title')"
-       :subtitle="t('roles.subtitle')"
-       :count="totalCount"
-     />
-
      <BaseDataTable
        :hide-page-header="true"
       :items="items"

@@ -80,7 +80,7 @@ onBeforeUnmount(() => document.documentElement.classList.remove('ui-dialog-open'
   align-items: center;
   justify-content: center;
 }
-.ui-dialog__scrim { position: absolute; inset: 0; background: rgba(33, 33, 33, 0.46); }
+.ui-dialog__scrim { position: absolute; inset: 0; background: var(--ab-scrim); }
 .ui-dialog__panel {
   position: relative;
   max-height: calc(100% - 48px);

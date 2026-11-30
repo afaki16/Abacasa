@@ -1,11 +1,4 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('budgets.title') }]"
-    />
-  </div>
-
   <!-- Ay seçici ve bütçe ekleme -->
   <div class="flex items-center mb-4 gap-2">
     <UiBtn icon="mdi-chevron-left" variant="text" :disabled="isLoading" :title="t('budgets.previousMonth')" @click="shift(-1)" />
@@ -25,7 +18,7 @@
 
   <!-- Bütçe kayıtları -->
   <UiCard elevation="0" border>
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('budgets.recordsTitle') }}</div>
+    <div class="ui-card-title">{{ t('budgets.recordsTitle') }}</div>
     <div class="overflow-x-auto"><table v-stack-table class="ui-table ui-table--compact">
       <thead>
         <tr>

@@ -51,43 +51,21 @@
             <hr class="ui-divider" />
           </template>
 
-          <!-- MODERN VARIANT -->
+          <!-- Web tasarımı: sade başlık (ad, isteğe bağlı alt başlık, kapat) -->
           <template v-else>
             <div class="drawer-header-modern">
-              <!-- Aurora gradient glow (dekoratif) -->
-              <div class="drawer-header-modern__glow" aria-hidden="true"></div>
-
-              <div class="drawer-header-modern__content">
-                <!-- Sol: Avatar/Icon Badge -->
-                <div v-if="icon" class="drawer-header-modern__avatar">
-                  <div class="drawer-header-modern__avatar-ring" aria-hidden="true"></div>
-                  <UiIcon :icon="icon" :size="28" />
-                </div>
-
-                <!-- Orta: Title + Subtitle -->
-                <div class="drawer-header-modern__text">
-                  <h2 class="drawer-header-modern__title">{{ title }}</h2>
-                  <p v-if="subtitle" class="drawer-header-modern__subtitle">{{ subtitle }}</p>
-                </div>
-
-                <!-- Sağ: Actions -->
-                <div class="drawer-header-modern__actions">
-                  <button
-                    class="drawer-header-modern__action-btn drawer-fullscreen-btn"
-                    :title="isFullscreen ? t('common.exitFullscreen') : t('common.fullscreen')"
-                    @click="toggleFullscreen"
-                  >
-                    <UiIcon :icon="isFullscreen ? 'mdi-fullscreen-exit' : 'mdi-fullscreen'" :size="18" />
-                  </button>
-                  <button
-                    class="drawer-header-modern__action-btn"
-                    :title="t('common.close')"
-                    @click="$emit('update:modelValue', false)"
-                  >
-                    <UiIcon icon="mdi-close" :size="18" />
-                  </button>
-                </div>
+              <div class="drawer-header-modern__text">
+                <h2 class="drawer-header-modern__title">{{ title }}</h2>
+                <p v-if="subtitle" class="drawer-header-modern__subtitle">{{ subtitle }}</p>
               </div>
+              <button
+                type="button"
+                class="drawer-header-modern__action-btn"
+                :title="t('common.close')"
+                @click="$emit('update:modelValue', false)"
+              >
+                <AbIcon name="close" :size="22" />
+              </button>
             </div>
           </template>
 
@@ -138,9 +116,11 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-const drawerWidth = ref(props.defaultWidth)
+// Tasarımdaki çekmece 460px; geniş formlar sürükleyerek büyütülebilir
+const DESIGN_WIDTH = 520
+const drawerWidth = ref(Math.min(props.defaultWidth, DESIGN_WIDTH))
 const isFullscreen = ref(false)
-const previousWidth = ref(props.defaultWidth)
+const previousWidth = ref(Math.min(props.defaultWidth, DESIGN_WIDTH))
 const isResizingActive = ref(false)
 const maxDrawerWidth = typeof window !== 'undefined' ? window.innerWidth * 0.9 : 1200
 
@@ -229,7 +209,7 @@ onUnmounted(() => {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--ab-scrim);
   z-index: 1500;
   display: flex;
   justify-content: flex-end;
@@ -237,11 +217,11 @@ onUnmounted(() => {
 
 .drawer-container {
   max-width: 90vw;
-  min-width: 400px;
+  min-width: min(400px, 100vw);
   height: 100vh;
-  background: rgb(var(--color-surface-container-lowest));
-  color: rgb(var(--color-on-surface));
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.2);
+  background: var(--ab-card);
+  color: var(--ab-ink);
+  box-shadow: -16px 0 40px rgba(11, 31, 77, 0.18);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -327,7 +307,7 @@ onUnmounted(() => {
 
 .drawer-content {
   flex: 1;
-  padding: 24px;
+  padding: 18px 20px;
   overflow-y: auto;
 }
 
@@ -371,130 +351,32 @@ onUnmounted(() => {
   transform: translateX(100%);
 }
 
-/* ==========================================
-   MODERN VARIANT — Drawer Header
-   ========================================== */
+/* Web tasarımı başlığı */
 .drawer-header-modern {
-  position: relative;
-  padding: 24px 28px 22px;
-  background: rgb(var(--color-surface-container-low));
-  border-bottom: 1px solid rgb(var(--color-outline-variant) / 0.4);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-/* Aurora glow — sol üstte yumuşak ışıma */
-.drawer-header-modern__glow {
-  position: absolute;
-  top: -40%;
-  left: -10%;
-  width: 60%;
-  height: 180%;
-  background: radial-gradient(
-    ellipse at center,
-    rgb(var(--color-primary) / 0.18) 0%,
-    rgb(var(--color-primary) / 0.08) 35%,
-    transparent 70%
-  );
-  filter: blur(40px);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.drawer-header-modern__content {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-/* Avatar (icon badge) */
-.drawer-header-modern__avatar {
-  position: relative;
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(var(--color-primary) / 0.15);
-  color: rgb(var(--color-primary));
-  box-shadow: 0 0 24px rgb(var(--color-primary) / 0.25);
-}
-
-/* Avatar dış halka */
-.drawer-header-modern__avatar-ring {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 1px solid rgb(var(--color-primary) / 0.35);
-  pointer-events: none;
-}
-
-/* Text bloğu */
-.drawer-header-modern__text {
-  flex: 1;
-  min-width: 0;
-}
-
-.drawer-header-modern__title {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: rgb(var(--color-on-surface));
-  line-height: 1.2;
-  margin: 0 0 4px 0;
-  letter-spacing: -0.01em;
-}
-
-.drawer-header-modern__subtitle {
-  font-size: 0.875rem;
-  color: rgb(var(--color-on-surface-variant));
-  margin: 0;
-  line-height: 1.3;
-}
-
-/* Actions */
-.drawer-header-modern__actions {
-  display: flex;
-  gap: 8px;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ab-bd);
   flex-shrink: 0;
 }
-
+.drawer-header-modern__text { flex: 1; min-width: 0; }
+.drawer-header-modern__title { margin: 0; font: 700 19px Inter, sans-serif; color: var(--ab-ink); }
+.drawer-header-modern__subtitle { margin: 2px 0 0; font: 500 13px Inter, sans-serif; color: var(--ab-ink2); }
 .drawer-header-modern__action-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
+  border: none;
   border-radius: 10px;
+  background: transparent;
+  color: var(--ab-ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgb(var(--color-surface-container-high) / 0.6);
-  color: rgb(var(--color-on-surface-variant));
-  border: 1px solid rgb(var(--color-outline-variant) / 0.3);
   cursor: pointer;
-  transition: all 0.2s ease;
+  flex: none;
 }
-
-.drawer-header-modern__action-btn:hover {
-  background: rgb(var(--color-surface-container-highest));
-  color: rgb(var(--color-on-surface));
-  border-color: rgb(var(--color-outline-variant) / 0.6);
-}
-
-/* Dark mode ince ayarları */
-.dark .drawer-header-modern__glow {
-  background: radial-gradient(
-    ellipse at center,
-    rgb(var(--color-primary) / 0.28) 0%,
-    rgb(var(--color-primary) / 0.12) 35%,
-    transparent 70%
-  );
-}
-
-.dark .drawer-header-modern__avatar {
-  box-shadow: 0 0 32px rgb(var(--color-primary) / 0.4);
-}
+.drawer-header-modern__action-btn:hover { background: var(--ab-hov); }
 
 /* Telefonda pencere tam ekran: büyüt/küçült düğmesi gereksiz */
 @media (max-width: 640px) {

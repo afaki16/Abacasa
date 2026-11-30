@@ -1,7 +1,7 @@
 <template>
-  <div class="auth-container" :style="{ background: 'var(--theme-gradient-sidebar)' }">
-    <div class="auth-card">
-      <UiIcon :icon="linkValid ? 'mdi-lock-reset' : 'mdi-link-variant-off'" :size="72" color="white" class="auth-icon" />
+  <AuthShell>
+    <div class="auth-legacy">
+      <UiIcon :icon="linkValid ? 'mdi-lock-reset' : 'mdi-link-variant-off'" :size="72" class="auth-icon" />
 
       <h1 class="title">{{ t(isInvitation ? 'auth.accountInvitationTitle' : 'auth.resetPasswordTitle') }}</h1>
 
@@ -15,7 +15,7 @@
             :type="showPassword ? 'text' : 'password'"
             prepend-inner-icon="mdi-lock"
             :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
-            bg-color="white"
+           
             rounded="lg"
             autocomplete="new-password"
             :rules="[rules.password]"
@@ -29,7 +29,7 @@
             :label="t('auth.confirmNewPasswordLabel')"
             :type="showPassword ? 'text' : 'password'"
             prepend-inner-icon="mdi-lock-check"
-            bg-color="white"
+           
             rounded="lg"
             autocomplete="new-password"
             :rules="[rules.required, rules.confirmPassword(newPassword)]"
@@ -42,7 +42,7 @@
 
           <UiBtn
             type="submit"
-            color="white"
+           
             variant="outlined"
             size="large"
             class="action-btn"
@@ -65,18 +65,18 @@
         <UiBtn
           v-if="!linkValid || errorMessage"
           variant="text"
-          color="white"
+         
           class="link-btn"
           @click="goToForgotPassword"
         >
           {{ t('auth.requestNewLink') }}
         </UiBtn>
-        <UiBtn variant="text" color="white" class="link-btn" @click="goToLogin">
+        <UiBtn variant="text" class="link-btn" @click="goToLogin">
           {{ t('auth.backToLogin') }}
         </UiBtn>
       </div>
     </div>
-  </div>
+  </AuthShell>
 </template>
 
 <script setup lang="ts">
@@ -143,64 +143,3 @@ useHead({
 })
 </script>
 
-<style scoped>
-.auth-container {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 480px;
-  padding: 48px 40px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 20px;
-  color: white;
-  text-align: center;
-  box-shadow: 0 25px 45px rgba(0, 0, 0, 0.25);
-}
-
-.auth-icon {
-  margin-bottom: 16px;
-}
-
-.title {
-  font-size: 1.85rem;
-  font-weight: 700;
-  margin: 0 0 12px;
-}
-
-.subtitle {
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 1.05rem;
-  margin: 0 0 24px;
-}
-
-.auth-form {
-  text-align: left;
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
-  margin-top: 16px;
-}
-
-.action-btn {
-  border-radius: 12px !important;
-  font-weight: 600 !important;
-  text-transform: none !important;
-}
-
-.link-btn {
-  text-transform: none !important;
-  font-weight: 500 !important;
-}
-</style>

@@ -1,106 +1,70 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('vehicles.title') }]"
-    />
-  </div>
-
-  <PageHero
-    icon="mdi-car-outline"
-    :title="t('vehicles.title')"
-    :subtitle="t('vehicles.subtitle')"
-  />
-
-  <!-- Yaklaşan ve geciken -->
-  <UiCard elevation="0" border class="mb-4">
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('vehicles.upcoming.title') }}</div>
-    <div class="overflow-x-auto"><table v-stack-table class="ui-table ui-table--compact">
-      <thead>
-        <tr>
-          <th>{{ t('vehicles.upcoming.vehicle') }}</th>
-          <th>{{ t('vehicles.upcoming.type') }}</th>
-          <th>{{ t('vehicles.upcoming.validUntil') }}</th>
-          <th>{{ t('vehicles.upcoming.status') }}</th>
-          <th class="!text-right">{{ t('vehicles.upcoming.lastAmount') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="r in reminders" :key="`${r.vehicleId}-${r.type}`">
-          <td>{{ r.vehicleName }} <span class="text-black/60 dark:text-white/70">· {{ r.plate }}</span></td>
-          <td>{{ getTypeLabel(r.type) }}</td>
-          <td>{{ formatDisplayDate(r.validUntil) }}</td>
-          <td>
-            <UiChip v-if="r.isOverdue" size="small" color="error" variant="tonal">{{ t('vehicles.upcoming.overdue', { days: -r.daysLeft }, -r.daysLeft) }}</UiChip>
-            <span v-else>{{ r.daysLeft === 0 ? t('vehicles.upcoming.today') : t('vehicles.upcoming.daysLeft', { days: r.daysLeft }, r.daysLeft) }}</span>
-          </td>
-          <td class="!text-right">{{ formatMoney(r.lastAmount) }}</td>
-        </tr>
-        <tr v-if="!reminders.length">
-          <td colspan="5" class="text-black/60 dark:text-white/70">{{ t('vehicles.upcoming.empty') }}</td>
-        </tr>
-      </tbody>
-    </table></div>
-  </UiCard>
-
-  <BaseDataTable
-    :hide-page-header="true"
-    :items="items"
-    :columns="tableColumns"
-    :title="t('vehicles.title')"
-    toolbar-icon="mdi-car"
-    :search-placeholder="t('vehicles.searchPlaceholder')"
-    :add-button-text="t('vehicles.add')"
-    :loading="isLoading"
-    :loading-text="t('vehicles.loading')"
-    :empty-title="t('vehicles.empty')"
-    :show-add-button="true"
-    :show-advanced-filters="false"
-    :show-actions="true"
-    :show-view-button="false"
-    :show-edit-button="true"
-    :show-delete-button="true"
-    :show-pagination="true"
-    :items-per-page="pageSize"
-    :server-side-pagination="true"
-    :server-total-count="totalCount"
-    :server-current-page="currentPage"
-    @add="openCreateDialog"
-    @edit="openEditDialog"
-    @delete="openDeleteDialog"
-    @search="handleSearch"
-    @page-change="handlePageChange"
-    @page-size-change="handlePageSizeChange"
-    @refresh="refreshData"
-  >
-    <template #cell-name="{ value, item }">
-      <span class="inline-flex items-center gap-2">
-        <UiIcon :icon="VEHICLE_TYPE_ICONS[item.type] ?? 'mdi-car'" :size="20" color="primary" :title="t(`vehicles.types.${item.type}`)" />
-        {{ value }}
-      </span>
-    </template>
-
-    <template #cell-ownerName="{ value }">
-      {{ value || t("vehicles.household") }}
-    </template>
-
-    <!-- Dört tür için güncel kaydın geçerlilik sonu; renk bugüne göre -->
-    <template v-for="type in OBLIGATION_TYPES" :key="type" #[`cell-type${type}`]="{ item }">
-      <UiChip size="small" variant="tonal" :color="badge(item, type).color">{{ badge(item, type).text }}</UiChip>
-    </template>
-
-    <template #cell-isActive="{ value }">
-      <UiChip size="small" :color="value ? 'success' : 'grey'" variant="tonal">{{ value ? t("common.active") : t("common.inactive") }}</UiChip>
-    </template>
-
-    <template #actions="{ item }">
-      <div class="flex items-center gap-1">
-        <UiBtn size="small" variant="tonal" color="primary" @click="openObligations(item)">{{ t('vehicles.obligations.button') }}</UiBtn>
-        <UiBtn v-if="canUpdate" icon="mdi-pencil" size="small" variant="text" :title="t('common.edit')" @click="openEditDialog(item)" />
-        <UiBtn v-if="canDelete" icon="mdi-delete" size="small" variant="text" color="error" :title="t('common.delete')" @click="openDeleteDialog(item)" />
+  <div class="veh">
+    <!-- Araç kartları -->
+    <div class="veh-list">
+      <button
+        v-for="v in items"
+        :key="v.id"
+        type="button"
+        class="veh-card"
+        :class="{ 'veh-card--on': v.id === selectedId, 'veh-card--off': !v.isActive }"
+        @click="selectedId = v.id"
+      >
+        <span class="ab-tile ab-tile--lg"><AbIcon :name="vehicleIcon(v.type)" :size="24" /></span>
+        <span class="veh-card__text">
+          <span class="veh-card__name">{{ v.name }}</span>
+          <span class="ab-card__label">{{ v.plate }} · {{ v.ownerName || t('vehicles.household') }}</span>
+          <span class="ab-badge veh-card__badge" :class="cardBadge(v).cls">{{ cardBadge(v).text }}</span>
+        </span>
+      </button>
+      <div v-if="!items.length" class="ab-card ab-empty">
+        <span class="ab-empty__icon"><AbIcon name="directions_car" :size="28" /></span>
+        <span class="ab-empty__title">{{ isLoading ? t('vehicles.loading') : t('vehicles.empty') }}</span>
       </div>
-    </template>
-  </BaseDataTable>
+      <div v-if="totalPages > 1" class="veh-pager">
+        <button type="button" class="ab-icon-btn" :disabled="currentPage <= 1" :aria-label="t('dataTable.previousPage')" @click="handlePageChange(currentPage - 1)"><AbIcon name="chevron_left" /></button>
+        <span>{{ t('expenses.pageOf', { page: currentPage, total: totalPages }) }}</span>
+        <button type="button" class="ab-icon-btn" :disabled="currentPage >= totalPages" :aria-label="t('dataTable.nextPage')" @click="handlePageChange(currentPage + 1)"><AbIcon name="chevron_right" /></button>
+      </div>
+      <button v-if="canCreate" type="button" class="veh-add" @click="openCreateDialog"><AbIcon name="add" />{{ t('vehicles.add') }}</button>
+    </div>
+
+    <!-- Seçili araç ve işlemleri -->
+    <section v-if="selected" class="ab-card ab-card--clip veh-panel">
+      <div class="veh-panel__head">
+        <div class="veh-panel__titles">
+          <span class="veh-panel__name">{{ selected.name }}</span>
+          <span class="ab-card__label">
+            {{ selected.plate }} · {{ t('vehicles.ownerLine', { name: selected.ownerName || t('vehicles.household') }) }}<template v-if="!selected.isActive"> · {{ t('common.inactive') }}</template>
+          </span>
+        </div>
+        <div class="veh-panel__actions">
+          <button v-if="canUpdate" type="button" class="ab-icon-btn ab-icon-btn--row" :title="t('common.edit')" @click="openEditDialog(selected)"><AbIcon name="edit" /></button>
+          <button v-if="canDelete" type="button" class="ab-icon-btn ab-icon-btn--row ab-icon-btn--danger" :title="t('common.delete')" @click="openDeleteDialog(selected)"><AbIcon name="delete" /></button>
+          <button type="button" class="ab-btn ab-btn--primary" @click="openObligations(selected)"><AbIcon name="add" />{{ t('vehicles.obligations.button') }}</button>
+        </div>
+      </div>
+      <div class="ab-card--scroll">
+        <div class="ab-table veh-table">
+          <div class="ab-table__head">
+            <span>{{ t('vehicles.columns.operation') }}</span>
+            <span>{{ t('budget.date') }}</span>
+            <span>{{ t('vehicles.upcoming.validUntil') }}</span>
+            <span class="ab-r">{{ t('budget.amount') }}</span>
+            <span />
+          </div>
+          <div v-for="o in obligationRows" :key="o.id" class="ab-table__row">
+            <span class="ab-cell-icon ab-cell-strong"><AbIcon :name="obligationIcon(o.type)" color="var(--ab-pri)" />{{ getTypeLabel(o.type) }}</span>
+            <span class="ab-cell-muted ab-num">{{ formatDisplayDate(o.date) }}</span>
+            <span class="ab-num">{{ formatDisplayDate(o.validUntil) }}</span>
+            <span class="ab-r ab-cell-strong ab-num">{{ o.amount == null ? '—' : formatMoney(o.amount) }}</span>
+            <span class="ab-cell-actions"><span v-if="o.badge" class="ab-badge" :class="o.badge.cls">{{ o.badge.text }}</span></span>
+          </div>
+          <div v-if="!obligationRows.length" class="veh-empty">{{ obligationsLoading ? t('common.loading') : t('vehicles.noOperations') }}</div>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <!-- Create/Edit Drawer -->
   <ResizableDrawer
@@ -143,10 +107,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from "vue";
-import type { PaymentMethod, Vehicle, VehicleReminder } from "~/types";
-import { VehicleObligationType, VEHICLE_TYPE_ICONS } from "~/types";
-import BaseDataTable from "~/components/UI/BaseDataTable.vue";
+import { ref, computed, watch, onMounted } from "vue";
+import type { PaymentMethod, Vehicle, VehicleObligation } from "~/types";
+import { VehicleObligationType, VehicleType } from "~/types";
 import ResizableDrawer from "~/components/UI/ResizableDrawer.vue";
 import ConfirmDialog from "~/components/UI/ConfirmDialog.vue";
 import VehicleForm from "~/components/Vehicles/VehicleForm.vue";
@@ -168,13 +131,23 @@ useHead({
 });
 //#endregion
 
-const OBLIGATION_TYPES = [
-  VehicleObligationType.TrafficInsurance,
-  VehicleObligationType.Kasko,
-  VehicleObligationType.Inspection,
-  VehicleObligationType.Mtv,
-  VehicleObligationType.Maintenance,
-];
+// Tasarımdaki ikonlar (Material Symbols)
+const VEHICLE_ICONS: Record<VehicleType, string> = {
+  [VehicleType.Car]: "directions_car",
+  [VehicleType.Motorcycle]: "two_wheeler",
+  [VehicleType.LightCommercial]: "airport_shuttle",
+  [VehicleType.Truck]: "local_shipping",
+  [VehicleType.Other]: "commute",
+};
+const OBLIGATION_ICONS: Record<VehicleObligationType, string> = {
+  [VehicleObligationType.TrafficInsurance]: "shield",
+  [VehicleObligationType.Kasko]: "verified_user",
+  [VehicleObligationType.Inspection]: "fact_check",
+  [VehicleObligationType.Mtv]: "receipt",
+  [VehicleObligationType.Maintenance]: "build",
+};
+const vehicleIcon = (type: VehicleType) => VEHICLE_ICONS[type] ?? "directions_car";
+const obligationIcon = (type: VehicleObligationType) => OBLIGATION_ICONS[type] ?? "build";
 
 //#region Composables
 const { formatMoney } = useMoney();
@@ -182,21 +155,12 @@ const { hasPermission } = useAuth();
 const { getPeople } = usePeople();
 const { getCategories } = useCategories();
 const { getPaymentMethods } = usePaymentMethods();
-const { getTypeLabel, getVehicles, getUpcoming, createVehicle, updateVehicle, deleteVehicle } = useVehicles();
+const { getTypeLabel, getVehicles, getObligations, createVehicle, updateVehicle, deleteVehicle } = useVehicles();
 //#endregion
 
+const canCreate = computed(() => hasPermission("Vehicles.Create"));
 const canUpdate = computed(() => hasPermission("Vehicles.Update"));
 const canDelete = computed(() => hasPermission("Vehicles.Delete"));
-
-//#region DataTable Columns
-const tableColumns = computed(() => [
-  { label: t("vehicles.columns.name"), key: "name", sortable: false, width: "160px" },
-  { label: t("vehicles.columns.plate"), key: "plate", sortable: false, width: "120px" },
-  { label: t("vehicles.columns.owner"), key: "ownerName", sortable: false, width: "120px" },
-  ...OBLIGATION_TYPES.map((type) => ({ label: getTypeLabel(type), key: `type${type}`, sortable: false, width: "130px" })),
-  { label: t("common.active"), key: "isActive", sortable: false, width: "90px" },
-]);
-//#endregion
 
 //#region Rozetler (bugüne göre frontend'de)
 const today = todayIso();
@@ -206,11 +170,25 @@ const in30Days = (() => {
   return d.toISOString().slice(0, 10);
 })();
 
-const badge = (vehicle: Vehicle, type: VehicleObligationType) => {
-  const current = vehicle.current?.find((c) => c.type === type);
-  if (!current) return { color: "grey", text: "—" };
-  const color = current.validUntil < today ? "error" : current.validUntil <= in30Days ? "warning" : "success";
-  return { color, text: formatDisplayDate(current.validUntil) };
+const daysUntil = (iso: string) => Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+
+// Geçerlilik sonuna göre rozet: geçmiş → gecikti, 30 gün içinde → kalan gün, sonrası → geçerli
+const validityBadge = (validUntil: string) => {
+  const days = daysUntil(validUntil);
+  if (days < 0) return { cls: "ab-badge--err", text: t("vehicles.badge.late", { days: -days }, -days) };
+  if (validUntil <= in30Days) return { cls: "ab-badge--warn", text: days === 0 ? t("vehicles.upcoming.today") : t("vehicles.upcoming.daysLeft", { days }, days) };
+  return { cls: "ab-badge--ok", text: t("vehicles.badge.valid") };
+};
+
+// Kartta en acil hatırlatma (bakım hariç; hiçbir toplama girmez)
+const cardBadge = (vehicle: Vehicle) => {
+  if (!vehicle.isActive) return { cls: "", text: t("vehicles.badge.inactive") };
+  const urgent = (vehicle.current ?? [])
+    .filter((c) => c.type !== VehicleObligationType.Maintenance && c.validUntil <= in30Days)
+    .sort((a, b) => a.validUntil.localeCompare(b.validUntil))[0];
+  if (!urgent) return { cls: "ab-badge--ok", text: t("vehicles.badge.allValid") };
+  const b = validityBadge(urgent.validUntil);
+  return { cls: b.cls, text: `${getTypeLabel(urgent.type)} · ${b.text}` };
 };
 //#endregion
 
@@ -218,20 +196,9 @@ const badge = (vehicle: Vehicle, type: VehicleObligationType) => {
 const people = ref<{ id: number; name: string }[]>([]);
 const categories = ref<{ id: number; name: string }[]>([]);
 const paymentMethods = ref<PaymentMethod[]>([]);
-const reminders = ref<VehicleReminder[]>([]);
-
-const loadReminders = async () => {
-  try {
-    reminders.value = (await getUpcoming(today)) ?? [];
-  } catch {
-    reminders.value = [];
-  }
-};
-
 // Liste her yüklendiğinde (ekle/düzenle/sil/sayfa/arama) yaklaşan listesi de yenilenir
 const loadVehicles = async (page = 1, pageSize = 10, searchTerm = "") => {
-  const [response] = await Promise.all([getVehicles(page, pageSize, searchTerm), loadReminders()]);
-  return response;
+  return getVehicles(page, pageSize, searchTerm);
 };
 //#endregion
 
@@ -269,7 +236,57 @@ const {
   initialPageSize: 10,
 });
 
-const refreshAll = () => loadItemsData(currentPage.value, pageSize.value, searchTerm.value);
+const refreshAll = async () => {
+  await loadItemsData(currentPage.value, pageSize.value, searchTerm.value);
+  await loadObligations();
+};
+
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / pageSize.value)));
+
+//#region Seçili araç ve işlemleri
+const selectedId = ref<number | null>(null);
+const selected = computed<Vehicle | null>(() => (items.value as Vehicle[]).find((v) => v.id === selectedId.value) ?? null);
+watch(items, (list) => {
+  const vehicles = list as Vehicle[];
+  if (!vehicles.some((v) => v.id === selectedId.value)) selectedId.value = vehicles[0]?.id ?? null;
+});
+
+const obligations = ref<VehicleObligation[]>([]);
+const obligationsLoading = ref(false);
+let obligationsRequest = 0;
+const loadObligations = async () => {
+  const id = selectedId.value;
+  const request = ++obligationsRequest;
+  if (!id) {
+    obligations.value = [];
+    return;
+  }
+  obligationsLoading.value = true;
+  try {
+    const result = await getObligations(id);
+    if (request === obligationsRequest) obligations.value = result ?? [];
+  } catch {
+    if (request === obligationsRequest) obligations.value = [];
+  } finally {
+    if (request === obligationsRequest) obligationsLoading.value = false;
+  }
+};
+watch(selectedId, loadObligations);
+
+// Rozet yalnızca türün güncel kaydında (eski kayıtlar geçmiştir); bakımda yok
+const obligationRows = computed(() => {
+  const current = selected.value?.current ?? [];
+  return [...obligations.value]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .map((o) => {
+      const isCurrent = current.some((c) => c.type === o.type && c.validUntil === o.validUntil);
+      return {
+        ...o,
+        badge: isCurrent && o.type !== VehicleObligationType.Maintenance && selected.value?.isActive ? validityBadge(o.validUntil) : null,
+      };
+    });
+});
+//#endregion
 
 //#region İşlemler penceresi
 const obligationsDialog = ref(false);
@@ -295,3 +312,55 @@ onMounted(async () => {
 });
 //#endregion
 </script>
+
+<style scoped>
+.veh { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.veh-list { flex: 1 1 280px; max-width: 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.veh-card {
+  background: var(--ab-card);
+  border: 1px solid var(--ab-bd);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--ab-ink);
+}
+.veh-card--on { border: 2px solid var(--ab-pri); padding: 13px; }
+.veh-card--off { opacity: 0.7; }
+.veh-card__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.veh-card__name { font: 600 15px Inter, sans-serif; }
+.veh-card__badge { align-self: flex-start; margin-top: 4px; }
+.veh-add {
+  height: 44px;
+  border-radius: 12px;
+  border: 1px dashed var(--ab-fbd);
+  background: transparent;
+  color: var(--ab-pri);
+  font: 600 14px Inter, sans-serif;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.veh-pager { display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 13px Inter, sans-serif; color: var(--ab-ink2); }
+.veh-pager .ab-icon-btn { width: 34px; height: 34px; }
+.veh-pager .ab-icon-btn:disabled { opacity: 0.4; cursor: default; }
+.veh-panel { flex: 999 1 520px; min-width: 0; }
+.veh-panel__head { padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; border-bottom: 1px solid var(--ab-bd); }
+.veh-panel__titles { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 4px; }
+.veh-panel__name { font: 700 19px Inter, sans-serif; }
+.veh-panel__actions { display: flex; align-items: center; gap: 4px; }
+.veh-table {
+  --ab-cols: minmax(140px, 1.4fr) 110px 130px 120px 140px;
+  --ab-table-min: 620px;
+}
+.veh-table .ab-table__head, .veh-table .ab-table__row { padding: 0 20px; }
+.veh-empty { padding: 32px 20px; text-align: center; font: 500 14px Inter, sans-serif; color: var(--ab-ink2); border-top: 1px solid var(--ab-bd); }
+@media (max-width: 700px) {
+  .veh-list { max-width: none; }
+}
+</style>

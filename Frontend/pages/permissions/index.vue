@@ -1,19 +1,4 @@
 <template>
-    <!-- Breadcrumb -->
-    <div class="mb-6">
-      <BreadCrumb :items="[
-        { text: t('common.home'), to: '/' },
-        { text: t('permissions.title') }
-      ]" />
-    </div>
-
-    <PageHero
-      icon="mdi-key-variant"
-      :title="t('permissions.title')"
-      :subtitle="t('permissions.subtitle')"
-      :count="permissions.length"
-    />
-
     <BaseDataTable
       :hide-page-header="true"
       :items="displayPermissions"

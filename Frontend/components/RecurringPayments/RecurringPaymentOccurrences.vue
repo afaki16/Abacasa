@@ -1,5 +1,5 @@
 <template>
-  <!-- Dönem seçici -->
+  <!-- Dönem seçici üst çubukta -->
   <PeriodSelector
     ref="periodSelectorRef"
     v-model="period"
@@ -7,131 +7,68 @@
     :payment-methods="paymentMethods"
   />
 
-  <!-- Özet -->
-  <div class="ui-row ui-row--stats !mb-2">
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[rgb(var(--color-brand)/0.12)] !text-[rgb(var(--color-brand))]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('recurringPayments.occurrences.paid') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(occurrences?.paidTotal ?? 0) }}</div>
-        </div>
-      </UiCard>
+  <div class="ab-stack">
+    <!-- Dönem ilerlemesi -->
+    <div class="ab-card ab-card--pad occ-progress">
+      <div class="occ-progress__bar">
+        <span class="occ-progress__title">{{ t('recurringPayments.occurrences.progress', { pct: paidPct }) }}</span>
+        <div class="ab-bar ab-bar--tq ab-bar--10"><span :style="{ width: `${paidPct}%` }" /></div>
+      </div>
+      <div class="occ-progress__part">
+        <span class="ab-card__label">{{ t('recurringPayments.occurrences.paidCount', { count: paidCount }) }}</span>
+        <span class="ab-card__value ab-card__value--sm">{{ formatMoney(occurrences?.paidTotal ?? 0) }}</span>
+      </div>
+      <div class="occ-progress__part">
+        <span class="ab-card__label">{{ t('recurringPayments.occurrences.pendingCount', { count: pendingCount }) }}</span>
+        <span class="ab-card__value ab-card__value--sm">{{ formatMoney(occurrences?.pendingTotal ?? 0) }}</span>
+      </div>
     </div>
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[#fea619]/[0.12] !text-[#fea619]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('recurringPayments.occurrences.pending') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(occurrences?.pendingTotal ?? 0) }}</div>
-        </div>
-      </UiCard>
+
+    <div v-if="(occurrences?.unknownCount ?? 0) > 0" class="ab-note">
+      <AbIcon name="warning" />
+      {{ t('recurringPayments.occurrences.unknownAmount', { count: occurrences?.unknownCount ?? 0 }, occurrences?.unknownCount ?? 0) }}
     </div>
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[rgb(var(--color-brand)/0.12)] !text-[rgb(var(--color-brand))]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('recurringPayments.occurrences.total') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(occurrences?.total ?? 0) }}</div>
+
+    <!-- Kalemler -->
+    <div class="ab-card ab-card--scroll">
+      <div class="ab-table occ-table">
+        <div class="ab-table__head">
+          <span>{{ t('recurringPayments.occurrences.item') }}</span>
+          <span>{{ t('recurringPayments.occurrences.dueDate') }}</span>
+          <span class="ab-r">{{ t('budget.amount') }}</span>
+          <span>{{ t('budget.status') }}</span>
+          <span />
         </div>
-      </UiCard>
+        <div v-for="o in rows" :key="o.key" class="ab-table__row occ-row">
+          <span class="ab-cell-icon">
+            <span class="ab-tile ab-tile--tq ab-tile--sm"><AbIcon :name="kindIcon(o.kind)" /></span>
+            <span class="ab-list__main">
+              <span class="ab-list__title">{{ o.name }}</span>
+              <span class="ab-list__meta">{{ o.meta }}</span>
+            </span>
+          </span>
+          <span class="ab-cell-muted ab-num">{{ formatDisplayDate(o.dueDate) }}</span>
+          <span class="ab-r ab-cell-strong ab-num" :class="{ 'occ-unknown': o.amount == null }">
+            {{ o.amount == null ? '—' : formatMoney(o.amount) }}
+            <span v-if="o.isEstimated && !o.isPaid" class="ab-badge ab-badge--sm">{{ t('recurringPayments.occurrences.estimated') }}</span>
+          </span>
+          <span><span class="ab-badge" :class="o.badgeClass" :title="o.isPaid ? t('recurringPayments.occurrences.paidOn', { date: formatDisplayDate(o.paidDate) }) : undefined">{{ o.statusLabel }}</span></span>
+          <span class="ab-cell-actions">
+            <button v-if="!o.isPaid && canPay" type="button" class="ab-btn ab-btn--outline ab-btn--sm" @click="openPayDialog(o.item)">
+              <AbIcon name="check" :size="18" />{{ t('recurringPayments.occurrences.markPaid') }}
+            </button>
+            <button v-else-if="o.isPaid && canUndo(o.item)" type="button" class="ab-btn ab-btn--sm occ-undo" @click="openUndoDialog(o.item)">
+              <AbIcon name="undo" :size="18" />{{ t('recurringPayments.occurrences.undo') }}
+            </button>
+          </span>
+        </div>
+        <div v-if="!rows.length" class="ab-empty">
+          <span class="ab-empty__icon"><AbIcon name="event_repeat" :size="28" /></span>
+          <span class="ab-empty__title">{{ isLoading ? t('recurringPayments.occurrences.loading') : t('recurringPayments.occurrences.empty') }}</span>
+        </div>
+      </div>
     </div>
   </div>
-
-  <UiAlert
-    v-if="(occurrences?.unknownCount ?? 0) > 0"
-    type="info"
-    variant="tonal"
-    density="compact"
-    class="mb-4"
-  >
-    {{ t('recurringPayments.occurrences.unknownAmount', { count: occurrences?.unknownCount ?? 0 }, occurrences?.unknownCount ?? 0) }}
-  </UiAlert>
-
-  <div class="ui-row !mb-4">
-    <div class="ui-col ui-col-12">
-      <UiCard elevation="0" border>
-        <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('budget.byPaymentMethod') }}</div>
-        <ul class="ui-list ui-list--compact">
-          <li class="ui-list-item" v-for="row in occurrences?.byPaymentMethod ?? []" :key="row.id">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title">{{ row.name }}</div>
-              <div class="ui-list-subtitle">{{ t('recurringPayments.occurrences.paymentMethodSummary', { paid: formatMoney(row.paidTotal), pending: formatMoney(row.pendingTotal) }) }}</div>
-            </div>
-            <span class="ui-list-item__append">{{ formatMoney(row.total) }}</span>
-          </li>
-          <li class="ui-list-item" v-if="!occurrences?.byPaymentMethod?.length">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title"><span class="text-black/60 dark:text-white/70">{{ t('budget.noRecords') }}</span></div>
-            </div>
-          </li>
-        </ul>
-      </UiCard>
-    </div>
-  </div>
-
-  <BaseDataTable
-    :hide-page-header="true"
-    :items="tableItems"
-    :columns="tableColumns"
-    :title="t('recurringPayments.occurrences.title')"
-    toolbar-icon="mdi-calendar-clock"
-    :search-placeholder="t('recurringPayments.occurrences.searchPlaceholder')"
-    :loading="isLoading"
-    :loading-text="t('recurringPayments.occurrences.loading')"
-    :empty-title="t('recurringPayments.occurrences.empty')"
-    :show-add-button="false"
-    :show-advanced-filters="false"
-    :show-actions="true"
-    :show-pagination="true"
-    :items-per-page="25"
-    @refresh="loadOccurrences"
-  >
-    <template #cell-dueDate="{ value }">
-      {{ formatDisplayDate(value) }}
-    </template>
-
-    <template #cell-name="{ item }">
-      {{ item.installmentNo ? `${item.name} · ${item.installmentNo}/${item.installmentCount}` : item.name }}
-    </template>
-
-    <template #cell-kind="{ value }">
-      {{ getKindLabel(value) }}
-    </template>
-
-    <template #cell-amount="{ item }">
-      <span v-if="item.amount === null || item.amount === undefined">—</span>
-      <span v-else class="font-medium">
-        {{ formatMoney(item.amount) }}
-        <UiChip v-if="item.isEstimated" size="x-small" variant="tonal" class="ml-1">{{ t('recurringPayments.occurrences.estimated') }}</UiChip>
-      </span>
-    </template>
-
-    <template #cell-status="{ item }">
-      <UiChip v-if="item.isPaid" size="small" color="success" variant="tonal">
-        {{ t('recurringPayments.occurrences.paidOn', { date: formatDisplayDate(item.paidDate) }) }}
-      </UiChip>
-      <UiChip v-else size="small" color="warning" variant="tonal">{{ t('recurringPayments.occurrences.waiting') }}</UiChip>
-    </template>
-
-    <template #actions="{ item }">
-      <UiBtn
-        v-if="!item.isPaid && canPay"
-        size="small"
-        color="primary"
-        variant="tonal"
-        @click="openPayDialog(item)"
-      >
-        {{ t('recurringPayments.occurrences.pay') }}
-      </UiBtn>
-      <UiBtn
-        v-else-if="item.isPaid && canUndo(item)"
-        size="small"
-        color="error"
-        variant="text"
-        @click="openUndoDialog(item)"
-      >
-        {{ t('recurringPayments.occurrences.undo') }}
-      </UiBtn>
-    </template>
-  </BaseDataTable>
 
   <!-- Öde -->
   <ResizableDrawer
@@ -166,7 +103,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from "vue";
 import type { PaymentMethod, RecurringPaymentOccurrence, RecurringPaymentOccurrences } from "~/types";
-import BaseDataTable from "~/components/UI/BaseDataTable.vue";
+import { RecurringPaymentKind } from "~/types";
 import ResizableDrawer from "~/components/UI/ResizableDrawer.vue";
 import ConfirmDialog from "~/components/UI/ConfirmDialog.vue";
 import PeriodSelector from "~/components/Budget/PeriodSelector.vue";
@@ -175,17 +112,6 @@ import { formatDisplayDate, monthRange, todayIso, type Period } from "~/utils/pe
 import { useToastStore } from "~/stores/toast";
 
 const { t } = useI18n();
-
-//#region DataTable Columns
-const tableColumns = computed(() => [
-  { label: t("recurringPayments.occurrences.dueDate"), key: "dueDate", sortable: false, width: "120px" },
-  { label: t("budget.name"), key: "name", sortable: false, width: "220px" },
-  { label: t("budget.kind"), key: "kind", sortable: false, width: "120px" },
-  { label: t("budget.paymentMethod"), key: "paymentMethodName", sortable: false, width: "160px" },
-  { label: t("budget.amount"), key: "amount", sortable: false, width: "160px" },
-  { label: t("budget.status"), key: "status", sortable: false, width: "180px" },
-]);
-//#endregion
 
 //#region Composables
 const { formatMoney } = useMoney();
@@ -206,10 +132,48 @@ const period = ref<Period>(monthRange(todayYear, todayMonth));
 const occurrences = ref<RecurringPaymentOccurrences | null>(null);
 const isLoading = ref(false);
 
-// Tablo satırlarına benzersiz id (plan + ay)
-const tableItems = computed(() =>
-  (occurrences.value?.items ?? []).map((o) => ({ ...o, id: `${o.recurringPaymentId}-${o.month}` }))
+const today = todayIso();
+
+// Tasarım: ikon, ad + alt satır (tür · taksit · ödeme aracı), vade, tutar, durum rozeti
+const rows = computed(() =>
+  (occurrences.value?.items ?? []).map((o) => {
+    const late = !o.isPaid && o.dueDate < today;
+    const meta = [
+      getKindLabel(o.kind),
+      o.installmentNo ? t("recurringPayments.occurrences.installmentOf", { no: o.installmentNo, count: o.installmentCount }) : null,
+      o.paymentMethodName,
+    ].filter(Boolean).join(" · ");
+    return {
+      key: `${o.recurringPaymentId}-${o.month}`,
+      item: o,
+      name: o.name,
+      kind: o.kind,
+      meta,
+      dueDate: o.dueDate,
+      amount: o.isPaid ? o.paidAmount ?? o.amount : o.amount,
+      isEstimated: o.isEstimated,
+      isPaid: o.isPaid,
+      paidDate: o.paidDate,
+      statusLabel: o.isPaid ? t("recurringPayments.occurrences.statusPaid") : late ? t("recurringPayments.occurrences.statusLate") : t("recurringPayments.occurrences.waiting"),
+      badgeClass: o.isPaid ? "ab-badge--ok" : late ? "ab-badge--err" : "ab-badge--warn",
+    };
+  })
 );
+const paidCount = computed(() => rows.value.filter((r) => r.isPaid).length);
+const pendingCount = computed(() => rows.value.length - paidCount.value);
+const paidPct = computed(() => {
+  const paid = occurrences.value?.paidTotal ?? 0;
+  const total = paid + (occurrences.value?.pendingTotal ?? 0);
+  return total > 0 ? Math.round((paid / total) * 100) : 0;
+});
+
+const KIND_ICONS: Record<RecurringPaymentKind, string> = {
+  [RecurringPaymentKind.Subscription]: "autorenew",
+  [RecurringPaymentKind.Bill]: "receipt",
+  [RecurringPaymentKind.Installment]: "credit_card",
+  [RecurringPaymentKind.Donation]: "volunteer_activism",
+};
+const kindIcon = (kind: RecurringPaymentKind) => KIND_ICONS[kind] ?? "event_repeat";
 
 const loadOccurrences = async () => {
   isLoading.value = true;
@@ -304,3 +268,18 @@ onMounted(async () => {
 });
 //#endregion
 </script>
+
+<style scoped>
+.occ-progress { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: center; }
+.occ-progress__bar { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.occ-progress__title { font: 600 14px Inter, sans-serif; }
+.occ-progress__part { display: flex; flex-direction: column; gap: 2px; }
+.occ-table {
+  --ab-cols: minmax(240px, 2fr) 110px 150px 110px 180px;
+  --ab-table-min: 820px;
+}
+.occ-row { min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.occ-unknown { color: var(--ab-wt); }
+.occ-undo { color: var(--ab-ink2); }
+.occ-undo:hover { background: var(--ab-hov); }
+</style>

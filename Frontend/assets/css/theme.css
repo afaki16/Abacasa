@@ -225,3 +225,94 @@ body {
 .dark {
   --color-brand: var(--color-primary);
 }
+
+/* ========================================================================
+ * Abacasa web tasarımı (Claude Design · "Abacasa Web") renk değişkenleri.
+ * Yeni kabuk, sayfalar ve ortak bileşenler bunları kullanır: var(--ab-*)
+ * Ana renk markayı izler (--color-primary).
+ * ======================================================================== */
+:root {
+  --ab-bg: #FAF8FF;
+  --ab-card: #FFFFFF;
+  --ab-ink: #0B1F4D;
+  --ab-ink2: #434756;
+  --ab-mut: #5A5F70;
+  --ab-bd: #ECEBF3;
+  --ab-fbd: #D9D8E4;
+  --ab-pri: rgb(var(--color-primary));
+  --ab-prih: #0044E1;
+  --ab-onpri: #FFFFFF;
+  --ab-pris: #E6EEFD;
+  --ab-prit: #0A4BC0;
+  --ab-ic: #EEF2FB;
+  --ab-tq: #0D9488;
+  --ab-tqs: #E1F3F1;
+  --ab-tqt: #0B6F66;
+  --ab-oks: #E3F4E8;
+  --ab-okt: #15653A;
+  --ab-ws: #FFF3DC;
+  --ab-wt: #7A4A00;
+  --ab-err: #BA1A1A;
+  --ab-errs: #FBE9E9;
+  --ab-side: #FFFFFF;
+  --ab-hov: #F4F3F8;
+  --ab-seg: #EEEDF4;
+  --ab-segon: #FFFFFF;
+  --ab-hero: rgb(var(--color-primary));
+  --ab-herot: #DCE7FD;
+  --ab-scrim: rgba(11, 31, 77, 0.45);
+  --ab-sbd: #C9D7F7;
+  --ab-tog: #C9CBD6;
+  --ab-top: rgba(250, 248, 255, 0.92);
+  --ab-shadow-pop: 0 16px 40px rgba(11, 31, 77, 0.18);
+  --ab-shadow-dialog: 0 24px 60px rgba(11, 31, 77, 0.25);
+
+  /* Eski (M3) değişkenler tasarım renklerine çekilir */
+  --color-on-surface: 11 31 77;
+  --color-on-background: 11 31 77;
+  --color-surface-container-lowest: 255 255 255;
+  --color-outline-variant: 217 216 228;
+}
+
+.dark {
+  --ab-bg: #0B1326;
+  --ab-card: #16213A;
+  --ab-ink: #E8ECF6;
+  --ab-ink2: #A3ACC2;
+  --ab-mut: #8B94AA;
+  --ab-bd: #24324A;
+  --ab-fbd: #33435E;
+  --ab-prih: #3AA9FF;
+  --ab-onpri: #0B1326;
+  --ab-pris: #13305E;
+  --ab-prit: #8CC4FF;
+  --ab-ic: #13305E;
+  --ab-tq: #14B8A6;
+  --ab-tqs: #123B39;
+  --ab-tqt: #7FD9CF;
+  --ab-oks: #12371F;
+  --ab-okt: #6EE29A;
+  --ab-ws: #3A2A0C;
+  --ab-wt: #FFC46B;
+  --ab-err: #FF8A80;
+  --ab-errs: #3D1518;
+  --ab-side: #111C33;
+  --ab-hov: #1E2A44;
+  --ab-seg: #1E293B;
+  --ab-segon: #33435E;
+  --ab-hero: #0F3A80;
+  --ab-herot: #C9DBFB;
+  --ab-scrim: rgba(0, 0, 0, 0.6);
+  --ab-sbd: #2F4E80;
+  --ab-tog: #3A465E;
+  --ab-top: rgba(11, 19, 38, 0.92);
+  --ab-shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
+  --ab-shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.5);
+
+  --color-surface-container-lowest: 22 33 58;
+  --color-on-surface: 232 236 246;
+  --color-on-background: 232 236 246;
+  --color-on-surface-variant: 163 172 194;
+  --color-on-primary: 11 19 38;
+  --color-error: 255 138 128;
+}

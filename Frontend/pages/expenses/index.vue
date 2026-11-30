@@ -1,18 +1,5 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('expenses.title') }]"
-    />
-  </div>
-
-  <PageHero
-    icon="mdi-cash-minus"
-    :title="t('expenses.title')"
-    :subtitle="t('expenses.subtitle')"
-  />
-
-  <!-- Dönem seçici -->
+  <!-- Dönem seçici üst çubukta -->
   <PeriodSelector
     ref="periodSelectorRef"
     v-model="period"
@@ -20,157 +7,93 @@
     :payment-methods="paymentMethods"
   />
 
-  <!-- Özet -->
-  <div class="ui-row ui-row--stats !mb-2">
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[rgb(var(--color-brand)/0.12)] !text-[rgb(var(--color-brand))]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('expenses.periodTotalExcludingMealCard') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(summary?.total ?? 0) }}</div>
-        </div>
-      </UiCard>
+  <div class="ab-stack">
+    <!-- Arama, filtreler, Excel -->
+    <div class="ab-row">
+      <div class="ab-search">
+        <AbIcon name="search" />
+        <input v-model="search" class="ab-input" :placeholder="t('expenses.searchPlaceholder')" />
+      </div>
+      <label class="ab-filter">{{ t('budget.category') }}
+        <select v-model="filterCategoryId">
+          <option :value="null">{{ t('common.all') }}</option>
+          <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+        </select>
+      </label>
+      <label class="ab-filter">{{ t('budget.paymentMethod') }}
+        <select v-model="filterPaymentMethodId">
+          <option :value="null">{{ t('common.all') }}</option>
+          <option v-for="m in paymentMethods" :key="m.id" :value="m.id">{{ m.name }}</option>
+        </select>
+      </label>
+      <label class="ab-filter">{{ t('budget.person') }}
+        <select v-model="filterOwnerPersonId">
+          <option :value="null">{{ t('common.all') }}</option>
+          <option v-for="p in people" :key="p.id" :value="p.id">{{ p.name }}</option>
+        </select>
+      </label>
+      <button v-if="anyFilter" type="button" class="ab-btn ab-btn--text" @click="clearFilters">
+        <AbIcon name="close" :size="18" />{{ t('expenses.clearFilters') }}
+      </button>
+      <span class="ab-spacer" />
+      <button v-if="canExport" type="button" class="ab-btn ab-btn--outline" :disabled="exporting" @click="exportExcel">
+        <AbIcon name="download" />{{ t('common.exportExcel') }}
+      </button>
     </div>
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[rgb(var(--color-brand)/0.12)] !text-[rgb(var(--color-brand))]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('expenses.mealCard') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(summary?.mealCardTotal ?? 0) }}</div>
-        </div>
-      </UiCard>
+
+    <!-- Özet şeridi -->
+    <div class="ab-sumbar">
+      <span>{{ t('expenses.recordCount', { count: summary?.count ?? 0 }, summary?.count ?? 0) }}</span>
+      <span>{{ t('expenses.totalLabel') }} <b class="ab-sumbar__big">{{ formatMoney(summary?.total ?? 0) }}</b></span>
+      <span>{{ t('expenses.mealCardSeparate') }} <b>{{ formatMoney(summary?.mealCardTotal ?? 0) }}</b></span>
     </div>
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[#0d9488]/[0.12] !text-[#0d9488]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('expenses.transactionCount') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ summary?.count ?? 0 }}</div>
+
+    <!-- Tablo -->
+    <div class="ab-card ab-card--scroll">
+      <div class="ab-table exp-table">
+        <div class="ab-table__head">
+          <span>{{ t('budget.date') }}</span>
+          <span>{{ t('common.description') }}</span>
+          <span>{{ t('budget.category') }}</span>
+          <span>{{ t('budget.paymentMethod') }}</span>
+          <span>{{ t('budget.person') }}</span>
+          <span class="ab-r">{{ t('budget.amount') }}</span>
+          <span />
         </div>
-      </UiCard>
+        <div v-for="e in items" :key="e.id" class="ab-table__row">
+          <span class="ab-cell-muted ab-num">{{ formatDisplayDate(e.date) }}</span>
+          <span class="ab-cell-icon">
+            <button v-if="canUpdate" type="button" class="exp-desc" @click="openEditDialog(e)">{{ e.description || e.categoryName }}</button>
+            <span v-else class="exp-desc exp-desc--static">{{ e.description || e.categoryName }}</span>
+            <span v-if="e.paymentMethodType === PaymentMethodType.MealCard" class="ab-tag">{{ t('expenses.mealCard') }}</span>
+          </span>
+          <span class="ab-cell-icon"><AbIcon :name="categorySymbol(e.categoryIcon, e.categoryName)" :size="18" color="var(--ab-pri)" /><span class="ab-cell-trunc">{{ e.categoryName }}</span></span>
+          <span class="ab-cell-trunc">{{ e.paymentMethodName }}</span>
+          <span class="ab-cell-trunc">{{ e.ownerPersonName || t('budget.household') }}</span>
+          <span class="ab-r ab-cell-strong ab-num">{{ formatMoney(e.amount) }}</span>
+          <span class="ab-cell-actions">
+            <button v-if="canUpdate" type="button" class="ab-icon-btn ab-icon-btn--row" :title="t('common.edit')" @click="openEditDialog(e)"><AbIcon name="edit" /></button>
+            <button v-if="canDelete" type="button" class="ab-icon-btn ab-icon-btn--row ab-icon-btn--danger" :title="t('common.delete')" @click="openDeleteDialog(e)"><AbIcon name="delete" /></button>
+          </span>
+        </div>
+
+        <div v-if="!items.length && !isLoading" class="ab-empty">
+          <span class="ab-empty__icon"><AbIcon :name="anyFilter ? 'search_off' : 'receipt_long'" :size="28" /></span>
+          <span class="ab-empty__title">{{ anyFilter ? t('expenses.noMatch') : t('expenses.empty') }}</span>
+          <button v-if="anyFilter" type="button" class="ab-btn ab-btn--outline" @click="clearFilters">{{ t('expenses.clearFilters') }}</button>
+          <button v-else-if="canCreate" type="button" class="ab-btn ab-btn--primary" @click="openCreateDialog"><AbIcon name="add" />{{ t('expenses.add') }}</button>
+        </div>
+        <div v-if="isLoading && !items.length" class="ab-empty"><span class="ab-empty__text">{{ t('expenses.loading') }}</span></div>
+      </div>
+
+      <!-- Sayfalama -->
+      <div v-if="totalPages > 1" class="exp-pager">
+        <span>{{ t('expenses.pageOf', { page: currentPage, total: totalPages }) }}</span>
+        <button type="button" class="ab-icon-btn" :disabled="currentPage <= 1" :aria-label="t('dataTable.previousPage')" @click="handlePageChange(currentPage - 1)"><AbIcon name="chevron_left" /></button>
+        <button type="button" class="ab-icon-btn" :disabled="currentPage >= totalPages" :aria-label="t('dataTable.nextPage')" @click="handlePageChange(currentPage + 1)"><AbIcon name="chevron_right" /></button>
+      </div>
     </div>
   </div>
-
-  <div class="ui-row !mb-4">
-    <div class="ui-col ui-col-12 ui-col-md-6">
-      <UiCard elevation="0" border>
-        <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('expenses.byCategory') }}</div>
-        <ul class="ui-list ui-list--compact">
-          <li class="ui-list-item" v-for="row in summary?.byCategory ?? []" :key="row.categoryId">
-            <span class="ui-list-item__prepend"><UiIcon :icon="categoryMdiIcon(row.categoryIcon, row.categoryName)" :size="20" color="primary" /></span>
-            <div class="ui-list-item__content">
-              <div class="ui-list-title">{{ row.categoryName }}</div>
-            </div>
-            <span class="ui-list-item__append">{{ formatMoney(row.total) }}</span>
-          </li>
-          <li class="ui-list-item" v-if="!summary?.byCategory?.length">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title"><span class="text-black/60 dark:text-white/70">{{ t('budget.noRecords') }}</span></div>
-            </div>
-          </li>
-        </ul>
-      </UiCard>
-    </div>
-    <div class="ui-col ui-col-12 ui-col-md-6">
-      <UiCard elevation="0" border>
-        <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('budget.byPaymentMethod') }}</div>
-        <ul class="ui-list ui-list--compact">
-          <li class="ui-list-item" v-for="row in summary?.byPaymentMethod ?? []" :key="row.paymentMethodId">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title">{{ row.paymentMethodName }}</div>
-              <div class="ui-list-subtitle">{{ getTypeLabel(row.type) }}</div>
-            </div>
-            <span class="ui-list-item__append">{{ formatMoney(row.total) }}</span>
-          </li>
-          <li class="ui-list-item" v-if="!summary?.byPaymentMethod?.length">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title"><span class="text-black/60 dark:text-white/70">{{ t('budget.noRecords') }}</span></div>
-            </div>
-          </li>
-        </ul>
-      </UiCard>
-    </div>
-  </div>
-
-  <!-- Filtreler -->
-  <div class="ui-row ui-row--filters ui-row--dense !mb-2">
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiSelect
-        v-model="filterCategoryId"
-        :items="categories"
-        item-title="name"
-        item-value="id"
-        :label="t('budget.category')"
-        density="compact"
-        hide-details
-        clearable
-      />
-    </div>
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiSelect
-        v-model="filterPaymentMethodId"
-        :items="paymentMethods"
-        item-title="name"
-        item-value="id"
-        :label="t('budget.paymentMethod')"
-        density="compact"
-        hide-details
-        clearable
-      />
-    </div>
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiSelect
-        v-model="filterOwnerPersonId"
-        :items="people"
-        item-title="name"
-        item-value="id"
-        :label="t('budget.person')"
-        density="compact"
-        hide-details
-        clearable
-      />
-    </div>
-  </div>
-
-  <BaseDataTable
-    :hide-page-header="true"
-    :items="items"
-    :columns="tableColumns"
-    :title="t('expenses.title')"
-    toolbar-icon="mdi-cash-minus"
-    :search-placeholder="t('expenses.searchPlaceholder')"
-    :add-button-text="t('expenses.add')"
-    :loading="isLoading"
-    :loading-text="t('expenses.loading')"
-    :empty-title="t('expenses.empty')"
-    :show-add-button="true"
-    :show-advanced-filters="false"
-    :show-actions="true"
-    :show-view-button="false"
-    :show-edit-button="true"
-    :show-delete-button="true"
-    :show-pagination="true"
-    :items-per-page="pageSize"
-    :server-side-pagination="true"
-    :server-total-count="totalCount"
-    :server-current-page="currentPage"
-    @add="openCreateDialog"
-    @edit="openEditDialog"
-    @delete="openDeleteDialog"
-    @search="handleSearch"
-    @page-change="handlePageChange"
-    @page-size-change="handlePageSizeChange"
-    @refresh="refreshData"
-  >
-    <template #cell-date="{ value }">
-      {{ formatDisplayDate(value) }}
-    </template>
-
-    <template #cell-ownerPersonName="{ value }">
-      {{ value || t('budget.household') }}
-    </template>
-
-    <template #cell-amount="{ value }">
-      <span class="font-medium">{{ formatMoney(value) }}</span>
-    </template>
-  </BaseDataTable>
 
   <!-- Create/Edit Drawer -->
   <ResizableDrawer
@@ -208,13 +131,14 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from "vue";
 import type { ExpenseSummary, PaymentMethod } from "~/types";
-import BaseDataTable from "~/components/UI/BaseDataTable.vue";
+import { PaymentMethodType } from "~/types";
 import ExpenseForm from "~/components/Expenses/ExpenseForm.vue";
 import ResizableDrawer from "~/components/UI/ResizableDrawer.vue";
 import ConfirmDialog from "~/components/UI/ConfirmDialog.vue";
 import PeriodSelector from "~/components/Budget/PeriodSelector.vue";
 import { formatDisplayDate, monthRange, todayIso, type Period } from "~/utils/period";
-import { categoryMdiIcon } from "~/utils/categoryIcons";
+import { categorySymbol } from "~/utils/categoryIcons";
+import { API_ENDPOINTS } from "~/utils/apiEndpoints";
 
 //#region Page Metadata
 definePageMeta({
@@ -231,20 +155,12 @@ useHead({
 });
 //#endregion
 
-//#region DataTable Columns
-const tableColumns = computed(() => [
-  { label: t("budget.date"), key: "date", sortable: false, width: "120px" },
-  { label: t("common.description"), key: "description", sortable: false, width: "250px" },
-  { label: t("budget.category"), key: "categoryName", sortable: false, width: "160px" },
-  { label: t("budget.paymentMethod"), key: "paymentMethodName", sortable: false, width: "160px" },
-  { label: t("budget.person"), key: "ownerPersonName", sortable: false, width: "140px" },
-  { label: t("budget.amount"), key: "amount", sortable: false, width: "140px" },
-]);
-//#endregion
-
 //#region Composables
 const { formatMoney } = useMoney();
-const { getTypeLabel, getPaymentMethods } = usePaymentMethods();
+const { getPaymentMethods } = usePaymentMethods();
+const { hasPermission } = useAuth();
+const route = useRoute();
+const router = useRouter();
 const { getCategories } = useCategories();
 const { getPeople } = usePeople();
 const { getExpenses, getExpenseSummary, createExpense, updateExpense, deleteExpense } = useExpenses();
@@ -338,6 +254,55 @@ const {
   initialPageSize: 10,
 });
 
+// Sayfa izinleri (route: /expenses → Expenses.*)
+const canCreate = computed(() => hasPermission("Expenses.Create"));
+const canUpdate = computed(() => hasPermission("Expenses.Update"));
+const canDelete = computed(() => hasPermission("Expenses.Delete"));
+
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / pageSize.value)));
+
+// Açıklamada arama (yazmayı bitirince)
+const search = ref("");
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+watch(search, (value) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => handleSearch(value.trim()), 350);
+});
+
+const anyFilter = computed(
+  () => !!search.value.trim() || filterCategoryId.value != null || filterPaymentMethodId.value != null || filterOwnerPersonId.value != null
+);
+const clearFilters = () => {
+  filterCategoryId.value = null;
+  filterPaymentMethodId.value = null;
+  filterOwnerPersonId.value = null;
+  search.value = "";
+};
+
+// Excel: hane verisinin tamamı (yalnızca yönetici, Household.Update)
+const canExport = computed(() => hasPermission("Household.Update"));
+const { download } = useDownload();
+const toast = useToast();
+const exporting = ref(false);
+const exportExcel = async () => {
+  exporting.value = true;
+  try {
+    await download(API_ENDPOINTS.HOUSEHOLD.EXPORT, "abacasa-hane.xlsx");
+  } catch {
+    toast.error(t("household.exportFailed"));
+  } finally {
+    exporting.value = false;
+  }
+};
+
+// Üst çubuktaki "Harcama ekle" ?add= ile gelir: çekmeceyi aç, adresi temizle
+const openAddFromQuery = () => {
+  if (!route.query.add || !canCreate.value) return;
+  openCreateDialog();
+  router.replace({ query: { ...route.query, add: undefined } });
+};
+watch(() => route.query.add, openAddFromQuery);
+
 let ready = false;
 watch([period, filterCategoryId, filterPaymentMethodId, filterOwnerPersonId], () => {
   if (ready) loadItemsData(1, pageSize.value, searchTerm.value);
@@ -354,6 +319,42 @@ onMounted(async () => {
   // İlk yükleme; watcher'lar bu sırada tetiklenirse ikinci kez yüklemesin
   await loadItemsData(1, pageSize.value, "");
   ready = true;
+  openAddFromQuery();
 });
 //#endregion
 </script>
+
+<style scoped>
+.exp-table {
+  --ab-cols: 96px minmax(200px, 2fr) minmax(130px, 1.2fr) minmax(130px, 1.2fr) minmax(90px, 0.8fr) 130px 84px;
+  --ab-table-min: 880px;
+}
+.exp-desc {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: 600 14px Inter, sans-serif;
+  color: var(--ab-ink);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.exp-desc:hover { color: var(--ab-pri); }
+.exp-desc--static { cursor: default; }
+.exp-desc--static:hover { color: var(--ab-ink); }
+.exp-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--ab-bd);
+  font: 500 13px Inter, sans-serif;
+  color: var(--ab-ink2);
+}
+.exp-pager .ab-icon-btn { width: 34px; height: 34px; }
+.exp-pager .ab-icon-btn:disabled { opacity: 0.4; cursor: default; }
+</style>

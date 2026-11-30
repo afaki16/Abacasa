@@ -72,7 +72,7 @@ module.exports = {
       },
       // font-* ile kullanılan font aileleri
       fontFamily: {
-        'headline-md': ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+        'headline-md': ['Inter', 'sans-serif'],
         'body-md': ['Inter', 'sans-serif']
       }
     }

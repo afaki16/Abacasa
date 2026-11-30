@@ -1735,4 +1735,157 @@ watch(() => props.itemsPerPage, (newValue) => {
     justify-content: flex-end;
   }
 }
+
+/* ==== Abacasa web tasarımı: tablo görünümü (yukarıdaki eski kuralların üzerine yazar) ==== */
+.modern-data-table.modern-data-table {
+  background: var(--ab-card);
+  border: 1px solid var(--ab-bd);
+  border-radius: 16px;
+  box-shadow: none;
+  color: var(--ab-ink);
+}
+.modern-data-table .table-header {
+  background: transparent;
+  border-bottom: 1px solid var(--ab-bd);
+}
+.modern-data-table .header-content,
+.modern-data-table .table-header--compact .header-content {
+  padding: 14px 18px;
+  gap: 10px;
+}
+.modern-data-table .header-right-search { padding-left: 0; gap: 10px; flex: 1; }
+.modern-data-table .search-input-wrapper { flex: 1; min-width: 220px; max-width: 360px; }
+.modern-data-table .search-icon { left: 10px; width: 20px; height: 20px; color: var(--ab-mut); }
+.modern-data-table .search-input {
+  height: 40px;
+  padding: 0 34px 0 38px;
+  background: var(--ab-card);
+  color: var(--ab-ink);
+  border: 1px solid var(--ab-fbd) !important;
+  border-radius: 10px !important;
+  font: 400 14px Inter, sans-serif;
+}
+.modern-data-table .search-input:focus { border-color: var(--ab-pri) !important; box-shadow: 0 0 0 3px var(--ab-pris); }
+.modern-data-table .header-right { gap: 8px; }
+.modern-data-table .filter-toggle-btn,
+.modern-data-table .refresh-btn,
+.modern-data-table .export-btn,
+.modern-data-table .add-button {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font: 600 14px Inter, sans-serif;
+  box-shadow: none;
+  transform: none;
+}
+.modern-data-table .refresh-btn {
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+  background: var(--ab-card);
+  border: 1px solid var(--ab-bd);
+  color: var(--ab-ink2);
+}
+.modern-data-table .refresh-btn:hover { background: var(--ab-hov); border-color: var(--ab-bd); box-shadow: none; transform: none; }
+.modern-data-table .export-btn,
+.modern-data-table .filter-toggle-btn {
+  background: transparent;
+  border: 1px solid var(--ab-sbd);
+  color: var(--ab-prit);
+}
+.modern-data-table .export-btn:hover,
+.modern-data-table .filter-toggle-btn:hover { background: var(--ab-pris); }
+.modern-data-table .add-button {
+  padding: 0 16px 0 12px;
+  background: var(--ab-pri);
+  border: none;
+  color: var(--ab-onpri);
+}
+.modern-data-table .add-button:hover { background: var(--ab-prih); box-shadow: none; transform: none; }
+.modern-data-table .btn-icon { width: 18px; height: 18px; }
+
+.modern-data-table .table-header-section { background: transparent; }
+.modern-data-table .table-header-row { border-bottom: 1px solid var(--ab-bd); }
+.modern-data-table .table-header-cell {
+  height: 42px;
+  padding: 0 12px;
+  font: 600 12px Inter, sans-serif;
+  color: var(--ab-ink2);
+  background: transparent;
+}
+.modern-data-table .table-header-cell:first-child,
+.modern-data-table .table-cell:first-child { padding-left: 18px; }
+.modern-data-table .table-header-cell:last-child,
+.modern-data-table .table-cell:last-child { padding-right: 18px; }
+.modern-data-table .header-text { font-weight: 600; }
+.modern-data-table .table-header-cell.sorted { background: transparent; color: var(--ab-prit); }
+.modern-data-table .actions-header { text-align: right; }
+.modern-data-table .actions-header .header-text { visibility: hidden; }
+.modern-data-table .table-body > tr + tr { border-top: 1px solid var(--ab-bd); }
+.modern-data-table .table-row { cursor: default; }
+.modern-data-table .table-row:hover { background: var(--ab-hov); }
+.modern-data-table .table-cell {
+  height: 50px;
+  padding: 6px 12px;
+  font: 400 14px Inter, sans-serif;
+  color: var(--ab-ink);
+}
+.modern-data-table .cell-text { color: var(--ab-ink); font-size: 14px; }
+.modern-data-table .actions-cell { text-align: right; }
+.modern-data-table .action-buttons { justify-content: flex-end; }
+.modern-data-table .actions-inline { gap: 2px; }
+.modern-data-table .action-button {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ab-ink2);
+  background: transparent;
+  transform: none;
+}
+.modern-data-table .action-button svg { width: 19px; height: 19px; }
+.modern-data-table .action-button:hover { transform: none; background: var(--ab-pris); color: var(--ab-prit); }
+.modern-data-table .delete-button:hover { background: var(--ab-errs); color: var(--ab-err); }
+
+.modern-data-table .pagination {
+  border-top: 1px solid var(--ab-bd);
+  background: transparent;
+  padding: 10px 18px;
+  font: 500 13px Inter, sans-serif;
+  color: var(--ab-ink2);
+}
+.modern-data-table .items-per-page-select {
+  height: 32px;
+  border: 1px solid var(--ab-fbd);
+  border-radius: 8px;
+  background: var(--ab-card);
+  color: var(--ab-ink);
+}
+.modern-data-table .pagination-button {
+  min-width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--ab-ink2);
+  background: transparent;
+  border: none;
+}
+.modern-data-table .pagination-button:hover:not(:disabled) { background: var(--ab-hov); color: var(--ab-ink); }
+.modern-data-table .pagination-button.active,
+.modern-data-table .pagination-button.active:hover { background: var(--ab-pris); color: var(--ab-prit); font-weight: 600; }
+
+.modern-data-table .empty-state { padding: 48px 24px; }
+.modern-data-table .empty-icon {
+  width: 56px;
+  height: 56px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--ab-ic);
+  color: var(--ab-pri);
+  margin-bottom: 10px;
+}
+.modern-data-table .empty-title { font: 700 17px Inter, sans-serif; color: var(--ab-ink); margin-bottom: 4px; }
+.modern-data-table .empty-description { font: 500 14px Inter, sans-serif; color: var(--ab-ink2); margin-bottom: 0; }
 </style>

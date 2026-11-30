@@ -1,21 +1,8 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('donationFunds.title') }]"
-    />
-  </div>
-
-  <PageHero
-    icon="mdi-safe"
-    :title="t('donationFunds.title')"
-    :subtitle="t('donationFunds.subtitle')"
-  />
-
   <!-- Özet: açık emanetlerin toplamı -->
   <div class="ui-row ui-row--stats !mb-2">
     <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[rgb(var(--color-brand)/0.12)] !text-[rgb(var(--color-brand))]">
+      <UiCard>
         <div class="ui-card-text">
           <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('donationFunds.remainingToDistribute') }}</div>
           <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(openTotals.remaining) }}</div>
@@ -23,7 +10,7 @@
       </UiCard>
     </div>
     <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[#fea619]/[0.12] !text-[#fea619]">
+      <UiCard>
         <div class="ui-card-text">
           <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('donationFunds.inUse') }}</div>
           <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(openTotals.inUse) }}</div>
@@ -31,7 +18,7 @@
       </UiCard>
     </div>
     <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[rgb(var(--color-brand)/0.12)] !text-[rgb(var(--color-brand))]">
+      <UiCard>
         <div class="ui-card-text">
           <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('donationFunds.onHand') }}</div>
           <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(openTotals.onHand) }}</div>

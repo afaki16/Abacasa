@@ -1,11 +1,4 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('donationTargets.title') }]"
-    />
-  </div>
-
   <!-- Yıl seçici ve hedef ekleme -->
   <div class="flex items-center mb-4 gap-2">
     <UiBtn icon="mdi-chevron-left" variant="text" :disabled="isLoading" @click="year--" />
@@ -23,7 +16,7 @@
 
   <!-- Her tür için bir bölüm (hedefi ya da gönüllü bağışı varsa) -->
   <UiCard elevation="0" border v-for="section in sections" :key="section.kind" class="mb-4">
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ getKindLabel(section.kind) }}</div>
+    <div class="ui-card-title">{{ getKindLabel(section.kind) }}</div>
     <div class="ui-card-text">
       <div class="ui-row ui-row--dense !mb-2">
         <div class="ui-col ui-col-6 ui-col-md-3">
@@ -82,7 +75,7 @@
 
   <!-- Gönüllü bağışlar -->
   <UiCard elevation="0" border>
-    <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('donationTargets.voluntaryTitle') }}</div>
+    <div class="ui-card-title">{{ t('donationTargets.voluntaryTitle') }}</div>
     <div class="overflow-x-auto"><table class="ui-table ui-table--compact">
       <thead>
         <tr>

@@ -108,6 +108,7 @@ export default defineNuxtConfig({
     "~/assets/scss/main.scss",
     "~/assets/css/main.css",
     "~/assets/css/global-admin.css",
+    "~/assets/css/abacasa.css",
     "flag-icons/css/flag-icons.min.css",
   ],
 
@@ -123,7 +124,6 @@ export default defineNuxtConfig({
   googleFonts: {
     families: {
       Inter: [300, 400, 500, 600, 700],
-      "Plus+Jakarta+Sans": [600, 700, 800],
       "Material+Icons": true,
     },
   },

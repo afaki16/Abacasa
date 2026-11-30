@@ -207,4 +207,7 @@ onMounted(async () => {
   await loadItemsData(1, pageSize.value, "");
 });
 //#endregion
+
+// Sayfa üstündeki "Plan ekle" düğmesi çekmeceyi açar
+defineExpose({ openCreateDialog });
 </script>

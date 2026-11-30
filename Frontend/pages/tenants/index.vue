@@ -1,18 +1,4 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('households.title') }]"
-    />
-  </div>
-
-  <PageHero
-    icon="mdi-domain"
-    :title="t('households.title')"
-    :subtitle="t('households.subtitle')"
-    :count="items.length"
-  />
-
   <BaseDataTable
     :hide-page-header="true"
     :items="items"

@@ -1,19 +1,4 @@
 <template>
-    <!-- Breadcrumb -->
-    <div class="mb-6">
-      <BreadCrumb :items="[
-        { text: t('common.home'), to: '/' },
-        { text: t('users.title') }
-      ]" />
-    </div>
-
-  <PageHero
-    icon="mdi-account-group-outline"
-    :title="t('users.title')"
-    :subtitle="t('users.subtitle')"
-    :count="totalCount"
-  />
-
   <BaseDataTable
     class="users-table"
     :hide-page-header="true"

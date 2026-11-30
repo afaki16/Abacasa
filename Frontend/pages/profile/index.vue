@@ -1,80 +1,15 @@
 <template>
   <div class="profile-page">
-    <div class="mb-6">
-      <BreadCrumb
-        :items="[{ text: $t('common.home'), to: '/dashboard' }, { text: $t('profile.title') }]"
-      />
-    </div>
-
-    <!-- ═══════════════ HERO ═══════════════ -->
-    <div class="page-hero">
-      <div class="hero-banner">
-        <div class="hero-status" :class="`status-${statusColor}`">
-          <UiIcon
-            :icon="statusColor === 'success' ? 'mdi-check-circle-outline' : 'mdi-alert-circle-outline'"
-            :size="13"
-          />
-          {{ statusLabel }}
-        </div>
-      </div>
-
-      <!-- Avatar kapak sınırının üstüne taşar, isim/e-posta hemen yanında -->
-      <div class="hero-body">
-        <div class="avatar-wrap">
-          <ProfilePhotoEditor
-            :url="user?.profileImageUrl"
-            :initials="initials"
-            :size="80"
-            class="profile-avatar"
-          />
-          <span class="online-dot" />
-        </div>
-        <div class="hero-meta">
-          <h1 class="hero-name">{{ user?.fullName || "—" }}</h1>
-          <p class="hero-email">
-            <UiIcon icon="mdi-email-outline" :size="13" />
-            {{ user?.email }}
-          </p>
-        </div>
-      </div>
-
-      <div class="stats-strip">
-        <div class="stat-pill">
-          <UiIcon icon="mdi-calendar-account-outline" :size="18" class="stat-icon" />
-          <div>
-            <div class="stat-val">{{ memberDays }}</div>
-            <div class="stat-lbl">{{ $t('profile.stats.memberDays') }}</div>
-          </div>
-        </div>
-        <div class="stat-sep" />
-        <div class="stat-pill">
-          <UiIcon icon="mdi-login-variant" :size="18" class="stat-icon" />
-          <div>
-            <div class="stat-val">{{ lastLoginShort }}</div>
-            <div class="stat-lbl">{{ $t('profile.lastLogin') }}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ═══════════════ TABS ═══════════════ -->
-    <nav class="profile-tabs">
-      <button
-        v-for="tab in tabs"
-        :key="tab.key"
-        type="button"
-        class="profile-tab"
-        :class="{ 'profile-tab--active': activeTab === tab.key }"
-        @click="activeTab = tab.key"
-      >
-        <UiIcon :icon="tab.icon" :size="16" />
-        {{ tab.label }}
-      </button>
-    </nav>
-
-    <!-- ═══════════════ TAB: PROFİL ═══════════════ -->
-    <div v-if="activeTab === 'profile'" class="tab-content">
+    <div class="pf-grid">
+      <div class="pf-col">
       <div class="card">
+      <div class="pf-ident">
+        <ProfilePhotoEditor :url="user?.profileImageUrl" :initials="initials" :size="72" class="profile-avatar" />
+        <div class="pf-ident__text">
+          <span class="pf-ident__name">{{ user?.fullName || "—" }}</span>
+          <span class="pf-ident__mail">{{ user?.email }}</span>
+        </div>
+      </div>
         <div class="card-header">
           <div class="card-icon"><UiIcon icon="mdi-account-circle-outline" :size="16" /></div>
           <span>{{ $t('profile.account.title') }}</span>
@@ -130,12 +65,9 @@
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- ═══════════════ TAB: GÜVENLİK ═══════════════ -->
-    <div v-if="activeTab === 'security'" class="tab-content">
       <!-- Şifre değiştir -->
-      <div class="card security-card mb-4">
+      <div class="card security-card">
         <div class="card-header">
           <div class="card-icon"><UiIcon icon="mdi-lock-reset" :size="16" /></div>
           <span>{{ $t('profile.password.title') }}</span>
@@ -238,6 +170,8 @@
         </div>
       </div>
 
+      </div>
+      <div class="pf-col">
       <!-- Oturumlar -->
       <div class="card">
         <div class="card-header">
@@ -377,8 +311,8 @@
         </div>
       </div>
 
+
       <!-- Hesap ve veriler: kişisel veri indirme (KVKK) ve hesabı silme -->
-      <h2 class="group-title">{{ $t('profile.data.groupTitle') }}</h2>
       <div class="panel-card">
         <div class="panel-card__header">
           <div class="panel-card__icon"><UiIcon icon="mdi-microsoft-excel" :size="16" /></div>
@@ -393,6 +327,11 @@
         </div>
       </div>
       <DeleteAccountSection />
+      <!-- Çıkış (yan menüde yok; tasarımda profilde) -->
+      <section class="ab-card ab-actions">
+        <button type="button" class="ab-action" @click="logoutDialog = true"><AbIcon name="logout" :size="22" />{{ $t('sidebar.actions.logout') }}</button>
+      </section>
+      </div>
     </div>
 
     <!-- Bilgilerimi düzenle -->
@@ -520,6 +459,15 @@
       @confirm="doLogoutAll"
       @cancel="confirmLogoutAll = false"
     />
+    <ConfirmDialog
+      :model-value="logoutDialog"
+      :title="$t('profile.logoutTitle')"
+      :message="$t('profile.logoutConfirm')"
+      type="error"
+      :confirm-text="$t('sidebar.actions.logout')"
+      @confirm="doLogout"
+      @cancel="logoutDialog = false"
+    />
   </div>
 </template>
 
@@ -527,9 +475,7 @@
 import { ref, reactive, computed, onMounted, onUnmounted } from "vue";
 import { parseApiErrorMessages } from "~/utils/apiError";
 import type { Session } from "~/types";
-import { UserStatus } from "~/types";
 import { dateFormat, dateTimeFormat } from "~/utils/datesFormat";
-import BreadCrumb from "~/components/BreadCrumb.vue";
 import { useValidators } from "~/composables/useValidators";
 import { API_ENDPOINTS } from "~/utils/apiEndpoints";
 import DeleteAccountSection from "~/components/Account/DeleteAccountSection.vue";
@@ -649,66 +595,18 @@ const initials = computed(() => {
   return `${u.firstName?.charAt(0) ?? ""}${u.lastName?.charAt(0) ?? ""}`.toUpperCase();
 });
 
-const statusColor = computed(() => {
-  switch (authStore.user?.status) {
-    case UserStatus.Active:
-      return "success";
-    case UserStatus.Inactive:
-      return "warning";
-    case UserStatus.Banned:
-      return "error";
-    case UserStatus.PendingVerification:
-      return "info";
-    default:
-      return "grey";
-  }
-});
-
-const statusLabel = computed(() => {
-  switch (authStore.user?.status) {
-    case UserStatus.Active:
-      return t("common.active");
-    case UserStatus.Inactive:
-      return t("common.inactive");
-    case UserStatus.Banned:
-      return t("profile.status.banned");
-    case UserStatus.PendingVerification:
-      return t("profile.status.pendingVerification");
-    default:
-      return t("profile.status.unknown");
-  }
-});
-
-const memberDays = computed(() => {
-  const d = authStore.user?.createdDate;
-  if (!d) return "—";
-  return Math.floor((Date.now() - new Date(d).getTime()) / 86_400_000);
-});
-
-const lastLoginShort = computed(() => {
-  const d = authStore.user?.lastLoginDate;
-  if (!d) return "—";
-  const date = new Date(d);
-  const today = new Date();
-  if (date.toDateString() === today.toDateString()) return t("profile.today");
-  const diff = Math.floor((today.getTime() - date.getTime()) / 86_400_000);
-  if (diff === 1) return t("profile.yesterday");
-  if (diff < 7) return t("profile.daysAgo", { n: diff }, diff);
-  return dateFormat(d);
-});
+// Çıkış
+const logoutDialog = ref(false);
+const doLogout = async () => {
+  logoutDialog.value = false;
+  await useAuth().logout();
+};
 
 // Sessions
 const sessions = ref<Session[]>([]);
 const loadingSessions = ref(false);
 const showHistory = ref(false);
 
-// Tabs
-const tabDefs = [
-  { key: "profile", labelKey: "profile.tabs.profile", icon: "mdi-account-circle-outline" },
-  { key: "security", labelKey: "profile.tabs.security", icon: "mdi-shield-lock-outline" },
-] as const;
-const tabs = computed(() => tabDefs.map((tab) => ({ ...tab, label: t(tab.labelKey) })));
-const activeTab = ref<(typeof tabDefs)[number]["key"]>("profile");
 
 const activeSessions = computed(() =>
   sessions.value.filter((s: Session) => s.isActive),
@@ -851,237 +749,23 @@ onMounted(loadSessions);
 
 <style scoped>
 .profile-page {
-  --pf-brand: rgb(var(--color-brand));
-  --pf-surface: rgb(var(--color-surface-container-lowest));
-  --pf-surface-muted: rgb(var(--color-surface-container-low));
-  --pf-border: rgb(var(--color-outline-variant) / 0.6);
-  --pf-text: rgb(var(--color-on-surface));
-  --pf-text-muted: rgb(var(--color-on-surface-variant));
-  /* Yazı/ikon vurgusu (koyu temada marka rengi zaten açık tondur, bkz. plugins/brand.client.ts) */
-  --pf-accent: var(--pf-brand);
-  max-width: 1080px;
-  padding: 24px;
+  /* Web tasarımı renkleri (theme.css --ab-*) */
+  --pf-brand: var(--ab-pri);
+  --pf-surface: var(--ab-card);
+  --pf-surface-muted: var(--ab-hov);
+  --pf-border: var(--ab-bd);
+  --pf-text: var(--ab-ink);
+  --pf-text-muted: var(--ab-ink2);
+  --pf-accent: var(--ab-pri);
 }
 
-/* ══════════════════════════════════════════
-   HERO
-══════════════════════════════════════════ */
-.page-hero {
-  border: 1px solid var(--pf-border);
-  border-radius: 20px;
-  margin-bottom: 18px;
-  background: var(--pf-surface);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-/* Marka renginin hafif tonundan karta eriyen kapak */
-.hero-banner {
-  height: 64px;
-  position: relative;
-  overflow: hidden;
-  border-radius: 19px 19px 0 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--pf-brand) 12%, var(--pf-surface)) 0%,
-    color-mix(in srgb, var(--pf-brand) 4%, var(--pf-surface)) 55%,
-    var(--pf-surface) 100%
-  );
-}
-
-.hero-banner::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(85% 130% at 85% -25%, color-mix(in srgb, var(--pf-brand) 16%, transparent) 0%, transparent 60%),
-    radial-gradient(65% 110% at 12% -30%, color-mix(in srgb, var(--pf-brand) 10%, transparent) 0%, transparent 55%);
-  pointer-events: none;
-}
-
-.hero-status {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  z-index: 1;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.status-success { background: rgba(34, 197, 94, 0.12); color: #15803d; border: 1px solid rgba(34, 197, 94, 0.25); }
-.status-warning { background: rgba(245, 158, 11, 0.12); color: #b45309; border: 1px solid rgba(245, 158, 11, 0.25); }
-.status-error { background: rgba(239, 68, 68, 0.1); color: #b91c1c; border: 1px solid rgba(239, 68, 68, 0.25); }
-.status-info { background: rgba(59, 130, 246, 0.1); color: #1d4ed8; border: 1px solid rgba(59, 130, 246, 0.25); }
-.status-grey { background: var(--pf-surface-muted); color: var(--pf-text-muted); border: 1px solid var(--pf-border); }
-
-.hero-body {
-  padding: 0 24px 16px;
-  display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
-.avatar-wrap {
-  position: relative;
-  flex-shrink: 0;
-  margin-top: -36px; /* avatar kapak sınırının üstüne taşar */
-}
-
-.profile-avatar :deep(.user-avatar) {
-  border: 3px solid var(--pf-surface) !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
-}
-
-/* Kamera sol altta, kaldır sağ üstte; sağ alt köşe çevrimiçi noktasının */
-.profile-avatar :deep(.photo-editor__btn) {
-  width: 26px;
-  height: 26px;
-  border-color: var(--pf-surface);
-}
-.profile-avatar :deep(.photo-editor__btn svg) {
-  width: 14px;
-  height: 14px;
-}
-.profile-avatar :deep(.photo-editor__btn--upload) {
-  left: -2px;
-  right: auto;
-  background: var(--pf-brand);
-}
-.profile-avatar :deep(.photo-editor__btn--remove) {
-  left: auto;
-  right: -4px;
-  top: -2px;
-  bottom: auto;
-}
-
-.online-dot {
-  position: absolute;
-  bottom: 4px;
-  right: 2px;
-  width: 12px;
-  height: 12px;
-  background: #22c55e;
-  border: 2px solid var(--pf-surface);
-  border-radius: 50%;
-}
-
-.hero-meta {
-  padding-bottom: 2px;
-  min-width: 0;
-}
-
-.hero-name {
-  font-size: 1.2rem;
-  font-weight: 800;
-  color: var(--pf-text);
-  margin: 0 0 4px;
-  line-height: 1.2;
-}
-
-.hero-email {
-  font-size: 0.8rem;
-  color: var(--pf-text-muted);
-  margin: 2px 0 0;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.stats-strip {
-  display: flex;
-  border-top: 1px solid var(--pf-border);
-  background: var(--pf-surface-muted);
-  border-radius: 0 0 20px 20px;
-}
-
-.stat-pill {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 20px;
-}
-
-.stat-sep {
-  width: 1px;
-  background: var(--pf-border);
-}
-
-.stat-icon {
-  color: var(--pf-accent);
-}
-
-.stat-val {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--pf-text);
-  line-height: 1;
-}
-
-.stat-lbl {
-  font-size: 0.67rem;
-  color: var(--pf-text-muted);
-  margin-top: 2px;
-}
-
-/* ══════════════════════════════════════════
-   TABS
-══════════════════════════════════════════ */
-.profile-tabs {
-  position: sticky;
-  top: 12px;
-  z-index: 10;
-  display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  padding: 6px;
-  background: var(--pf-surface);
-  border: 1px solid var(--pf-border);
-  border-radius: 14px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-}
-
-.profile-tab {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 14px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--pf-text-muted);
-  background: transparent;
-  font-family: inherit;
-  transition: all 0.15s;
-}
-
-.profile-tab:hover {
-  background: var(--pf-surface-muted);
-  color: var(--pf-accent);
-}
-
-.profile-tab--active {
-  background: color-mix(in srgb, var(--pf-brand) 8%, var(--pf-surface));
-  border-color: color-mix(in srgb, var(--pf-brand) 16%, transparent);
-  color: var(--pf-accent);
-}
-
-.tab-content {
-  animation: fadeIn 0.15s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: none; }
-}
+/* İki sütun: solda hesap ve şifre, sağda oturumlar ve veriler */
+.pf-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.pf-col { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.pf-ident { display: flex; align-items: center; gap: 16px; padding: 20px 20px 4px; }
+.pf-ident__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pf-ident__name { font: 700 19px Inter, sans-serif; color: var(--ab-ink); }
+.pf-ident__mail { font: 500 13px Inter, sans-serif; color: var(--ab-ink2); overflow: hidden; text-overflow: ellipsis; }
 
 /* ══════════════════════════════════════════
    CARD
@@ -1091,25 +775,23 @@ onMounted(loadSessions);
   border: 1px solid var(--pf-border);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
 
-.security-card {
-  max-width: 520px;
-}
+.security-card { max-width: none; }
 
 .card-header {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 16px 20px;
-  font-size: 0.875rem;
+  font-size: 17px;
   font-weight: 700;
   color: var(--pf-text);
   flex-wrap: wrap;
 }
 
 .card-icon {
+  display: none !important;
   width: 32px;
   height: 32px;
   border-radius: 8px;

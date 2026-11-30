@@ -24,15 +24,17 @@
     "ok": "OK",
     "totalRecords": "Total records",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "all": "All",
+    "exportExcel": "Export to Excel"
   },
   "auth": {
-    "login": "Sign In",
+    "login": "Sign in",
     "logout": "Sign Out",
-    "email": "Email Address",
+    "email": "Email",
     "password": "Password",
-    "rememberMe": "Remember Me",
-    "forgotPassword": "Forgot Password?",
+    "rememberMe": "Remember me",
+    "forgotPassword": "Forgot password",
     "noAccount": "Don't have an account?",
     "createAccount": "Create Account",
     "brandBadge": "Secure Platform",
@@ -54,14 +56,14 @@
     "phoneLabel": "Phone Number (Optional)",
     "confirmPasswordLabel": "Confirm Password",
     "passwordStrength": "Password Strength",
-    "createAccountTitle": "Create Account",
+    "createAccountTitle": "Create account",
     "createAccountSubtitle": "Join us today and get started",
     "agreeTo": "I agree to the",
     "and": "and",
     "termsOfService": "Terms of Service",
     "privacyPolicy": "Privacy Policy",
     "alreadyHaveAccount": "Already have an account?",
-    "signIn": "Sign In",
+    "signIn": "Sign in",
     "pageTitleRegister": "Create Account - Abacasa",
     "strengthWeak": "Weak",
     "strengthFair": "Fair",
@@ -73,7 +75,7 @@
     "sendResetLink": "Send Link",
     "resetLinkSent": "If this email address is registered, we have sent a password reset link. Please check your inbox.",
     "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
-    "backToLogin": "Back to Sign In",
+    "backToLogin": "Back to sign in",
     "resetPasswordTitle": "Set New Password",
     "resetPasswordSubtitle": "Choose a new password for your account",
     "newPasswordLabel": "New Password",
@@ -161,10 +163,22 @@
       "mustAcceptTerms": "You must accept the terms of use",
       "mustAcknowledgePrivacy": "You must confirm that you have read the privacy notice",
       "failed": "Registration could not be completed",
-      "householdPlaceholder": "E.g. Smith Household"
+      "householdPlaceholder": "E.g. Smith Household",
+      "designSubtitle": "Let's set up your first household too."
     },
     "metaDescriptionRegister": "Create your Abacasa account",
-    "accountDeleted": "Your account has been deleted."
+    "accountDeleted": "Your account has been deleted.",
+    "loginTitle": "Sign in",
+    "loginSubtitle": "Pick up your household budget where you left off.",
+    "signUp": "Sign up",
+    "shell": {
+      "headline": "Your household budget, together and in one place.",
+      "lead": "Track spending, recurring payments, donations and debts together as a family.",
+      "sampleTitle": "{month} · Period total",
+      "sampleHousehold": "The Smiths",
+      "sampleRent": "Rent",
+      "sampleMarket": "Weekly groceries"
+    }
   },
   "sidebar": {
     "context": {
@@ -177,7 +191,7 @@
       "empty": "No household found"
     },
     "menu": {
-      "dashboard": "Dashboard",
+      "dashboard": "Summary",
       "userManagement": "User Management",
       "users": "Users",
       "tenants": "Households",
@@ -199,11 +213,13 @@
       "people": "People",
       "paymentMethods": "Payment methods",
       "settings": "Settings",
-      "profile": "Profile"
+      "profile": "Profile",
+      "exchangeRates": "Exchange rates",
+      "system": "System"
     },
     "actions": {
       "support": "Support",
-      "logout": "Logout"
+      "logout": "Sign out"
     },
     "brand": {
       "tagline": "Secure Authentication System"
@@ -251,15 +267,22 @@
     "household": "Household",
     "noRecords": "No records",
     "cards": {
-      "periodTotal": "Period total (excluding meal card)",
+      "periodTotal": "Period total",
       "periodBreakdown": "Expenses {expenses} · Donations {donations} · Pending {pending}",
       "unknownAmounts": "{count} line item has no known amount | {count} line items have no known amount",
       "recurring": "Recurring payments",
       "recurringBreakdown": "Paid {paid} · Pending {pending}",
-      "openDebt": "Open debt (TRY equivalent)",
+      "openDebt": "Open debt",
       "missingRate": "No exchange rate entered for {currencies}",
       "mealCard": "Meal card",
-      "mealCardBreakdown": "Spent {spent} · Pending {pending}"
+      "mealCardBreakdown": "Spent {spent} · Pending {pending}",
+      "expenses": "Expenses",
+      "donations": "Donations",
+      "pending": "Pending",
+      "paid": "Paid",
+      "paidSuffix": "paid",
+      "mealCardExcluded": "Not included in the period total",
+      "mealCardSplit": "Spent {spent} · Pending {pending}"
     },
     "byPaymentMethod": "By payment method",
     "byPerson": "By person",
@@ -281,9 +304,20 @@
       "overdue": "Overdue",
       "empty": "No upcoming payments",
       "today": "Today",
-      "daysLeft": "{days} day left | {days} days left"
+      "daysLeft": "{days} day left | {days} days left",
+      "all": "All",
+      "allPaid": "All recurring payments for this period are done.",
+      "daysLate": "{days} day late | {days} days late",
+      "amountUnknown": "amount unknown"
     },
-    "trendVsLastWeek": "vs last week"
+    "trendVsLastWeek": "vs last week",
+    "breakdowns": "Breakdowns",
+    "breakdownTabs": {
+      "category": "Category",
+      "paymentMethod": "Payment method",
+      "person": "Person"
+    },
+    "vehicleReminders": "Vehicle reminders"
   },
   "paymentMethodTypes": {
     "cash": "Cash",
@@ -561,7 +595,18 @@
     "superAdminRevokeHint": "You can sign any user out of all of their devices.",
     "selectUser": "Select a user",
     "searchUser": "Search by name or email...",
-    "signOutUser": "Sign Out"
+    "signOutUser": "Sign Out",
+    "language": "Language",
+    "languageHint": "App language",
+    "theme": "Theme",
+    "themeHint": "System follows your device setting",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "terms": "Terms of use",
+    "privacy": "Privacy notice",
+    "version": "Abacasa web · Version {version}",
+    "adminTitle": "Administration"
   },
   "permissions": {
     "title": "Permissions",
@@ -606,7 +651,10 @@
     "period": {
       "calendarMonth": "Calendar month",
       "statementPeriod": "Statement period",
-      "creditCard": "Credit card"
+      "creditCard": "Credit card",
+      "mode": "Period type",
+      "previous": "Previous period",
+      "next": "Next period"
     }
   },
   "budgets": {
@@ -680,7 +728,13 @@
     "deleteMessage": "Are you sure you want to delete the {amount} expense dated {date}?",
     "form": {
       "descriptionPlaceholder": "E.g. Weekly grocery shopping"
-    }
+    },
+    "clearFilters": "Clear filters",
+    "recordCount": "{count} record | {count} records",
+    "totalLabel": "Total",
+    "mealCardSeparate": "Meal card (separate)",
+    "noMatch": "No records match these filters",
+    "pageOf": "Page {page} of {total}"
   },
   "donations": {
     "title": "Donations",
@@ -707,7 +761,20 @@
       "foreignAmount": "Amount ({currency})",
       "quantity": "Quantity (quarter gold)",
       "amountInTry": "In TRY: {amount}"
-    }
+    },
+    "fundDistributedNote": "{amount} distributed from funds is not included.",
+    "targetsTitle": "Donation targets · {year}",
+    "targetDone": "Completed",
+    "targetGiven": "Given {amount}",
+    "targetAmount": "Target {amount}",
+    "noTargets": "No targets for this year.",
+    "fundReceived": "Received {date}",
+    "fundOnHand": "On hand",
+    "fundLine": "Received {got} · Distributed {gave}",
+    "noOpenFunds": "No open funds.",
+    "modulesOff": "Targets and funds are off. You can turn them on in household settings.",
+    "records": "Donation records",
+    "fromFund": "From fund"
   },
   "donationTargets": {
     "title": "Donation targets",
@@ -821,7 +888,15 @@
       "undoMessageDonation": "The created donation record will be deleted.",
       "undoMessageExpense": "The created expense record will be deleted.",
       "paymentSaved": "Payment recorded",
-      "paymentUndone": "Payment undone"
+      "paymentUndone": "Payment undone",
+      "progress": "Period progress · {pct}%",
+      "paidCount": "Paid · {count}",
+      "pendingCount": "Pending · {count}",
+      "item": "Item",
+      "installmentOf": "Installment {no} / {count}",
+      "statusPaid": "Paid",
+      "statusLate": "Overdue",
+      "markPaid": "Mark as paid"
     },
     "plans": {
       "title": "Plans",
@@ -851,7 +926,8 @@
       "nameRequired": "Name is required",
       "dueDayRange": "Due day must be between 1 and 31",
       "installmentCountRange": "Number of installments must be between 2 and 120"
-    }
+    },
+    "addPlan": "Add plan"
   },
   "categories": {
     "title": "Categories",
@@ -951,7 +1027,13 @@
       "amountEur": "Amount (€)",
       "amountTry": "Amount (₺)",
       "positive": "Must be greater than 0"
-    }
+    },
+    "creditorLine": "Creditor: {name}",
+    "remainingOf": "left · total {total}",
+    "partiesLine": "Creditor: {creditor} · Debtor: {debtor}",
+    "paymentCount": "{count} payment | {count} payments",
+    "rateLine": "Rate {rate}",
+    "noPayments": "No payments yet."
   },
   "exchangeRates": {
     "title": "Exchange rates (manual)",
@@ -969,7 +1051,20 @@
     "asOfTitle": "Rates effective on {date}",
     "asOfEmpty": "No rate for this date",
     "manual": "Manual",
-    "useRate": "Use"
+    "useRate": "Use",
+    "pageTitle": "Exchange rates - Abacasa",
+    "enterRate": "Enter rate",
+    "enterManually": "Enter manually",
+    "backToTcmb": "Back to central bank",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "noRate": "No rate for this date",
+    "sourceTcmb": "Central bank",
+    "sourceTcmbOn": "Central bank · {date}",
+    "sourceManual": "Entered manually",
+    "sourceManualOn": "Entered manually · {date}",
+    "goldUnit": "1 piece",
+    "pageHint": "Dollar and euro rates come from the central bank (CBRT) selling rate every day. A rate you enter manually replaces it when it is newer or on the same day. The quarter gold price is entered manually."
   },
   "ledger": {
     "title": "Annual table",
@@ -1029,7 +1124,15 @@
     "rows": {
       "category": "Spending · {name}",
       "donations": "Donations (unplanned)"
-    }
+    },
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "kpi": {
+      "income": "Year income",
+      "expense": "Year expenses",
+      "net": "Year net"
+    },
+    "pageNote": "Recurring payments, expenses and donations come from the records automatically; income and “manual” items are edited in this table."
   },
   "paymentMethods": {
     "title": "Payment methods",
@@ -1095,7 +1198,8 @@
       "name": "Name",
       "plate": "Plate",
       "owner": "Owner",
-      "type": "Type"
+      "type": "Type",
+      "operation": "Operation"
     },
     "types": {
       "Car": "Car",
@@ -1148,6 +1252,14 @@
       "updated": "Record updated",
       "created": "Record added",
       "deleted": "Record deleted"
+    },
+    "ownerLine": "Owner: {name}",
+    "noOperations": "No operations recorded for this vehicle.",
+    "badge": {
+      "late": "{days} day late | {days} days late",
+      "valid": "Valid",
+      "allValid": "All dates fine",
+      "inactive": "Inactive · no reminders"
     }
   },
   "ui": {
@@ -1219,7 +1331,8 @@
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode",
     "defaultUserName": "User",
-    "noHousehold": "No household"
+    "noHousehold": "No household",
+    "addExpense": "Add expense"
   },
   "household": {
     "roles": {
@@ -1244,7 +1357,8 @@
     "nameMax": "Household name can be at most 100 characters",
     "switcher": {
       "select": "Select household",
-      "failed": "Could not switch household"
+      "failed": "Could not switch household",
+      "yourHouseholds": "Your households"
     },
     "fallbackName": "Household",
     "memberCount": "{count} member | {count} members",
@@ -1269,7 +1383,8 @@
       "editSubtitle": "Role in the household and linked person",
       "removeTitle": "Remove member",
       "removeConfirm": "Remove {name} from the household?",
-      "updateFailed": "Could not update member"
+      "updateFailed": "Could not update member",
+      "member": "Member"
     },
     "leave": {
       "title": "Leave household",
@@ -1299,7 +1414,10 @@
       "emailNotSent": "The invitation was created but the email could not be sent; try resending it",
       "sent": "Invitation sent",
       "resent": "Invitation resent",
-      "createFailed": "Could not create invitation"
+      "createFailed": "Could not create invitation",
+      "sendInvite": "Send invite",
+      "expiresOn": "Expires {date}",
+      "cancelInvite": "Cancel"
     },
     "delete": {
       "title": "Delete household",
@@ -1312,7 +1430,11 @@
       "title": "Edit household name",
       "subtitle": "The household name is visible to all members.",
       "success": "Household name updated"
-    }
+    },
+    "membersOf": "Members · {name}",
+    "noLinkedPerson": "No linked person",
+    "exportDesign": "Download household data as Excel",
+    "adminOnly": "Admins only"
   },
   "legal": {
     "consent": {
@@ -1433,7 +1555,9 @@
       "hours": "{n} hour | {n} hours",
       "minutes": "{n} minute | {n} minutes",
       "lessThanMinute": "< 1 minute"
-    }
+    },
+    "logoutTitle": "Sign out?",
+    "logoutConfirm": "Your session on this device will end."
   },
   "currencies": {
     "try": "TRY",

@@ -1,18 +1,5 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('donations.title') }]"
-    />
-  </div>
-
-  <PageHero
-    icon="mdi-hand-heart-outline"
-    :title="t('donations.title')"
-    :subtitle="t('donations.subtitle')"
-  />
-
-  <!-- Dönem seçici -->
+  <!-- Dönem seçici üst çubukta -->
   <PeriodSelector
     ref="periodSelectorRef"
     v-model="period"
@@ -20,149 +7,139 @@
     :payment-methods="paymentMethods"
   />
 
-  <!-- Özet -->
-  <div class="ui-row ui-row--stats !mb-2">
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[rgb(var(--color-brand)/0.12)] !text-[rgb(var(--color-brand))]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('budget.periodTotal') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(summary?.total ?? 0) }}</div>
+  <div class="ab-stack">
+    <div class="ab-grid don-grid">
+      <!-- Dönem toplamı ve türe göre -->
+      <section class="ab-card ab-card--pad don-total">
+        <div class="don-total__head">
+          <div class="don-total__sum">
+            <span class="ab-card__label">{{ t('budget.periodTotal') }}</span>
+            <span class="ab-card__value ab-card__value--lg">{{ formatMoney(summary?.total ?? 0) }}</span>
+            <span class="ab-card__label">{{ t('budget.recordCount', { count: summary?.count ?? 0 }, summary?.count ?? 0) }}</span>
+          </div>
+          <button v-if="canCreate" type="button" class="ab-btn ab-btn--outline ab-btn--md" @click="openCreateDialog">{{ t('donations.add') }}</button>
         </div>
-      </UiCard>
-    </div>
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4">
-      <UiCard class="!bg-[#0d9488]/[0.12] !text-[#0d9488]">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('donations.recordCountLabel') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ summary?.count ?? 0 }}</div>
+        <span v-if="donationExtras && (summary?.fundDistributedCount ?? 0) > 0" class="ab-note ab-note--info">
+          <AbIcon name="info" :size="18" />{{ t('donations.fundDistributedNote', { amount: formatMoney(summary?.fundDistributedTotal ?? 0) }) }}
+        </span>
+        <span class="don-sub">{{ t('donations.byKind') }}</span>
+        <div v-for="(row, i) in kindRows" :key="row.key" class="don-bar-row" :class="{ 'don-bar-row--first': i === 0 }">
+          <div class="don-bar-row__line">
+            <span class="don-bar-row__name">{{ row.name }}</span>
+            <span class="don-bar-row__pct">{{ row.pct }}%</span>
+            <span class="don-bar-row__amt">{{ formatMoney(row.total) }}</span>
+          </div>
+          <div class="ab-bar ab-bar--tq"><span :style="{ width: `${row.pct}%` }" /></div>
         </div>
-      </UiCard>
-    </div>
-    <!-- Emanetten dağıtılanlar dönem toplamına girmez; ayrı gösterilir. Modül kapalıysa kart hiç görünmez -->
-    <div class="ui-col ui-col-12 ui-col-sm-4 ui-col-md-4" v-if="donationExtras">
-      <UiCard class="!bg-secondary/[0.12] !text-secondary">
-        <div class="ui-card-text">
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('donations.fundDistributed') }}</div>
-          <div class="text-[1.5rem] leading-[2rem] tracking-normal font-bold">{{ formatMoney(summary?.fundDistributedTotal ?? 0) }}</div>
-          <div class="text-[0.75rem] leading-[1.667] tracking-[0.0333333333em] font-normal">{{ t('budget.recordCount', { count: summary?.fundDistributedCount ?? 0 }, summary?.fundDistributedCount ?? 0) }}</div>
-        </div>
-      </UiCard>
-    </div>
-  </div>
+        <span v-if="!kindRows.length" class="ab-muted">{{ t('budget.noRecords') }}</span>
+      </section>
 
-  <div class="ui-row !mb-4">
-    <div class="ui-col ui-col-12 ui-col-md-6">
-      <UiCard elevation="0" border>
-        <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('donations.byKind') }}</div>
-        <ul class="ui-list ui-list--compact">
-          <li class="ui-list-item" v-for="row in summary?.byKind ?? []" :key="row.kind">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title">{{ getKindLabel(row.kind) }}</div>
-              <div class="ui-list-subtitle">{{ t('budget.recordCount', { count: row.count }, row.count) }}</div>
+      <div class="ab-stack">
+        <!-- Bağış hedefleri (modül açıksa) -->
+        <section v-if="showTargets" class="ab-card ab-card--pad don-side">
+          <div class="ab-card__head">
+            <h2 class="ab-card__title">{{ t('donations.targetsTitle', { year: period.year }) }}</h2>
+            <NuxtLink to="/donation-targets" class="ab-btn ab-btn--text">{{ t('dashboard.upcoming.all') }}</NuxtLink>
+          </div>
+          <div v-for="(g, i) in goals" :key="g.kind" class="don-bar-row" :class="{ 'don-bar-row--first': i === 0 }">
+            <div class="don-bar-row__line">
+              <span class="don-bar-row__name don-bar-row__name--strong">{{ getKindLabel(g.kind) }}</span>
+              <span class="don-goal-pct">{{ g.done ? t('donations.targetDone') : `${g.pct}%` }}</span>
             </div>
-            <span class="ui-list-item__append">{{ formatMoney(row.total) }}</span>
-          </li>
-          <li class="ui-list-item" v-if="!summary?.byKind?.length">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title"><span class="text-black/60 dark:text-white/70">{{ t('budget.noRecords') }}</span></div>
+            <div class="ab-bar ab-bar--tq ab-bar--8"><span :style="{ width: `${Math.min(g.pct, 100)}%` }" /></div>
+            <div class="don-goal-meta">
+              <span>{{ t('donations.targetGiven', { amount: formatMoney(g.given) }) }}</span>
+              <span>{{ t('donations.targetAmount', { amount: formatMoney(g.target) }) }}</span>
             </div>
-          </li>
-        </ul>
-      </UiCard>
-    </div>
-    <div class="ui-col ui-col-12 ui-col-md-6">
-      <UiCard elevation="0" border>
-        <div class="ui-card-title !text-[1rem] !leading-[1.75rem] !tracking-[0.009375em] !font-normal">{{ t('donations.byGiver') }}</div>
-        <ul class="ui-list ui-list--compact">
-          <li class="ui-list-item" v-for="row in summary?.byGiver ?? []" :key="row.personId ?? 'household'">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title">{{ row.personName ?? t('budget.household') }}</div>
-              <div class="ui-list-subtitle">{{ t('budget.recordCount', { count: row.count }, row.count) }}</div>
+          </div>
+          <span v-if="!goals.length" class="ab-muted">{{ t('donations.noTargets') }}</span>
+        </section>
+
+        <!-- Emanetler (modül açıksa) -->
+        <section v-if="showFunds" class="ab-card ab-card--pad don-side">
+          <div class="ab-card__head">
+            <h2 class="ab-card__title">{{ t('sidebar.menu.donationFunds') }}</h2>
+            <NuxtLink to="/donation-funds" class="ab-btn ab-btn--text">{{ t('dashboard.upcoming.all') }}</NuxtLink>
+          </div>
+          <div v-for="(f, i) in openFunds" :key="f.id" class="don-bar-row" :class="{ 'don-bar-row--first': i === 0 }">
+            <div class="don-bar-row__line">
+              <span class="don-fund__who">
+                <span class="don-bar-row__name don-bar-row__name--strong">{{ f.fromPersonName }}</span>
+                <span class="ab-list__meta">{{ t('donations.fundReceived', { date: formatDisplayDate(f.date) }) }}</span>
+              </span>
+              <span class="don-fund__left">
+                <span class="ab-list__meta">{{ t('donations.fundOnHand') }}</span>
+                <span class="don-fund__left-amt">{{ formatMoney(f.onHand) }}</span>
+              </span>
             </div>
-            <span class="ui-list-item__append">{{ formatMoney(row.total) }}</span>
-          </li>
-          <li class="ui-list-item" v-if="!summary?.byGiver?.length">
-            <div class="ui-list-item__content">
-              <div class="ui-list-title"><span class="text-black/60 dark:text-white/70">{{ t('budget.noRecords') }}</span></div>
-            </div>
-          </li>
-        </ul>
-      </UiCard>
-    </div>
-  </div>
+            <div class="ab-bar"><span :style="{ width: `${f.amount > 0 ? Math.round((f.distributed / f.amount) * 100) : 0}%` }" /></div>
+            <span class="ab-list__meta ab-num">{{ t('donations.fundLine', { got: formatMoney(f.amount), gave: formatMoney(f.distributed) }) }}</span>
+          </div>
+          <span v-if="!openFunds.length" class="ab-muted">{{ t('donations.noOpenFunds') }}</span>
+        </section>
 
-  <!-- Filtreler -->
-  <div class="ui-row ui-row--filters ui-row--dense !mb-2">
-    <div class="ui-col ui-col-12 ui-col-sm-6 ui-col-md-4">
-      <UiSelect
-        v-model="filterKind"
-        :items="kindOptions"
-        item-title="title"
-        item-value="value"
-        :label="t('budget.kind')"
-        density="compact"
-        hide-details
-        clearable
-      />
-    </div>
-  </div>
-
-  <BaseDataTable
-    :hide-page-header="true"
-    :items="items"
-    :columns="tableColumns"
-    :title="t('donations.title')"
-    toolbar-icon="mdi-hand-heart"
-    :search-placeholder="t('donations.searchPlaceholder')"
-    :add-button-text="t('donations.add')"
-    :loading="isLoading"
-    :loading-text="t('donations.loading')"
-    :empty-title="t('donations.empty')"
-    :show-add-button="true"
-    :show-advanced-filters="false"
-    :show-actions="true"
-    :show-view-button="false"
-    :show-edit-button="true"
-    :show-delete-button="true"
-    :show-pagination="true"
-    :items-per-page="pageSize"
-    :server-side-pagination="true"
-    :server-total-count="totalCount"
-    :server-current-page="currentPage"
-    @add="openCreateDialog"
-    @edit="openEditDialog"
-    @delete="openDeleteDialog"
-    @search="handleSearch"
-    @page-change="handlePageChange"
-    @page-size-change="handlePageSizeChange"
-    @refresh="refreshData"
-  >
-    <template #cell-date="{ value }">
-      {{ formatDisplayDate(value) }}
-    </template>
-
-    <template #cell-kind="{ value }">
-      {{ getKindLabel(value) }}
-    </template>
-
-    <template #cell-recipient="{ item, value }">
-      {{ value }}
-      <UiChip v-if="item.fundId" size="x-small" variant="tonal" color="secondary" class="ml-1">
-        {{ t('donations.fundChip', { name: fundFrom(item.fundLabel) }) }}
-      </UiChip>
-    </template>
-
-    <template #cell-giverPersonName="{ value }">
-      {{ value || t('budget.household') }}
-    </template>
-
-    <template #cell-amount="{ value, item }">
-      <span class="font-medium">{{ formatMoney(value) }}</span>
-      <div v-if="item.currency && item.currency !== 'TRY'" class="text-[0.75rem] text-black/60 dark:text-white/60">
-        {{ formatAmount(item.foreignAmount, item.currency) }} × {{ formatRate(item.exchangeRate) }}
+        <NuxtLink v-if="!donationExtras && canManageHousehold" to="/household" class="ab-card ab-card--pad don-modules-off">
+          <AbIcon name="extension" :size="22" color="var(--ab-pri)" />{{ t('donations.modulesOff') }}
+        </NuxtLink>
       </div>
-    </template>
-  </BaseDataTable>
+    </div>
+
+    <!-- Kayıtlar -->
+    <section class="ab-card ab-card--scroll">
+      <div class="don-records-head">
+        <h2 class="ab-card__title">{{ t('donations.records') }}</h2>
+        <span class="ab-spacer" />
+        <div class="ab-search">
+          <AbIcon name="search" />
+          <input v-model="search" class="ab-input" :placeholder="t('donations.searchPlaceholder')" />
+        </div>
+        <label class="ab-filter">{{ t('budget.kind') }}
+          <select v-model="filterKind">
+            <option :value="null">{{ t('common.all') }}</option>
+            <option v-for="k in kindOptions" :key="k.value" :value="k.value">{{ k.title }}</option>
+          </select>
+        </label>
+      </div>
+      <div class="ab-table don-table">
+        <div class="ab-table__head">
+          <span>{{ t('budget.date') }}</span>
+          <span>{{ t('budget.kind') }}</span>
+          <span>{{ t('budget.recipient') }}</span>
+          <span>{{ t('budget.giver') }}</span>
+          <span>{{ t('budget.paymentMethod') }}</span>
+          <span class="ab-r">{{ t('budget.amount') }}</span>
+          <span />
+        </div>
+        <div v-for="d in items" :key="d.id" class="ab-table__row">
+          <span class="ab-cell-muted ab-num">{{ formatDisplayDate(d.date) }}</span>
+          <span>{{ getKindLabel(d.kind) }}</span>
+          <span class="ab-cell-icon">
+            <span class="ab-cell-strong ab-cell-trunc" :title="d.note || undefined">{{ d.recipient }}</span>
+            <span v-if="d.fundId" class="ab-tag">{{ t('donations.fundChip', { name: fundFrom(d.fundLabel) }) }}</span>
+          </span>
+          <span class="ab-cell-trunc">{{ d.giverPersonName || t('budget.household') }}</span>
+          <span class="ab-cell-trunc">{{ d.fundId ? t('donations.fromFund') : d.paymentMethodName }}</span>
+          <span class="ab-r ab-num">
+            <span class="ab-cell-strong">{{ formatMoney(d.amount) }}</span>
+            <span v-if="d.currency && d.currency !== 'TRY'" class="don-foreign">{{ formatAmount(d.foreignAmount, d.currency) }} × {{ formatRate(d.exchangeRate) }}</span>
+          </span>
+          <span class="ab-cell-actions">
+            <button v-if="canUpdate" type="button" class="ab-icon-btn ab-icon-btn--row" :title="t('common.edit')" @click="openEditDialog(d)"><AbIcon name="edit" /></button>
+            <button v-if="canDelete" type="button" class="ab-icon-btn ab-icon-btn--row ab-icon-btn--danger" :title="t('common.delete')" @click="openDeleteDialog(d)"><AbIcon name="delete" /></button>
+          </span>
+        </div>
+        <div v-if="!items.length" class="ab-empty">
+          <span class="ab-empty__icon"><AbIcon name="volunteer_activism" :size="28" /></span>
+          <span class="ab-empty__title">{{ isLoading ? t('donations.loading') : t('donations.empty') }}</span>
+        </div>
+      </div>
+      <div v-if="totalPages > 1" class="don-pager">
+        <span>{{ t('expenses.pageOf', { page: currentPage, total: totalPages }) }}</span>
+        <button type="button" class="ab-icon-btn" :disabled="currentPage <= 1" :aria-label="t('dataTable.previousPage')" @click="handlePageChange(currentPage - 1)"><AbIcon name="chevron_left" /></button>
+        <button type="button" class="ab-icon-btn" :disabled="currentPage >= totalPages" :aria-label="t('dataTable.nextPage')" @click="handlePageChange(currentPage + 1)"><AbIcon name="chevron_right" /></button>
+      </div>
+    </section>
+  </div>
 
   <!-- Create/Edit Drawer -->
   <ResizableDrawer
@@ -200,8 +177,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from "vue";
-import type { DonationFund, DonationKind, DonationSummary, PaymentMethod } from "~/types";
-import BaseDataTable from "~/components/UI/BaseDataTable.vue";
+import type { DonationFund, DonationKind, DonationSummary, DonationTargetReport, PaymentMethod } from "~/types";
 import DonationForm from "~/components/Donations/DonationForm.vue";
 import ResizableDrawer from "~/components/UI/ResizableDrawer.vue";
 import ConfirmDialog from "~/components/UI/ConfirmDialog.vue";
@@ -227,18 +203,6 @@ useHead({
 });
 //#endregion
 
-//#region DataTable Columns
-const tableColumns = computed(() => [
-  { label: t("budget.date"), key: "date", sortable: false, width: "120px" },
-  { label: t("budget.recipient"), key: "recipient", sortable: false, width: "200px" },
-  { label: t("budget.kind"), key: "kind", sortable: false, width: "120px" },
-  { label: t("budget.giver"), key: "giverPersonName", sortable: false, width: "140px" },
-  { label: t("budget.paymentMethod"), key: "paymentMethodName", sortable: false, width: "160px" },
-  { label: t("budget.amount"), key: "amount", sortable: false, width: "140px" },
-  { label: t("budget.note"), key: "note", sortable: false, width: "220px" },
-]);
-//#endregion
-
 //#region Composables
 const { formatMoney, formatAmount } = useMoney();
 const { getPaymentMethods } = usePaymentMethods();
@@ -246,6 +210,7 @@ const { getPeople } = usePeople();
 const { hasPermission } = useAuth();
 const authStore = useAuthStore();
 const { getFunds } = useDonationFunds();
+const { getTargetReport } = useDonationTargets();
 const {
   getKindLabel,
   kindOptions,
@@ -356,7 +321,55 @@ const {
   initialPageSize: 10,
 });
 
+// Sayfa izinleri (route: /donations → Donations.*)
+const canCreate = computed(() => hasPermission("Donations.Create"));
+const canUpdate = computed(() => hasPermission("Donations.Update"));
+const canDelete = computed(() => hasPermission("Donations.Delete"));
+const canManageHousehold = computed(() => hasPermission("Household.Update"));
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / pageSize.value)));
+
+// Alıcıda ya da notta arama (yazmayı bitirince)
+const search = ref("");
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+watch(search, (value) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => handleSearch(value.trim()), 350);
+});
+
+// Türe göre çubuklar (dönem toplamı içindeki pay)
+const kindRows = computed(() => {
+  const rows = (summary.value?.byKind ?? []).filter((r) => r.total > 0);
+  const sum = rows.reduce((acc, r) => acc + r.total, 0) || 1;
+  return rows
+    .map((r) => ({ key: r.kind, name: getKindLabel(r.kind), total: r.total, pct: Math.round((r.total / sum) * 100) }))
+    .sort((x, y) => y.total - x.total);
+});
+
+//#region Hedefler ve emanetler (modül açıksa, izne göre)
+const showTargets = computed(() => donationExtras.value && hasPermission("DonationTargets.Read"));
+const showFunds = computed(() => donationExtras.value && hasPermission("DonationFunds.Read"));
+const targetReport = ref<DonationTargetReport | null>(null);
+const loadTargets = async () => {
+  if (!showTargets.value) return;
+  try {
+    targetReport.value = await getTargetReport(period.value.year, todayIso());
+  } catch {
+    targetReport.value = null;
+  }
+};
+// Türe göre toplanmış hedef ve verilen
+const goals = computed(() =>
+  (targetReport.value?.totalsByKind ?? [])
+    .filter((x) => x.target > 0)
+    .map((x) => ({ ...x, pct: Math.round((x.given / x.target) * 100), done: x.given >= x.target }))
+);
+const openFunds = computed(() => funds.value.filter((f) => f.remaining > 0 || f.onHand > 0).slice(0, 4));
+//#endregion
+
 let ready = false;
+watch(() => period.value.year, () => {
+  if (ready) loadTargets();
+});
 watch([period, filterKind], () => {
   if (ready) loadItemsData(1, pageSize.value, searchTerm.value);
 });
@@ -370,8 +383,41 @@ onMounted(async () => {
   await periodSelectorRef.value?.restore();
 
   // İlk yükleme; watcher'lar bu sırada tetiklenirse ikinci kez yüklemesin
-  await loadItemsData(1, pageSize.value, "");
+  await Promise.all([loadItemsData(1, pageSize.value, ""), loadTargets()]);
   ready = true;
 });
 //#endregion
 </script>
+
+<style scoped>
+.don-grid { grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
+.don-total { display: flex; flex-direction: column; gap: 12px; }
+.don-total__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.don-total__sum { display: flex; flex-direction: column; gap: 2px; }
+.don-sub { font: 600 13px Inter, sans-serif; color: var(--ab-ink2); padding-top: 4px; }
+.don-side { display: flex; flex-direction: column; gap: 8px; }
+.don-bar-row { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-top: 1px solid var(--ab-bd); }
+.don-bar-row--first { border-top: none; }
+.don-bar-row__line { display: flex; gap: 10px; align-items: baseline; }
+.don-bar-row__name { flex: 1; min-width: 0; font: 500 14px Inter, sans-serif; }
+.don-bar-row__name--strong { font-weight: 600; }
+.don-bar-row__pct { font: 500 13px Inter, sans-serif; color: var(--ab-ink2); }
+.don-bar-row__amt { font: 600 14px Inter, sans-serif; font-variant-numeric: tabular-nums; min-width: 120px; text-align: right; }
+.don-goal-pct { font: 600 13px Inter, sans-serif; color: var(--ab-tqt); }
+.don-goal-meta { display: flex; justify-content: space-between; gap: 8px; font: 500 12px Inter, sans-serif; color: var(--ab-ink2); font-variant-numeric: tabular-nums; }
+.don-fund__who { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.don-fund__left { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.don-fund__left-amt { font: 700 15px Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.don-modules-off { display: flex; align-items: center; gap: 10px; border-style: dashed; border-color: var(--ab-fbd); color: var(--ab-ink2); font: 500 14px Inter, sans-serif; text-decoration: none; }
+.don-modules-off:hover { color: var(--ab-ink); text-decoration: none; }
+.don-records-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 16px 18px 10px; position: sticky; left: 0; }
+.don-table {
+  --ab-cols: 100px 110px minmax(180px, 1.5fr) minmax(100px, 0.8fr) minmax(110px, 0.9fr) 150px 84px;
+  --ab-table-min: 900px;
+  border-top: 1px solid var(--ab-bd);
+}
+.don-foreign { display: block; font: 500 12px Inter, sans-serif; color: var(--ab-ink2); }
+.don-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--ab-bd); font: 500 13px Inter, sans-serif; color: var(--ab-ink2); }
+.don-pager .ab-icon-btn { width: 34px; height: 34px; }
+.don-pager .ab-icon-btn:disabled { opacity: 0.4; cursor: default; }
+</style>

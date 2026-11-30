@@ -1,47 +1,27 @@
 <template>
-  <UiCard elevation="0" border class="mb-4">
-    <div class="ui-card-text">
-      <div class="ui-row ui-row--dense ui-row--align-center">
-        <div class="ui-col ui-col-12 ui-col-md-auto">
-          <UiBtnToggle
-            v-model="mode"
-            :items="[
-              { title: t('budget.period.calendarMonth'), value: 'calendar' },
-              { title: t('budget.period.statementPeriod'), value: 'statement', disabled: creditCards.length === 0 },
-            ]"
-            mandatory
-            color="primary"
-            density="comfortable"
-            divided
-          />
-        </div>
-
-        <div class="ui-col ui-col-12 ui-col-md-3" v-if="mode === 'statement'">
-          <UiSelect
-            v-model="selectedCardId"
-            :items="creditCards"
-            item-title="name"
-            item-value="id"
-            :label="t('budget.period.creditCard')"
-            density="compact"
-            hide-details
-          />
-        </div>
-
-        <div class="ui-col ui-col-12 ui-col-md-auto flex items-center gap-2">
-          <UiBtn icon="mdi-chevron-left" variant="text" @click="shiftPeriod(-1)" />
-          <span class="text-[1rem] leading-[1.5] tracking-[0.03125em] font-medium">
-            {{ formatDisplayDate(period.start) }} – {{ formatDisplayDate(period.end) }}
-          </span>
-          <UiBtn icon="mdi-chevron-right" variant="text" @click="shiftPeriod(1)" />
-        </div>
-      </div>
+  <!-- Üst çubuğa taşınır (layouts/default.vue · #ab-header-tools) -->
+  <Teleport v-if="headerReady" to="#ab-header-tools">
+    <label v-if="creditCards.length" class="ab-filter">
+      <select v-model="mode" :aria-label="t('budget.period.mode')">
+        <option value="calendar">{{ t('budget.period.calendarMonth') }}</option>
+        <option value="statement">{{ t('budget.period.statementPeriod') }}</option>
+      </select>
+    </label>
+    <label v-if="mode === 'statement' && creditCards.length" class="ab-filter">
+      <select v-model="selectedCardId" :aria-label="t('budget.period.creditCard')">
+        <option v-for="c in creditCards" :key="c.id" :value="c.id">{{ c.name }}</option>
+      </select>
+    </label>
+    <div class="ab-stepper">
+      <button type="button" :aria-label="t('budget.period.previous')" @click="shiftPeriod(-1)"><AbIcon name="chevron_left" /></button>
+      <span class="ab-stepper__label">{{ label }}</span>
+      <button type="button" :aria-label="t('budget.period.next')" @click="shiftPeriod(1)"><AbIcon name="chevron_right" /></button>
     </div>
-  </UiCard>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from "vue";
+import { ref, computed, watch, nextTick, onMounted } from "vue";
 import type { PaymentMethod } from "~/types";
 import { PaymentMethodType } from "~/types";
 import {
@@ -60,7 +40,13 @@ const props = defineProps<{
   paymentMethods: PaymentMethod[];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+
+// Sayfa Suspense içinde gizli kapta hazırlanır; hedef ancak bileşen yerleşince bulunur
+const headerReady = ref(false);
+onMounted(() => {
+  headerReady.value = !!document.getElementById("ab-header-tools");
+});
 
 const period = defineModel<Period>({ required: true });
 
@@ -76,6 +62,13 @@ const mode = ref<PeriodMode>("calendar");
 const selectedCardId = ref<number | null>(null);
 const today = todayIso();
 const [todayYear, todayMonth] = today.split("-").map(Number);
+
+// Takvim ayında "Kasım 2026", kart döneminde "15.10.2026 – 14.11.2026"
+const label = computed(() => {
+  if (mode.value === "statement") return `${formatDisplayDate(period.value.start)} – ${formatDisplayDate(period.value.end)}`;
+  const name = new Date(period.value.year, period.value.month - 1, 1).toLocaleDateString(locale.value === "tr" ? "tr-TR" : "en-US", { month: "long", year: "numeric" });
+  return name.charAt(0).toLocaleUpperCase(locale.value) + name.slice(1);
+});
 
 const selectedCard = computed(() => creditCards.value.find((c) => c.id === selectedCardId.value));
 

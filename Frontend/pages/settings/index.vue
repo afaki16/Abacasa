@@ -1,17 +1,38 @@
 <template>
   <div class="settings-page">
-    <div class="mb-6">
-      <BreadCrumb
-        :items="[{ text: t('common.home'), to: '/dashboard' }, { text: t('settings.title') }]"
-      />
+    <!-- Kişisel tercihler (herkes) -->
+    <div class="settings-prefs">
+      <section class="ab-card ab-card--pad settings-card">
+        <div class="settings-line">
+          <span class="settings-line__text">
+            <span class="settings-line__title">{{ t('settings.language') }}</span>
+            <span class="settings-line__hint">{{ t('settings.languageHint') }}</span>
+          </span>
+          <div class="ab-seg">
+            <button v-for="l in languages" :key="l.code" type="button" class="ab-seg__btn" :class="{ 'ab-seg__btn--on': locale === l.code }" @click="setLocale(l.code)">{{ l.name }}</button>
+          </div>
+        </div>
+        <div class="settings-line settings-line--sep">
+          <span class="settings-line__text">
+            <span class="settings-line__title">{{ t('settings.theme') }}</span>
+            <span class="settings-line__hint">{{ t('settings.themeHint') }}</span>
+          </span>
+          <div class="ab-seg">
+            <button v-for="o in themeOptions" :key="o.value" type="button" class="ab-seg__btn" :class="{ 'ab-seg__btn--on': theme === o.value }" @click="setTheme(o.value)">{{ o.label }}</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="ab-card ab-actions">
+        <NuxtLink :to="LEGAL_ROUTES.terms" class="ab-action"><span class="ab-spacer">{{ t('settings.terms') }}</span><AbIcon name="open_in_new" color="var(--ab-mut)" /></NuxtLink>
+        <NuxtLink :to="LEGAL_ROUTES.privacy" class="ab-action"><span class="ab-spacer">{{ t('settings.privacy') }}</span><AbIcon name="open_in_new" color="var(--ab-mut)" /></NuxtLink>
+      </section>
+
+      <span class="settings-version">{{ t('settings.version', { version: appVersion }) }}</span>
     </div>
 
-    <PageHero
-      icon="mdi-cog-outline"
-      :title="t('settings.title')"
-      :subtitle="heroSubtitle"
-    />
-
+    <!-- Yönetim (Admin / SuperAdmin) -->
+    <h2 v-if="showAdminTab || showSuperAdminTab" class="settings-admin-title">{{ t('settings.adminTitle') }}</h2>
     <!-- Admin / SuperAdmin sekmeleri (yalnızca iki rol birden varsa) -->
     <nav v-if="hasMultipleTabs" class="pill-tabs">
       <button
@@ -39,7 +60,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from "vue";
-import BreadCrumb from "~/components/BreadCrumb.vue";
+import { LEGAL_ROUTES } from "~/utils/legal";
+import { useTheme, type ThemePreference } from "~/composables/useTheme";
 import SettingsAdminSection from "~/components/Settings/SettingsAdminSection.vue";
 import SettingsSuperAdminSection from "~/components/Settings/SettingsSuperAdminSection.vue";
 
@@ -47,11 +69,20 @@ import SettingsSuperAdminSection from "~/components/Settings/SettingsSuperAdminS
 definePageMeta({
   title: "Ayarlar",
   requiresAuth: true,
-  middleware: ["permission"],
-  roles: ["Admin", "SuperAdmin"],
 });
 
-const { t } = useI18n();
+const { t, locale, locales, setLocale } = useI18n();
+
+//#region Tercihler: dil ve tema
+const languages = computed(() => locales.value as Array<{ code: "tr" | "en"; name: string }>);
+const { theme, setTheme } = useTheme();
+const themeOptions = computed<{ value: ThemePreference; label: string }[]>(() => [
+  { value: "light", label: t("settings.themeLight") },
+  { value: "dark", label: t("settings.themeDark") },
+  { value: "system", label: t("settings.themeSystem") },
+]);
+const appVersion = useRuntimeConfig().public.appVersion as string;
+//#endregion
 
 useHead({
   title: computed(() => t("settings.pageTitle")),
@@ -72,12 +103,6 @@ const hasMultipleTabs = computed(
 
 const activeTab = ref<"admin" | "superadmin">("admin");
 
-const heroSubtitle = computed(() =>
-  activeTab.value === "superadmin"
-    ? t("settings.heroSuperAdmin")
-    : t("settings.heroAdmin"),
-);
-
 watch(
   [showAdminTab, showSuperAdminTab],
   ([admin, superAdmin]) => {
@@ -90,8 +115,14 @@ watch(
 </script>
 
 <style scoped>
-.settings-page {
-  max-width: 1080px;
-  padding: 24px;
-}
+.settings-page { display: flex; flex-direction: column; gap: 16px; }
+.settings-prefs { max-width: 720px; display: flex; flex-direction: column; gap: 16px; }
+.settings-card { display: flex; flex-direction: column; gap: 18px; }
+.settings-line { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.settings-line--sep { padding-top: 16px; border-top: 1px solid var(--ab-bd); }
+.settings-line__text { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 2px; }
+.settings-line__title { font: 600 15px Inter, sans-serif; }
+.settings-line__hint { font: 400 13px Inter, sans-serif; color: var(--ab-ink2); }
+.settings-version { font: 500 13px Inter, sans-serif; color: var(--ab-ink2); text-align: center; }
+.settings-admin-title { margin: 16px 0 0; font: 700 17px Inter, sans-serif; }
 </style>

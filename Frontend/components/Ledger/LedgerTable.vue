@@ -12,7 +12,7 @@
       <thead>
         <tr>
           <th class="sticky-col">{{ t('ledger.table.item') }}</th>
-          <th v-for="(key, i) in MONTH_KEYS" :key="key" class="num" :class="{ 'm-off': i !== selMonth }">{{ t(`ledger.months.${key}`) }}</th>
+          <th v-for="(key, i) in MONTH_KEYS" :key="key" class="num" :class="{ 'm-off': i !== selMonth, 'm-now': isNow(i) }">{{ t(`ledger.months.${key}`) }}</th>
           <th class="num">{{ t('ledger.table.total') }}</th>
           <th class="num col-avg">{{ t('ledger.table.average') }}</th>
         </tr>
@@ -44,7 +44,7 @@
             v-for="(value, m) in row.months"
             :key="m"
             class="num"
-            :class="[isEditable(row) ? 'cell-manual' : 'cell-auto', { 'm-off': m !== selMonth }]"
+            :class="[isEditable(row) ? 'cell-manual' : 'cell-auto', { 'm-off': m !== selMonth, 'm-now': isNow(m) }]"
             @click="startEdit(row, m)"
           >
             <input
@@ -73,19 +73,19 @@
       <tfoot v-if="data">
         <tr>
           <td class="sticky-col">{{ t('ledger.table.incomeTotal') }}</td>
-          <td v-for="(value, m) in data.totals.incomeByMonth" :key="m" class="num" :class="{ 'm-off': m !== selMonth }">{{ formatMoney(value) }}</td>
+          <td v-for="(value, m) in data.totals.incomeByMonth" :key="m" class="num" :class="{ 'm-off': m !== selMonth, 'm-now': isNow(m) }">{{ formatMoney(value) }}</td>
           <td class="num">{{ formatMoney(data.totals.incomeTotal) }}</td>
           <td class="num col-avg">{{ formatMoney(data.totals.incomeAverage) }}</td>
         </tr>
         <tr>
           <td class="sticky-col">{{ t('ledger.table.expenseTotal') }}</td>
-          <td v-for="(value, m) in data.totals.expenseByMonth" :key="m" class="num" :class="{ 'm-off': m !== selMonth }">{{ formatMoney(value) }}</td>
+          <td v-for="(value, m) in data.totals.expenseByMonth" :key="m" class="num" :class="{ 'm-off': m !== selMonth, 'm-now': isNow(m) }">{{ formatMoney(value) }}</td>
           <td class="num">{{ formatMoney(data.totals.expenseTotal) }}</td>
           <td class="num col-avg">{{ formatMoney(data.totals.expenseAverage) }}</td>
         </tr>
         <tr>
           <td class="sticky-col">{{ t('ledger.table.net') }}</td>
-          <td v-for="(value, m) in data.totals.netByMonth" :key="m" class="num" :class="{ negative: value < 0, 'm-off': m !== selMonth }">
+          <td v-for="(value, m) in data.totals.netByMonth" :key="m" class="num" :class="{ negative: value < 0, 'm-off': m !== selMonth, 'm-now': isNow(m) }">
             {{ formatMoney(value) }}
           </td>
           <td class="num" :class="{ negative: data.totals.netTotal < 0 }">{{ formatMoney(data.totals.netTotal) }}</td>
@@ -120,6 +120,8 @@ const { getKindLabel } = useRecurringPayments()
 
 // Telefonda gösterilen ay (0–11); açılışta bu ay
 const selMonth = ref(new Date().getMonth())
+// İçinde bulunulan ayın sütunu vurgulanır (tasarım)
+const isNow = (m: number) => props.data?.year === new Date().getFullYear() && m === new Date().getMonth()
 const monthLong = (m: number) => new Intl.DateTimeFormat(locale.value, { month: 'long' }).format(new Date(2000, m, 1))
 
 const canUpdate = computed(() => hasPermission('Ledger.Update'))
@@ -182,93 +184,74 @@ const commit = () => {
 </script>
 
 <style scoped>
-.ledger-scroll {
-  overflow-x: auto;
-  max-width: 100%;
-}
-
+.ledger-scroll { overflow-x: auto; max-width: 100%; }
 .ledger-table {
   border-collapse: separate;
   border-spacing: 0;
   width: max-content;
   min-width: 100%;
-  font-size: 0.85rem;
+  font: 400 13px Inter, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ab-ink);
 }
-
 .ledger-table th,
 .ledger-table td {
-  padding: 6px 10px;
-  border-bottom: 1px solid rgb(var(--color-on-surface) / 0.12);
+  height: 44px;
+  padding: 0 8px;
+  border-top: 1px solid var(--ab-bd);
   white-space: nowrap;
 }
-
 .ledger-table thead th {
-  font-weight: 600;
-  background: rgb(var(--color-surface));
+  height: 42px;
+  border-top: none;
+  border-bottom: 1px solid var(--ab-bd);
+  font: 600 12px Inter, sans-serif;
+  color: var(--ab-ink2);
+  background: var(--ab-card);
 }
-
-.num {
-  text-align: right;
-  min-width: 96px;
-}
-
+.ledger-table thead + tbody tr:first-child td { border-top: none; }
+.num { text-align: right; min-width: 80px; }
+.m-now { background: var(--ab-pris); }
+.ledger-table thead th.m-now { color: var(--ab-prit); background: var(--ab-pris); }
 /* İlk sütun yatay kaydırmada sabit kalır */
 .sticky-col {
   position: sticky;
   left: 0;
   z-index: 1;
-  min-width: 260px;
+  min-width: 220px;
+  padding-left: 16px !important;
   text-align: left;
-  background: rgb(var(--color-surface));
+  background: var(--ab-card);
+  color: var(--ab-ink2);
 }
-
-.section-row td {
-  font-weight: 600;
-  background: rgb(var(--color-brand) / 0.08);
-}
-
-.section-row .sticky-col {
-  background: rgb(var(--color-surface));
-  box-shadow: inset 0 0 0 9999px rgb(var(--color-brand) / 0.08);
-}
-
-/* Elle hücreler tıklanabilir; otomatik hücreler soluk ve salt okunur */
-.cell-manual {
-  cursor: pointer;
-  border-left: 1px dashed rgb(var(--color-on-surface) / 0.12);
-}
-
-.cell-manual:hover {
-  background: rgb(var(--color-brand) / 0.06);
-}
-
-.cell-auto {
-  color: rgb(var(--color-on-surface) / 0.7);
-  font-style: italic;
-}
-
+.ledger-table thead .sticky-col { color: var(--ab-ink2); }
+.section-row td { font-weight: 700; color: var(--ab-ink); background: var(--ab-hov); }
+.section-row .sticky-col { background: var(--ab-hov); color: var(--ab-ink); }
+.col-avg { padding-right: 16px !important; }
+/* Elle hücreler tıklanabilir; otomatik hücreler salt okunur */
+.cell-manual { cursor: pointer; }
+.cell-manual:hover { background: var(--ab-ic); box-shadow: inset 0 0 0 1px var(--ab-sbd); }
+.cell-auto { color: var(--ab-ink); }
 .cell-input {
-  width: 100px;
+  width: 96px;
+  height: 32px;
   text-align: right;
-  border: 1px solid rgb(var(--color-brand));
-  border-radius: 4px;
-  padding: 2px 4px;
+  border: 1px solid var(--ab-pri);
+  border-radius: 8px;
+  padding: 0 6px;
   font: inherit;
-  color: inherit;
-  background: rgb(var(--color-surface));
+  color: var(--ab-ink);
+  background: var(--ab-card);
+  box-shadow: 0 0 0 3px var(--ab-pris);
+  outline: none;
 }
-
-tfoot td {
-  font-weight: 600;
-}
-
-.negative {
-  color: rgb(var(--color-error));
-}
-
-.month-bar {
-  display: none;
-}
+tfoot td { font-weight: 700; color: var(--ab-ink); background: var(--ab-hov); }
+tfoot .sticky-col { background: var(--ab-hov); color: var(--ab-ink); }
+tfoot tr:last-child td { background: var(--ab-tqs); color: var(--ab-okt); }
+tfoot tr:last-child .sticky-col { background: var(--ab-tqs); color: var(--ab-ink); }
+tfoot td.m-now { box-shadow: inset 0 0 0 9999px rgba(10, 91, 232, 0.06); }
+.negative, tfoot tr:last-child td.negative { color: var(--ab-err); }
+.month-bar { display: none; }
 
 /* Telefon: seçili ay + yıl toplamı; diğer aylar ve ortalama gizli, kalem sütunu daralır */
 @media (max-width: 599.98px) {
@@ -277,34 +260,15 @@ tfoot td {
     align-items: center;
     justify-content: space-between;
     padding: 4px 8px;
-    border-bottom: 1px solid rgb(var(--color-on-surface) / 0.12);
+    border-bottom: 1px solid var(--ab-bd);
   }
-  .month-bar__label {
-    font-weight: 600;
-    text-transform: capitalize;
-  }
+  .month-bar__label { font-weight: 600; text-transform: capitalize; }
   .m-off,
-  .col-avg {
-    display: none;
-  }
-  .ledger-table .sticky-col {
-    min-width: 0;
-    white-space: normal;
-  }
+  .col-avg { display: none; }
+  .ledger-table .sticky-col { min-width: 0; white-space: normal; }
   /* Kalem adı, kişi ve düğmeler sığmazsa alt satıra geçer; ay ve yıl toplamı sütunları ekranda kalır */
-  .sticky-col > div {
-    flex-wrap: wrap;
-  }
-  .ledger-table {
-    width: 100%;
-    font-size: 0.8rem;
-  }
-  .ledger-table th,
-  .ledger-table td {
-    padding: 6px;
-  }
-  .num {
-    min-width: 0;
-  }
+  .sticky-col > div { flex-wrap: wrap; }
+  .ledger-table { width: 100%; font-size: 12px; }
+  .num { min-width: 0; }
 }
 </style>

@@ -1,17 +1,5 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('paymentMethods.title') }]"
-    />
-  </div>
-
-  <PageHero
-    icon="mdi-credit-card-multiple-outline"
-    :title="t('paymentMethods.title')"
-    :subtitle="t('paymentMethods.subtitle')"
-    :count="items.length"
-  />
+  <DefinitionTabs />
 
   <BaseDataTable
     :hide-page-header="true"
@@ -96,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+import DefinitionTabs from "~/components/Definitions/DefinitionTabs.vue";
 import { ref, onMounted, computed } from "vue";
 import BaseDataTable from "~/components/UI/BaseDataTable.vue";
 import PaymentMethodForm from "~/components/PaymentMethods/PaymentMethodForm.vue";

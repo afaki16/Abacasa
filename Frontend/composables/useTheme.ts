@@ -1,54 +1,56 @@
 import { ref, computed } from 'vue'
 
 const THEME_STORAGE_KEY = 'app-theme'
-type Theme = 'light' | 'dark'
+/** 'system': cihazın açık/koyu ayarını izler */
+export type ThemePreference = 'light' | 'dark' | 'system'
 
 // Module-level state — singleton
-const currentTheme = ref<Theme>('light')
+const preference = ref<ThemePreference>('light')
+const systemDark = ref(false)
 let initialized = false
 
 /**
- * Theme composable — light/dark switching, localStorage persist.
+ * Theme composable — açık / koyu / sistem; localStorage'da hatırlanır.
  *
  * Kullanım:
- *   const { theme, toggleTheme, isDark } = useTheme()
+ *   const { theme, isDark, setTheme, toggleTheme } = useTheme()
  *
  * Yan etkiler:
- *  - <html>'e 'dark' class'ı ekler/çıkarır (Tailwind dark mode için)
+ *  - <html>'e 'dark' class'ı ekler/çıkarır (Tailwind dark mode ve --ab-* renkleri için)
  *  - localStorage'a 'app-theme' anahtarıyla kaydeder
  */
 export const useTheme = () => {
+  const isDark = computed(() => preference.value === 'dark' || (preference.value === 'system' && systemDark.value))
+
+  const applyTheme = () => {
+    if (typeof document === 'undefined') return
+    document.documentElement.classList.toggle('dark', isDark.value)
+  }
+
   const initTheme = () => {
     if (initialized || typeof window === 'undefined') return
     initialized = true
 
     try {
-      const stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null
-      if (stored === 'light' || stored === 'dark') {
-        currentTheme.value = stored
-      }
+      const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemePreference | null
+      if (stored === 'light' || stored === 'dark' || stored === 'system') preference.value = stored
     } catch {
-      // localStorage erişilemiyorsa default'a düş
+      // localStorage erişilemiyorsa varsayılan
     }
 
-    applyTheme(currentTheme.value)
+    const mql = window.matchMedia('(prefers-color-scheme: dark)')
+    systemDark.value = mql.matches
+    mql.addEventListener('change', (e) => {
+      systemDark.value = e.matches
+      applyTheme()
+    })
+
+    applyTheme()
   }
 
-  const applyTheme = (theme: Theme) => {
-    if (typeof document === 'undefined') return
-
-    // 1. <html>'e dark class'ı ekle/çıkar (Tailwind dark mode strategy)
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
-  }
-
-  const setTheme = (theme: Theme) => {
-    currentTheme.value = theme
-    applyTheme(theme)
+  const setTheme = (theme: ThemePreference) => {
+    preference.value = theme
+    applyTheme()
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme)
     } catch {
@@ -56,19 +58,17 @@ export const useTheme = () => {
     }
   }
 
-  const toggleTheme = () => {
-    setTheme(currentTheme.value === 'dark' ? 'light' : 'dark')
-  }
+  // Üst çubuktaki düğme: görünen temanın tersine geçer
+  const toggleTheme = () => setTheme(isDark.value ? 'light' : 'dark')
 
-  const isDark = computed(() => currentTheme.value === 'dark')
-  const isLight = computed(() => currentTheme.value === 'light')
+  const isLight = computed(() => !isDark.value)
 
   if (import.meta.client) {
     initTheme()
   }
 
   return {
-    theme: currentTheme,
+    theme: preference,
     isDark,
     isLight,
     setTheme,

@@ -1,24 +1,28 @@
 <template>
-  <!-- Breadcrumb -->
-  <div class="mb-6">
-    <BreadCrumb
-      :items="[{ text: t('common.home'), to: '/' }, { text: t('ledger.title') }]"
-    />
-  </div>
+  <div class="ab-stack">
+    <!-- Yıl seçici (hafızaya alınmaz), yıl özeti, Excel ve kalem ekleme -->
+    <div class="ab-row ledger-head">
+      <div class="ab-stepper">
+        <button type="button" :disabled="isLoading" :aria-label="t('ledger.previousYear')" @click="year--"><AbIcon name="chevron_left" /></button>
+        <span class="ab-stepper__label ledger-year">{{ year }}</span>
+        <button type="button" :disabled="isLoading" :aria-label="t('ledger.nextYear')" @click="year++"><AbIcon name="chevron_right" /></button>
+      </div>
+      <div v-if="data" class="ledger-kpis">
+        <span class="ledger-kpi"><span>{{ t('ledger.kpi.income') }}</span><b>{{ formatMoney(data.totals.incomeTotal) }}</b></span>
+        <span class="ledger-kpi"><span>{{ t('ledger.kpi.expense') }}</span><b>{{ formatMoney(data.totals.expenseTotal) }}</b></span>
+        <span class="ledger-kpi"><span>{{ t('ledger.kpi.net') }}</span><b :class="data.totals.netTotal < 0 ? 'ledger-neg' : 'ledger-pos'">{{ formatMoney(data.totals.netTotal) }}</b></span>
+      </div>
+      <span class="ab-spacer" />
+      <button v-if="canExport" type="button" class="ab-btn ab-btn--outline" :disabled="exporting" @click="exportExcel"><AbIcon name="download" />{{ t('common.exportExcel') }}</button>
+      <button v-if="canCreate" type="button" class="ab-btn ab-btn--primary" @click="openCreate"><AbIcon name="add" />{{ t('ledger.addItem') }}</button>
+    </div>
 
-  <!-- Yıl seçici (hafızaya alınmaz) ve kalem ekleme -->
-  <div class="flex items-center mb-4 gap-2">
-    <UiBtn icon="mdi-chevron-left" variant="text" :disabled="isLoading" @click="year--" />
-    <div class="text-[1.25rem] leading-[2rem] tracking-[0.0125em] font-medium">{{ year }}</div>
-    <UiBtn icon="mdi-chevron-right" variant="text" :disabled="isLoading" @click="year++" />
-    <div class="flex-1" />
-    <UiBtn v-if="canCreate" color="primary" prepend-icon="mdi-plus" @click="openCreate">{{ t('ledger.addItem') }}</UiBtn>
+    <div class="ab-card ab-card--clip">
+      <UiProgressLinear v-if="isLoading" indeterminate color="primary" />
+      <LedgerTable :data="data" @edit="openEdit" @delete="openDelete" @save-cell="saveCell" />
+    </div>
+    <span class="ledger-note">{{ t('ledger.pageNote') }}</span>
   </div>
-
-  <UiCard elevation="0" border>
-    <UiProgressLinear v-if="isLoading" indeterminate color="primary" />
-    <LedgerTable :data="data" @edit="openEdit" @delete="openDelete" @save-cell="saveCell" />
-  </UiCard>
 
   <!-- Kalem formu -->
   <ResizableDrawer
@@ -59,6 +63,7 @@ import LedgerItemForm from "~/components/Ledger/LedgerItemForm.vue";
 import ResizableDrawer from "~/components/UI/ResizableDrawer.vue";
 import ConfirmDialog from "~/components/UI/ConfirmDialog.vue";
 import { todayIso } from "~/utils/period";
+import { API_ENDPOINTS } from "~/utils/apiEndpoints";
 import { useToastStore } from "~/stores/toast";
 
 //#region Page Metadata
@@ -84,6 +89,22 @@ const toastStore = useToastStore();
 //#endregion
 
 const canCreate = computed(() => hasPermission("Ledger.Create"));
+const { formatMoney } = useMoney();
+
+// Excel: hane verisinin tamamı (yalnızca yönetici, Household.Update)
+const canExport = computed(() => hasPermission("Household.Update"));
+const { download } = useDownload();
+const exporting = ref(false);
+const exportExcel = async () => {
+  exporting.value = true;
+  try {
+    await download(API_ENDPOINTS.HOUSEHOLD.EXPORT, "abacasa-hane.xlsx");
+  } catch {
+    toastStore.add("error", t("household.exportFailed"));
+  } finally {
+    exporting.value = false;
+  }
+};
 
 //#region Rapor
 const year = ref(Number(todayIso().slice(0, 4)));
@@ -188,3 +209,15 @@ onMounted(async () => {
 });
 //#endregion
 </script>
+
+<style scoped>
+.ledger-head { gap: 16px; }
+.ledger-year { min-width: 56px; }
+.ledger-kpis { display: flex; gap: 28px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.ledger-kpi { display: flex; flex-direction: column; }
+.ledger-kpi span { font: 500 12px Inter, sans-serif; color: var(--ab-ink2); }
+.ledger-kpi b { font: 700 18px Inter, sans-serif; color: var(--ab-ink); }
+.ledger-kpi b.ledger-pos { color: var(--ab-okt); }
+.ledger-kpi b.ledger-neg { color: var(--ab-err); }
+.ledger-note { font: 400 13px Inter, sans-serif; color: var(--ab-ink2); }
+</style>
