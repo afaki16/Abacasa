@@ -6,8 +6,10 @@ using Abacasa.Infrastructure.Configuration;
 using Abacasa.Infrastructure.Helpers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using MimeKit;
 using System.Net;
-using System.Net.Mail;
 
 namespace Abacasa.Infrastructure.Services
 {
@@ -29,34 +31,40 @@ namespace Abacasa.Infrastructure.Services
         // email into a phishing page.
         private static string Esc(string? value) => WebUtility.HtmlEncode(value ?? string.Empty);
 
+        private const int SmtpTimeoutMs = 30_000;
+
         public async Task<Result> SendEmailAsync(string to, string subject, string body)
         {
             try
             {
-                using var client = new SmtpClient(_smtp.Host, _smtp.Port)
-                {
-                    UseDefaultCredentials = false,
-                    Credentials = new NetworkCredential(_smtp.Username, _smtp.Password),
-                    EnableSsl = _smtp.EnableSsl,
-                    DeliveryMethod = SmtpDeliveryMethod.Network
-                };
+                using var message = new MimeMessage();
+                message.From.Add(new MailboxAddress(_smtp.FromName, _smtp.FromAddress));
+                message.To.Add(MailboxAddress.Parse(to));
+                message.Subject = subject;
+                message.Body = new BodyBuilder { HtmlBody = body }.ToMessageBody();
 
-                var message = new MailMessage
-                {
-                    From = new MailAddress(_smtp.FromAddress, _smtp.FromName),
-                    Subject = subject,
-                    Body = body,
-                    IsBodyHtml = true
-                };
-                message.To.Add(to);
+                using var client = new SmtpClient { Timeout = SmtpTimeoutMs };
+                // EHLO adı: Google SMTP relay FQDN olmayan EHLO'yu reddeder.
+                if (!string.IsNullOrWhiteSpace(_smtp.LocalDomain))
+                    client.LocalDomain = _smtp.LocalDomain;
+                // 465 = doğrudan TLS; değilse EnableSsl STARTTLS demektir.
+                var security = _smtp.Port == 465 ? SecureSocketOptions.SslOnConnect
+                    : _smtp.EnableSsl ? SecureSocketOptions.StartTls
+                    : SecureSocketOptions.None;
+                await client.ConnectAsync(_smtp.Host, _smtp.Port, security);
+                // IP izinli relay (smtp-relay.gmail.com) kimlik bilgisi almaz; yalnızca kullanıcı adı varsa giriş yapılır.
+                if (!string.IsNullOrWhiteSpace(_smtp.Username))
+                    await client.AuthenticateAsync(_smtp.Username, _smtp.Password);
+                await client.SendAsync(message);
+                await client.DisconnectAsync(true);
 
-                await client.SendMailAsync(message);
-                _logger.LogInformation("E-posta gonderildi: {To}, Konu: {Subject}", to, subject);
+                _logger.LogInformation("E-posta gonderildi.");
                 return Result.Success();
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "E-posta gonderilemedi: {To}", to);
+                // Alıcı adresi ve konu (tek kullanımlık kod içerebilir) loglanmaz.
+                _logger.LogError("E-posta gonderilemedi. Hata turu: {ErrorType}", ex.GetType().Name);
                 return Result.Failure(Error.Failure(ErrorCode.ValidationFailed, "E-posta gonderilemedi."));
             }
         }

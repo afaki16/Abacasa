@@ -9,5 +9,7 @@ namespace Abacasa.Infrastructure.Configuration
         public string FromAddress { get; set; } = string.Empty;
         public string FromName { get; set; } = string.Empty;
         public bool EnableSsl { get; set; } = true;
+        /// <summary>EHLO adı. smtp-relay.gmail.com FQDN ister; container'da makine adı rastgele id'dir.</summary>
+        public string LocalDomain { get; set; } = "abacasa.app";
     }
 }
