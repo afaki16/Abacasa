@@ -41,7 +41,8 @@ namespace Abacasa.Infrastructure.Services
                 message.From.Add(new MailboxAddress(_smtp.FromName, _smtp.FromAddress));
                 message.To.Add(MailboxAddress.Parse(to));
                 message.Subject = subject;
-                message.Body = new BodyBuilder { HtmlBody = body }.ToMessageBody();
+                // Önce düz metin, sonra HTML (istemci desteklediği son parçayı gösterir); metin alternatifi spam puanını da düşürür.
+                message.Body = new BodyBuilder { TextBody = EmailTemplates.ToPlainText(body), HtmlBody = body }.ToMessageBody();
 
                 using var client = new SmtpClient { Timeout = SmtpTimeoutMs };
                 // EHLO adı: Google SMTP relay FQDN olmayan EHLO'yu reddeder.
@@ -69,150 +70,135 @@ namespace Abacasa.Infrastructure.Services
             }
         }
 
-        public async Task<Result> SendEmailConfirmationAsync(string email, string confirmationLink)
+        private Task<Result> SendTemplateAsync(string to, string subject, string preheader, string content) =>
+            SendEmailAsync(to, subject, EmailTemplates.Wrap(Esc(subject), Esc(preheader), content));
+
+        private static string Hello(string? firstName) => string.IsNullOrWhiteSpace(firstName)
+            ? "Merhaba,"
+            : $"Merhaba <strong>{Esc(firstName)}</strong>,";
+
+        public Task<Result> SendEmailConfirmationAsync(string email, string confirmationLink)
         {
-            const string subject = "E-posta Adresinizi Dogrulayin";
-
-            var content = $@"
-<h2 style=""color:#333;"">E-posta Dogrulama</h2>
-<p>Hesabinizi aktif etmek icin asagidaki butona tiklayin.</p>
-{EmailTemplates.CtaButton("E-postami Dogrula", Esc(confirmationLink))}
-<p style=""color:#666;"">Bu istegi siz yapmadiysaniz dikkate almayin.</p>";
-
-            return await SendEmailAsync(email, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "E-posta adresini doğrula";
+            var content =
+                EmailTemplates.Heading("E-posta adresini doğrula") +
+                EmailTemplates.Paragraph("Abacasa'ya hoş geldin! Hesabını etkinleştirmek için e-posta adresini doğrulaman yeterli.") +
+                EmailTemplates.CtaButton("E-postamı doğrula", Esc(confirmationLink)) +
+                EmailTemplates.Muted("Hesabı sen oluşturmadıysan bu e-postayı yok sayabilirsin.");
+            return SendTemplateAsync(email, subject, "Hesabını etkinleştirmek için tek adım kaldı.", content);
         }
 
-        public async Task<Result> SendPasswordResetAsync(string email, string firstName, string resetLink)
+        public Task<Result> SendPasswordResetAsync(string email, string firstName, string resetLink)
         {
-            const string subject = "Sifre Sifirlama";
-
-            var content = $@"
-<h2 style=""color:#333;"">Sifre Sifirlama</h2>
-<p>Merhaba <strong>{Esc(firstName)}</strong>,</p>
-<p>Sifrenizi sifirlamak icin asagidaki butona tiklayin.</p>
-{EmailTemplates.CtaButton("Sifremi Sifirla", Esc(resetLink))}
-<p style=""color:#666;"">Bu link <strong>30 dakika</strong> gecerlidir.</p>
-<p style=""color:#666;"">Bu istegi siz yapmadiysaniz dikkate almayin.</p>";
-
-            return await SendEmailAsync(email, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "Şifreni sıfırla";
+            var content =
+                EmailTemplates.Heading("Şifreni sıfırla") +
+                EmailTemplates.Paragraph(Hello(firstName)) +
+                EmailTemplates.Paragraph("Hesabın için bir şifre sıfırlama isteği aldık. Yeni şifreni belirlemek için aşağıdaki düğmeye dokun.") +
+                EmailTemplates.CtaButton("Yeni şifre belirle", Esc(resetLink)) +
+                EmailTemplates.Muted("Bu bağlantı <strong>30 dakika</strong> geçerlidir ve yalnızca bir kez kullanılabilir.") +
+                EmailTemplates.Muted("İsteği sen yapmadıysan bu e-postayı yok sayabilirsin; şifren değişmez.");
+            return SendTemplateAsync(email, subject, "Yeni şifreni belirlemek için bağlantı 30 dakika geçerli.", content);
         }
 
-        public async Task<Result> SendAccountInvitationAsync(string email, string firstName, string invitationLink, int validHours)
+        public Task<Result> SendAccountInvitationAsync(string email, string firstName, string invitationLink, int validHours)
         {
-            const string subject = "Hesabiniz Olusturuldu";
-
-            var content = $@"
-<h2 style=""color:#333;"">Hesabiniz Olusturuldu</h2>
-<p>Merhaba <strong>{Esc(firstName)}</strong>,</p>
-<p>Sizin icin bir hesap olusturuldu. Sifrenizi belirleyip giris yapmak icin asagidaki butona tiklayin.</p>
-{EmailTemplates.CtaButton("Sifremi Belirle", Esc(invitationLink))}
-<p style=""color:#666;"">Bu link <strong>{validHours} saat</strong> gecerlidir. Suresi dolarsa yoneticinizden daveti tekrar gondermesini isteyin.</p>
-<p style=""color:#666;"">Bu hesabi siz beklemiyorsaniz bu e-postayi dikkate almayin.</p>";
-
-            return await SendEmailAsync(email, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "Abacasa hesabın hazır";
+            var content =
+                EmailTemplates.Heading("Hesabın hazır") +
+                EmailTemplates.Paragraph(Hello(firstName)) +
+                EmailTemplates.Paragraph("Senin için bir Abacasa hesabı oluşturuldu. Şifreni belirleyip hemen giriş yapabilirsin.") +
+                EmailTemplates.CtaButton("Şifremi belirle", Esc(invitationLink)) +
+                EmailTemplates.Muted($"Bu bağlantı <strong>{validHours} saat</strong> geçerlidir. Süresi dolarsa yöneticinden daveti yeniden göndermesini iste.") +
+                EmailTemplates.Muted("Böyle bir hesap beklemiyorsan bu e-postayı yok sayabilirsin.");
+            return SendTemplateAsync(email, subject, "Şifreni belirleyip giriş yapabilirsin.", content);
         }
 
-        public async Task<Result> SendEmailChangeVerificationAsync(string newEmail, string firstName, string confirmLink, int validHours)
+        public Task<Result> SendEmailChangeVerificationAsync(string newEmail, string firstName, string confirmLink, int validHours)
         {
-            const string subject = "Yeni E-posta Adresinizi Dogrulayin";
-
-            var content = $@"
-<h2 style=""color:#333;"">E-posta Degisikligi</h2>
-<p>Merhaba <strong>{Esc(firstName)}</strong>,</p>
-<p>Hesabinizin e-posta adresini bu adres olarak degistirmek istediniz. Onaylamak icin asagidaki butona tiklayin.</p>
-{EmailTemplates.CtaButton("E-postami Onayla", Esc(confirmLink))}
-<p style=""color:#666;"">Bu link <strong>{validHours} saat</strong> gecerlidir. Onaylayana kadar eski e-posta adresinizle giris yapmaya devam edersiniz.</p>
-<p style=""color:#666;"">Bu istegi siz yapmadiysaniz dikkate almayin; e-posta adresiniz degismez.</p>";
-
-            return await SendEmailAsync(newEmail, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "Yeni e-posta adresini doğrula";
+            var content =
+                EmailTemplates.Heading("Yeni e-posta adresini doğrula") +
+                EmailTemplates.Paragraph(Hello(firstName)) +
+                EmailTemplates.Paragraph("Abacasa hesabının e-posta adresini bu adresle değiştirmek istedin. Onaylamak için aşağıdaki düğmeye dokun.") +
+                EmailTemplates.CtaButton("E-postamı onayla", Esc(confirmLink)) +
+                EmailTemplates.Muted($"Bu bağlantı <strong>{validHours} saat</strong> geçerlidir. Onaylayana kadar eski adresinle giriş yapmaya devam edersin.") +
+                EmailTemplates.Muted("İsteği sen yapmadıysan bu e-postayı yok sayabilirsin; e-posta adresin değişmez.");
+            return SendTemplateAsync(newEmail, subject, "E-posta değişikliğini onaylaman gerekiyor.", content);
         }
 
-        public async Task<Result> SendEmailChangedNoticeAsync(string oldEmail, string firstName, string newEmail)
+        public Task<Result> SendEmailChangedNoticeAsync(string oldEmail, string firstName, string newEmail)
         {
-            const string subject = "E-posta Adresiniz Degistirildi";
-
-            var content = $@"
-<h2 style=""color:#333;"">E-posta Adresiniz Degistirildi</h2>
-<p>Merhaba <strong>{Esc(firstName)}</strong>,</p>
-<p>Hesabinizin e-posta adresi <strong>{Esc(newEmail)}</strong> olarak degistirildi. Bundan sonra bu adresle giris yapacaksiniz.</p>
-<p style=""color:#666;"">Bu degisikligi siz yapmadiysaniz hesabiniz ele gecirilmis olabilir; hemen bizimle iletisime gecin.</p>";
-
-            return await SendEmailAsync(oldEmail, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "E-posta adresin değiştirildi";
+            var content =
+                EmailTemplates.Heading("E-posta adresin değiştirildi") +
+                EmailTemplates.Paragraph(Hello(firstName)) +
+                EmailTemplates.Paragraph("Abacasa hesabının e-posta adresi değiştirildi. Bundan sonra bu adresle giriş yapacaksın:") +
+                EmailTemplates.Note($"<strong>{Esc(newEmail)}</strong>") +
+                EmailTemplates.Note("Bu değişikliği sen yapmadıysan hesabın ele geçirilmiş olabilir. Hemen <a href=\"mailto:info@factech.app\" style=\"color:#9A3412;font-weight:700;\">info@factech.app</a> adresine yaz.", warning: true);
+            return SendTemplateAsync(oldEmail, subject, "Hesabının e-posta adresi güncellendi.", content);
         }
 
-        public async Task<Result> SendPasswordCodeAsync(string email, string firstName, string code, int validMinutes)
+        public Task<Result> SendPasswordCodeAsync(string email, string firstName, string code, int validMinutes)
         {
-            const string subject = "Sifre Dogrulama Kodunuz";
-
-            var content = $@"
-<h2 style=""color:#333;"">Sifre Dogrulama Kodu</h2>
-<p>Merhaba <strong>{Esc(firstName)}</strong>,</p>
-<p>Sifrenizi belirlemek icin asagidaki kodu kullanin:</p>
-<p style=""font-size:32px;font-weight:700;letter-spacing:8px;color:#111;margin:24px 0;"">{Esc(code)}</p>
-<p style=""color:#666;"">Bu kod <strong>{validMinutes} dakika</strong> gecerlidir ve yalnizca bir kez kullanilabilir.</p>
-<p style=""color:#666;"">Bu istegi siz yapmadiysaniz dikkate almayin ve kodu kimseyle paylasmayin.</p>";
-
-            return await SendEmailAsync(email, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "Doğrulama kodun";
+            var content =
+                EmailTemplates.Heading("Doğrulama kodun") +
+                EmailTemplates.Paragraph(Hello(firstName)) +
+                EmailTemplates.Paragraph("Şifreni belirlemek için aşağıdaki kodu kullan:") +
+                EmailTemplates.Code(Esc(code)) +
+                EmailTemplates.Muted($"Kod <strong>{validMinutes} dakika</strong> geçerlidir ve yalnızca bir kez kullanılabilir.") +
+                EmailTemplates.Muted("Kodu kimseyle paylaşma; Abacasa ekibi senden asla kod istemez. İsteği sen yapmadıysan bu e-postayı yok sayabilirsin.");
+            // Önizlemeye kod yazılmaz: kilit ekranındaki bildirimde görünmesin.
+            return SendTemplateAsync(email, subject, "Şifreni belirlemek için tek kullanımlık kod.", content);
         }
 
-        public async Task<Result> SendBruteForceAlertAsync(
+        public Task<Result> SendBruteForceAlertAsync(
             string email,
             string firstName,
             string ipAddress,
             int failureCount,
             int lockoutMinutes)
         {
-            const string subject = "Supheli Giris Aktivitesi Tespit Edildi";
-
-            var content = $@"
-<h2 style=""color:#333;"">Hesabinizda Supheli Aktivite</h2>
-<p>Merhaba <strong>{Esc(firstName)}</strong>,</p>
-<p>Hesabiniza <strong>{Esc(ipAddress)}</strong> IP adresinden <strong>{failureCount}</strong> basarisiz giris denemesi tespit edildi.</p>
-<p>Guvenlik amaciyla hesabiniz <strong>{lockoutMinutes} dakika</strong> sureyle gecici olarak kilitlendi. Bu sure sonunda tekrar giris yapabilirsiniz.</p>
-
-<h3 style=""color:#333;margin-top:24px;"">Bu islemi siz yapmadiysaniz:</h3>
-<ul style=""color:#555;"">
-  <li>Sifrenizi <strong>derhal degistirin</strong>.</li>
-  <li>Hesap guvenliginizi gozden gecirin.</li>
-  <li>Iki adimli dogrulama mevcut oldugunda etkinlestirin.</li>
-</ul>
-
-<h3 style=""color:#333;margin-top:24px;"">Guvenlik Ipuclari</h3>
-<ul style=""color:#555;"">
-  <li>Guclu ve benzersiz sifreler kullanin.</li>
-  <li>Sifrenizi asla kimseyle paylasmayin.</li>
-  <li>Phishing e-postalarina karsi dikkatli olun.</li>
-</ul>
-
-<p style=""color:#666;margin-top:24px;"">Guvenlik Ekibi</p>";
-
-            return await SendEmailAsync(email, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "Hesabında şüpheli giriş denemeleri";
+            var content =
+                EmailTemplates.Heading("Şüpheli giriş denemeleri") +
+                EmailTemplates.Paragraph(Hello(firstName)) +
+                EmailTemplates.Note($"Hesabına <strong>{Esc(ipAddress)}</strong> IP adresinden <strong>{failureCount}</strong> başarısız giriş denemesi yapıldı. Güvenliğin için hesabın <strong>{lockoutMinutes} dakika</strong> süreyle geçici olarak kilitlendi.", warning: true) +
+                EmailTemplates.Paragraph("<strong>Bu denemeler sana ait değilse:</strong>") +
+                EmailTemplates.List(
+                    "Kilit kalkınca şifreni hemen değiştir.",
+                    "Profil › Oturumlar'dan tanımadığın cihazları kapat.",
+                    "Aynı şifreyi başka sitelerde kullanıyorsan oralarda da değiştir.") +
+                EmailTemplates.Muted("Denemeleri sen yaptıysan kilit süresi dolunca yeniden giriş yapabilirsin.");
+            return SendTemplateAsync(email, subject, "Güvenliğin için hesabın geçici olarak kilitlendi.", content);
         }
 
-        public async Task<Result> SendHouseholdInvitationAsync(string email, string inviterName, string householdName, string roleLabel, string acceptLink)
+        public Task<Result> SendHouseholdInvitationAsync(string email, string inviterName, string householdName, string roleLabel, string acceptLink)
         {
-            var subject = $"{householdName} hanesine davet";
-
-            var content = $@"
-<h2 style=""color:#333;"">Haneye Davet</h2>
-<p><strong>{Esc(inviterName)}</strong> sizi <strong>{Esc(householdName)}</strong> hanesine <strong>{Esc(roleLabel)}</strong> olarak davet etti.</p>
-<p>Daveti kabul etmek icin asagidaki butona tiklayin.</p>
-{EmailTemplates.CtaButton("Daveti kabul et", Esc(acceptLink))}
-<p style=""color:#666;"">Bu davet <strong>7 gun</strong> gecerlidir. Beklemiyorsaniz dikkate almayin.</p>";
-
-            return await SendEmailAsync(email, subject, EmailTemplates.Wrap(Esc(subject), content));
+            var subject = $"{householdName} hanesine davet edildin";
+            var content =
+                EmailTemplates.Heading("Haneye davet edildin") +
+                EmailTemplates.Paragraph($"<strong>{Esc(inviterName)}</strong> seni Abacasa'da <strong>{Esc(householdName)}</strong> hanesine <strong>{Esc(roleLabel)}</strong> olarak davet etti.") +
+                EmailTemplates.Paragraph("Hanenin harcamalarını, ödemelerini ve bütçesini birlikte takip etmek için daveti kabul et.") +
+                EmailTemplates.CtaButton("Daveti kabul et", Esc(acceptLink)) +
+                EmailTemplates.Muted("Bu davet <strong>7 gün</strong> geçerlidir ve tek kullanımlıktır. Beklemiyorsan bu e-postayı yok sayabilirsin.");
+            return SendTemplateAsync(email, subject, $"{inviterName} seni {householdName} hanesine davet etti.", content);
         }
 
-        public async Task<Result> SendWelcomeEmailAsync(string email, string userName)
+        public Task<Result> SendWelcomeEmailAsync(string email, string userName)
         {
-            const string subject = "Hos Geldiniz!";
-
-            var content = $@"
-<h2 style=""color:#333;"">Hos Geldiniz, <strong>{Esc(userName)}</strong>!</h2>
-<p>Hesabiniz basariyla olusturuldu. Artik platformumuzu kullanabilirsiniz.</p>
-<p style=""color:#666;"">Iyi kullanimlar dileriz.</p>";
-
-            return await SendEmailAsync(email, subject, EmailTemplates.Wrap(subject, content));
+            const string subject = "Abacasa'ya hoş geldin";
+            var content =
+                EmailTemplates.Heading($"Hoş geldin, {Esc(userName)}!") +
+                EmailTemplates.Paragraph("Hesabın hazır. Harcamalarını, sabit ödemelerini, borçlarını ve bağışlarını ailenle birlikte tek yerde takip etmeye başlayabilirsin.") +
+                EmailTemplates.List(
+                    "Haneni kur, kategorilerini gözden geçir.",
+                    "Ailenden kişileri haneye davet et.",
+                    "İlk harcamanı gir, Özet'te dönem toplamını gör.") +
+                EmailTemplates.CtaButton("Abacasa'yı aç", "https://app.abacasa.app") +
+                EmailTemplates.Muted("İyi kullanımlar!");
+            return SendTemplateAsync(email, subject, "Hesabın hazır, ilk adımlar burada.", content);
         }
     }
 }
