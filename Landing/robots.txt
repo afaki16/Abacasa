@@ -1,0 +1,5 @@
+# Abacasa tanıtım sayfası. Arama motorları ve yapay zekâ yanıt motorları içeriği okuyabilir.
+User-agent: *
+Allow: /
+
+Sitemap: https://abacasa.app/sitemap.xml

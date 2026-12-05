@@ -1,0 +1,21 @@
+# Abacasa
+
+> Abacasa is a family and household budget app developed by FacTech (https://factech.app), a software company in Bursa, Turkey. Families track expenses, recurring payments, installments, debts, donations, properties and assets together in shared households. Web app: https://app.abacasa.app. iOS and Android apps are coming soon. Contact: info@factech.app.
+
+## Features
+- Expenses by category, payment method and person; meal cards kept out of totals
+- Recurring payments, subscriptions and installment plans; paid months are tracked automatically
+- Debts in TRY, USD, EUR and quarter gold, valued in TRY at the current rate
+- Donations, yearly donation goals and entrusted funds
+- Vehicles: inspection, insurance, tax and maintenance reminders
+- Yearly income and expense table
+- Properties: rent, lease contracts, earthquake (DASK) and home insurance renewals
+- Assets: gold, silver, foreign currency and cash per person, with gold and currency prices updated from the market hourly
+- Multiple households, shared with family members (admin and member roles)
+- Turkish and English; light and dark theme; data export to Excel
+
+## Company
+- Developer and publisher: FacTech, Bursa, Turkey — https://factech.app — info@factech.app
+
+## Turkish summary
+Abacasa, FacTech'in geliştirdiği aile ve ev bütçesi uygulamasıdır: harcamalar, sabit ödemeler, taksitler, borçlar, bağışlar, mülkler ve mal varlığı aileyle birlikte tek yerde takip edilir. Web: https://app.abacasa.app · İletişim: info@factech.app

@@ -6,11 +6,11 @@
   'use strict';
 
   // Web uygulamasının adresi. data-app="/yol" taşıyan bağlantılar buna göre kurulur.
-  var APP_URL = 'https://app.abacasa.com';
+  var APP_URL = 'https://app.abacasa.app';
 
   var EN = {
-    'meta.title': 'Abacasa · Your household budget in one place',
-    'meta.description': 'Expenses, recurring payments, debts and donations — managed together with your family, in one app.',
+    'meta.title': 'Abacasa · Family and household budget app | FacTech',
+    'meta.description': 'Abacasa is FacTech’s family budget app: expenses, recurring payments, installments, debts, donations, properties and assets — together with your family, in one place.',
     'nav.skip': 'Skip to content',
     'nav.label': 'Main menu',
     'nav.features': 'Features',
@@ -20,9 +20,9 @@
     'nav.language': 'Language',
     'nav.login': 'Log in',
 
-    'hero.eyebrow': 'Family budgeting, together',
+    'hero.eyebrow': 'A family budget app by FacTech',
     'hero.title': 'Your household budget in one place.',
-    'hero.lead': 'Track expenses, bills, installments, debts and donations together with your family. See at a glance how much you spent this month and what is still to come.',
+    'hero.lead': 'With Abacasa, track expenses, bills, installments, debts, donations, properties and assets together with your family. See at a glance how much you spent this month and what is still to come.',
     'hero.primary': 'Create an account',
     'hero.secondary': 'Log in',
     'hero.mobile': 'Mobile app',
@@ -86,6 +86,11 @@
     'f8.t': 'Live exchange rates',
     'f8.d': 'USD and EUR rates are fetched daily from the Central Bank of Turkey, or enter your own. You set the quarter gold price.',
 
+    'f9.t': 'Properties and rent',
+    'f9.d': 'Add your homes, shops and summer houses. See lease contract, earthquake insurance and home insurance renewal dates, plus each property’s yearly income and expenses.',
+    'f10.t': 'Assets',
+    'f10.d': 'Record gold, silver, foreign currency and cash per person. Prices like gram, quarter and Republic gold update from the market every hour, with the total in TRY ready.',
+
     'how.eyebrow': 'How it works',
     'how.title': 'Get started in three steps',
     'how.s1t': 'Create your household',
@@ -105,25 +110,30 @@
 
     'faq.eyebrow': 'FAQ',
     'faq.title': 'Frequently asked questions',
+    'faq.q0': 'What is Abacasa?',
+    'faq.a0': 'Abacasa is a household budget app where families track their expenses, recurring payments, installments, debts, donations, properties and assets together. It is developed by FacTech, a software company based in Bursa, Turkey; it runs in the web browser, and iOS and Android apps are coming to the stores soon.',
     'faq.q1': 'Can I manage more than one household?',
     'faq.a1': 'Yes. Create separate households for your home, a summer house or your parents’ home and switch between them with one tap. Each household has its own members and records.',
     'faq.q2': 'Which currencies are supported?',
     'faq.a2': 'Turkish lira, US dollar, euro and quarter gold. Foreign-currency and gold records are converted to TRY at the current rate for totals.',
-    'faq.q3': 'Where do the exchange rates come from?',
-    'faq.a3': 'For USD and EUR, the Central Bank of Turkey’s selling rate is fetched automatically every day. Your household can also enter its own rate; the more recent one is used. The quarter gold price is entered manually.',
+    'faq.q3': 'Where do exchange rates and gold prices come from?',
+    'faq.a3': 'For USD and EUR, the Central Bank of Turkey’s selling rate is fetched automatically every day; your household can also enter its own rate, and the more recent one is used. Asset prices such as gram, quarter and Republic gold, silver and Saudi riyal are updated from the market every hour.',
     'faq.q4': 'When is the mobile app coming?',
     'faq.a4': 'The iOS and Android apps are coming to the stores soon. Until then, the web app works comfortably in your phone’s browser.',
     'faq.q5': 'Can I take my data elsewhere?',
     'faq.a5': 'Yes. Download your personal data from your profile, and all of a household’s records from household settings, as Excel files.',
+    'faq.q6': 'Who makes Abacasa and how can I get in touch?',
+    'faq.a6': 'Abacasa is a product of FacTech, a software company in Bursa. For questions, feedback and support, write to info@factech.app.',
 
     'final.title': 'Start this month’s budget today.',
     'final.sub': 'Set up your household and invite your family in minutes.',
     'final.cta': 'Create an account',
+    'final.contact': 'Questions or feedback?',
 
     'footer.label': 'Legal',
     'footer.terms': 'Terms of use',
     'footer.privacy': 'Privacy notice',
-    'footer.contact': 'Contact'
+    'footer.by': 'Abacasa is a FacTech product.'
   };
 
   var STORAGE_KEY = 'abacasa.lang';
