@@ -1,0 +1,68 @@
+# Abacasa — prod. Ortak platform (Caddy + Postgres) /opt/platform'da.
+# Sunucuda: /opt/apps/abacasa/prod/compose.yml + .env
+#   docker compose pull && docker compose up -d
+# Dışarıya port AÇMAZ: Caddy edge ağından, API Postgres'e data ağından ulaşır.
+
+name: abacasa-${APP_ENV:?APP_ENV gerekli (prod)}
+
+services:
+  api:
+    image: ghcr.io/afaki16/abacasa-api:${IMAGE_TAG:?IMAGE_TAG gerekli}
+    container_name: abacasa-${APP_ENV}-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:?}
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=${DB_NAME:?};Username=${DB_USER:?};Password=${DB_PASSWORD:?};Maximum Pool Size=20"
+      JwtSettings__SecretKey: ${JWT_SECRET:?}
+      Otp__HashKey: ${OTP_HASH_KEY:?}
+      CorsSettings__AllowedOrigins__0: ${CORS_ORIGIN:?}
+      App__FrontendUrl: ${FRONTEND_URL:?}
+      NotificationService__Mail__Host: ${SMTP_HOST:-}
+      NotificationService__Mail__Port: ${SMTP_PORT:-587}
+      NotificationService__Mail__Username: ${SMTP_USER:-}
+      NotificationService__Mail__Password: ${SMTP_PASSWORD:-}
+      NotificationService__Mail__FromAddress: ${SMTP_FROM:-noreply@factech.app}
+      NotificationService__Mail__FromName: Abacasa
+      NotificationService__Mail__EnableSsl: "true"
+    volumes:
+      # ASP.NET Data Protection anahtarları container yeniden oluşunca kaybolmasın (sahibi 1654).
+      - ./data-protection:/home/app/.aspnet/DataProtection-Keys
+      # Yüklenen dosyalar (profil fotoğrafı). Sahibi 1654.
+      - ./uploads:/app/storage/uploads
+    networks: [edge, data]
+    mem_limit: 512m
+
+  # Web (Nuxt SPA): Nitro sunucusu güvenlik başlıklarını (CSP vb.) da verir.
+  # ./web = yerelde API_BASE_URL=https://api.abacasa.app ile alınan `npm run build` çıktısı (.output).
+  web:
+    image: node:24-alpine
+    container_name: abacasa-${APP_ENV}-web
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /app
+    command: ["node", "server/index.mjs"]
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOST: "0.0.0.0"
+    volumes:
+      - ./web:/app:ro
+    networks: [edge]
+    mem_limit: 256m
+
+  # Tanıtım sayfası (abacasa.app): ./landing klasörü olduğu gibi sunulur.
+  landing:
+    image: caddy:2.10-alpine
+    container_name: abacasa-${APP_ENV}-landing
+    restart: unless-stopped
+    command: ["caddy", "file-server", "--root", "/srv", "--listen", ":8080"]
+    volumes:
+      - ./landing:/srv:ro
+    networks: [edge]
+    mem_limit: 64m
+
+networks:
+  edge:
+    external: true
+  data:
+    external: true
