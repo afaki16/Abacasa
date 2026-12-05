@@ -1,4 +1,4 @@
-// Özet: yaklaşan ödemeler ve araç hatırlatmaları (Dashboard.upcoming). Saf; testlidir.
+// Özet: yaklaşan ödemeler, araç ve mülk hatırlatmaları (Dashboard.upcoming). Saf; testlidir.
 // Hatırlatmalar yalnızca listede; hiçbir toplama girmez.
 
 import { daysBetween } from '@/lib/format/period';
@@ -24,18 +24,22 @@ export function dueInfo(item: Pick<DashboardUpcomingItem, 'dueDate' | 'isOverdue
   return { tone: diff <= SOON_DAYS ? 'soon' : 'later', days: diff };
 }
 
-/** Sabit ödeme vadeleri ve araç hatırlatmaları ayrı listeler (sunucunun vade sırası korunur). */
+/** Sabit ödeme vadeleri, araç ve mülk hatırlatmaları ayrı listeler (sunucunun vade sırası korunur). */
 export function splitUpcoming(items: DashboardUpcomingItem[]): {
   recurring: DashboardUpcomingItem[];
   vehicles: DashboardUpcomingItem[];
+  properties: DashboardUpcomingItem[];
 } {
   return {
     recurring: items.filter((i) => i.source === 'recurring'),
     vehicles: items.filter((i) => i.source === 'vehicle'),
+    properties: items.filter((i) => i.source === 'property'),
   };
 }
 
 /** Liste anahtarı (aynı ödemenin birden çok vadesi olabilir). */
 export function upcomingKey(item: DashboardUpcomingItem): string {
-  return `${item.source}-${item.recurringPaymentId ?? item.vehicleId}-${item.obligationType ?? ''}-${item.dueDate}`;
+  const id = item.recurringPaymentId ?? item.vehicleId ?? item.propertyId;
+  const type = item.obligationType ?? item.propertyObligationType ?? '';
+  return `${item.source}-${id}-${type}-${item.dueDate}`;
 }

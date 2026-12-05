@@ -283,7 +283,7 @@ const {
   deleteItem: deleteUser,
   itemName: () => t('users.itemName'),
   serverSidePagination: true,
-  initialPageSize: 10,
+  initialPageSize: 25,
   initialData: usersData
 })
 

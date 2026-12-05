@@ -2,6 +2,7 @@ import type { PaymentMethodType } from './paymentMethod'
 import type { RecurringPaymentKind } from './recurringPayment'
 import type { DebtSummary } from './debt'
 import type { VehicleObligationType } from './vehicle'
+import type { PropertyObligationType } from './property'
 
 /** Dönem özeti. Gerçekleşen + bekleyen; yemek kartı ve borç hareketleri dönem toplamına girmez. */
 export interface Dashboard {
@@ -20,24 +21,28 @@ export interface Dashboard {
   debts: DebtSummary
   /**
    * Ödenmemiş sabit ödeme vadeleri (bugünün 60 gün öncesi ile 30 gün sonrası) ve araç hatırlatmaları
-   * (geçerlilik sonu bugünden 30 gün içinde ya da geçmiş); vadeye göre sıralı, hiçbir toplama girmez
+   * ve mülk hatırlatmaları (geçerlilik sonu bugünden 30 gün içinde ya da geçmiş); vadeye göre sıralı, hiçbir toplama girmez
    */
   upcoming: {
-    source: 'recurring' | 'vehicle'
-    /** Araç satırında null */
+    source: 'recurring' | 'vehicle' | 'property'
+    /** Araç ve mülk satırında null */
     recurringPaymentId: number | null
     /** Yalnızca araç satırında */
     vehicleId: number | null
-    /** Araç satırında "{Araç adı} · {Tür etiketi}" */
+    /** Yalnızca mülk satırında */
+    propertyId: number | null
+    /** Araç satırında "{Araç adı} · {Tür etiketi}", mülk satırında "{Mülk adı} · {Tür etiketi}" */
     name: string
     /** Yalnızca sabit ödeme satırında */
     kind: RecurringPaymentKind | null
     /** Yalnızca araç satırında */
     obligationType: VehicleObligationType | null
+    /** Yalnızca mülk satırında */
+    propertyObligationType: PropertyObligationType | null
     dueDate: string
     amount: number | null
     isEstimated: boolean
-    /** Araç satırında null */
+    /** Araç ve mülk satırında null */
     paymentMethodName: string | null
     isOverdue: boolean
   }[]

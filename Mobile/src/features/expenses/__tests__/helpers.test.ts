@@ -57,6 +57,7 @@ describe('harcama formu', () => {
     categoryId: 3,
     paymentMethodId: 4,
     ownerPersonId: null,
+    propertyId: null,
     description: '  Haftalık market ',
   };
 
@@ -68,15 +69,18 @@ describe('harcama formu', () => {
       categoryId: 3,
       paymentMethodId: 4,
       ownerPersonId: null,
+      propertyId: null,
     });
     expect(valuesToRequest({ ...valid, description: '   ' }).description).toBeNull();
+    expect(valuesToRequest({ ...valid, propertyId: 7 }).propertyId).toBe(7);
   });
 
   it('kayıttan form değerleri ve geri (gidiş-dönüş)', () => {
-    const e = expense({ amount: 186.5, description: 'Öğle yemeği', ownerPersonId: 2, ownerPersonName: 'Ahmet' });
+    const e = expense({ amount: 186.5, description: 'Öğle yemeği', ownerPersonId: 2, ownerPersonName: 'Ahmet', propertyId: 7 });
     const values = expenseToValues(e);
-    expect(values).toMatchObject({ amount: '186,50', categoryId: 3, ownerPersonId: 2, description: 'Öğle yemeği' });
-    expect(valuesToRequest(values)).toMatchObject({ amount: 186.5, ownerPersonId: 2 });
+    expect(values).toMatchObject({ amount: '186,50', categoryId: 3, ownerPersonId: 2, propertyId: 7, description: 'Öğle yemeği' });
+    expect(valuesToRequest(values)).toMatchObject({ amount: 186.5, ownerPersonId: 2, propertyId: 7 });
+    expect(expenseToValues(expense({})).propertyId).toBeNull();
   });
 
   it('yeni kayıtta bugün; "kaydet ve yeni"de seçimler korunur, tutar ve açıklama boşalır', () => {
@@ -86,14 +90,16 @@ describe('harcama formu', () => {
       categoryId: null,
       paymentMethodId: null,
       ownerPersonId: null,
+      propertyId: null,
       description: '',
     });
-    expect(emptyExpenseValues('2026-11-08', { ...valid, date: '2026-11-07', ownerPersonId: 5 })).toEqual({
+    expect(emptyExpenseValues('2026-11-08', { ...valid, date: '2026-11-07', ownerPersonId: 5, propertyId: 7 })).toEqual({
       amount: '',
       date: '2026-11-07',
       categoryId: 3,
       paymentMethodId: 4,
       ownerPersonId: 5,
+      propertyId: 7,
       description: '',
     });
   });

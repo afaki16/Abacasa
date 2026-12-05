@@ -54,6 +54,17 @@ public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand,
                     _localizer["expenses.ownerNotFound"]));
         }
 
+        // Mülk repository ile yüklenir (tenant filtresi uygulanır); başka hanenin mülkü bulunamaz
+        Property? property = null;
+        if (request.PropertyId.HasValue)
+        {
+            property = await _unitOfWork.Properties.GetByIdAsync(request.PropertyId.Value);
+            if (property == null)
+                return Result<ExpenseListDto>.Failure(Error.Failure(
+                    ErrorCode.ValidationFailed,
+                    _localizer["properties.notFound"]));
+        }
+
         // TenantId ApplicationDbContext tarafından atanır
         var expense = new Expense
         {
@@ -65,7 +76,9 @@ public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand,
             PaymentMethodId = paymentMethod.Id,
             PaymentMethod = paymentMethod,
             OwnerPersonId = owner?.Id,
-            OwnerPerson = owner
+            OwnerPerson = owner,
+            PropertyId = property?.Id,
+            Property = property
         };
 
         await _unitOfWork.Expenses.AddAsync(expense);

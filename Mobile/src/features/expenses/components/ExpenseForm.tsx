@@ -18,10 +18,14 @@ import {
   type SelectOption,
 } from '@/components/ui';
 import { FontFamily, makeStyles, Radius, Spacing, useColorSchemeName, useColors } from '@/constants/theme';
+import { useHasPermission } from '@/features/auth/permissions';
 import { translateMessage } from '@/features/auth/validation';
 import { useCategoryOptions } from '@/features/categories/hooks';
 import { usePaymentMethodOptions } from '@/features/paymentMethods/hooks';
 import { usePersonOptions } from '@/features/people/hooks';
+import { PROPERTY_PERMISSIONS, propertyTypeIcon } from '@/features/properties/constants';
+import { usePropertyOptions } from '@/features/properties/hooks';
+import { showPropertyPicker } from '@/features/properties/reminders';
 import { isApiError } from '@/lib/api';
 import { enumLabel } from '@/lib/domain/enums';
 import { formatDisplayDate, todayIso } from '@/lib/format/period';
@@ -41,8 +45,10 @@ import { SelectField } from './SelectField';
 
 /** Kişi seçicide "hane" seçeneği (ownerPersonId = null). */
 const HOUSEHOLD = 0;
+/** Mülk seçicide "mülk yok" seçeneği (propertyId = null). */
+const NO_PROPERTY = 0;
 
-type SheetName = 'date' | 'category' | 'paymentMethod' | 'person';
+type SheetName = 'date' | 'category' | 'paymentMethod' | 'person' | 'property';
 
 export interface ExpenseFormProps {
   /**
@@ -70,14 +76,17 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
   const categories = useCategoryOptions();
   const paymentMethods = usePaymentMethodOptions();
   const people = usePersonOptions();
+  // Mülk seçici yalnızca Properties.Read varsa ve en az bir mülk (ya da kayıtta mevcut bağ) varsa görünür.
+  const canReadProperties = useHasPermission(PROPERTY_PERMISSIONS.READ);
+  const properties = usePropertyOptions(canReadProperties);
 
   const { control, handleSubmit, setValue, setError, reset, clearErrors } = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
     defaultValues: expense ? expenseToValues(expense) : emptyExpenseValues(today),
   });
-  const [date, categoryId, paymentMethodId, ownerPersonId] = useWatch({
+  const [date, categoryId, paymentMethodId, ownerPersonId, propertyId] = useWatch({
     control,
-    name: ['date', 'categoryId', 'paymentMethodId', 'ownerPersonId'],
+    name: ['date', 'categoryId', 'paymentMethodId', 'ownerPersonId', 'propertyId'],
   });
 
   // Seçenekler (pasif ödeme aracı yeni kayıtta seçilemez; düzenlenen kaydınki listede kalır).
@@ -104,6 +113,29 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
     })),
   ];
 
+  // Pasif mülk yeni kayıtta seçilmez; düzenlenen kaydınki listede kalır.
+  const propertyOptions: SelectOption<number>[] = [
+    { value: NO_PROPERTY, label: t('properties.picker.none'), icon: 'block' },
+    ...(properties.data ?? [])
+      .filter((p) => p.isActive || p.id === expense?.propertyId)
+      .map((p) => ({
+        value: p.id,
+        label: p.name,
+        description: enumLabel('propertyType', p.type),
+        icon: propertyTypeIcon(p.type),
+      })),
+  ];
+  const showProperty = showPropertyPicker(
+    canReadProperties,
+    properties.data?.length ?? 0,
+    expense?.propertyId,
+  );
+  const propertyLabel =
+    propertyId === null
+      ? null
+      : (properties.data?.find((p) => p.id === propertyId)?.name ??
+        (expense && expense.propertyId === propertyId ? expense.propertyName : null));
+
   const categoryLabel =
     categories.data?.find((c) => c.id === categoryId)?.name ??
     (expense && expense.categoryId === categoryId ? expense.categoryName : null);
@@ -120,7 +152,7 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
         (expense && expense.ownerPersonId === ownerPersonId ? expense.ownerPersonName : null));
   const dateLabel = date === today ? `${t('common.today')} · ${formatDisplayDate(date)}` : formatDisplayDate(date);
 
-  const pick = (name: 'categoryId' | 'paymentMethodId' | 'ownerPersonId', value: number | null) => {
+  const pick = (name: 'categoryId' | 'paymentMethodId' | 'ownerPersonId' | 'propertyId', value: number | null) => {
     setValue(name, value, { shouldDirty: true });
     clearErrors(name);
   };
@@ -205,6 +237,16 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
         value={ownerPersonId ?? HOUSEHOLD}
         onSelect={(v) => pick('ownerPersonId', v === HOUSEHOLD ? null : v)}
       />
+      {showProperty ? (
+        <SelectSheet
+          visible={sheet === 'property'}
+          onClose={() => setSheet(null)}
+          title={t('properties.picker.label')}
+          options={propertyOptions}
+          value={propertyId ?? NO_PROPERTY}
+          onSelect={(v) => pick('propertyId', v === NO_PROPERTY ? null : v)}
+        />
+      ) : null}
     </>
   );
 
@@ -244,6 +286,15 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
             )}
           />
           <QuickRow icon="person" label={t('expenses.form.person')} value={personLabel} onPress={() => setSheet('person')} />
+          {showProperty ? (
+            <QuickRow
+              icon="home-work"
+              label={t('properties.picker.label')}
+              value={propertyLabel}
+              placeholder={t('properties.picker.select')}
+              onPress={() => setSheet('property')}
+            />
+          ) : null}
           <Controller
             control={control}
             name="description"
@@ -330,6 +381,14 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
         placeholder={t('expenses.form.select')}
         onPress={() => setSheet('person')}
       />
+      {showProperty ? (
+        <SelectField
+          label={t('properties.picker.label')}
+          value={propertyLabel}
+          placeholder={t('properties.picker.select')}
+          onPress={() => setSheet('property')}
+        />
+      ) : null}
       <FormField
         control={control}
         name="description"

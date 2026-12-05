@@ -4,6 +4,7 @@ using Abacasa.Application.Features.Ledger.Dtos;
 using Abacasa.Domain.Common.Enums;
 using Abacasa.Domain.Common.Interfaces;
 using Abacasa.Domain.Entities;
+using Abacasa.Domain.Models;
 using MediatR;
 using System;
 using System.Collections.Generic;
@@ -31,12 +32,16 @@ public class GetLedgerYearQueryHandler : IRequestHandler<GetLedgerYearQuery, Res
     {
         var year = request.Year;
 
-        var items = await _unitOfWork.LedgerItems.GetAllWithOwnerReadOnlyAsync();
+        var owner = request.Owner;
+        // Elle kalemler kalemin kişisine, otomatik satırlar kaydın kişisine (harcamada OwnerPersonId, bağışta GiverPersonId) göre süzülür
+        var items = (await _unitOfWork.LedgerItems.GetAllWithOwnerReadOnlyAsync())
+            .Where(i => owner == null || i.OwnerPersonId == owner.PersonId)
+            .ToList();
         var amounts = await _unitOfWork.MonthlyAmounts.GetByYearReadOnlyAsync(year);
-        var planExpenseTotals = await _unitOfWork.Expenses.GetPlanMonthTotalsAsync(year);
-        var planDonationTotals = await _unitOfWork.Donations.GetPlanMonthTotalsAsync(year);
-        var categoryTotals = await _unitOfWork.Expenses.GetUnplannedCategoryMonthTotalsAsync(year);
-        var donationTotals = await _unitOfWork.Donations.GetUnplannedMonthTotalsAsync(year);
+        var planExpenseTotals = await _unitOfWork.Expenses.GetPlanMonthTotalsAsync(year, owner);
+        var planDonationTotals = await _unitOfWork.Donations.GetPlanMonthTotalsAsync(year, owner);
+        var categoryTotals = await _unitOfWork.Expenses.GetUnplannedCategoryMonthTotalsAsync(year, owner);
+        var donationTotals = await _unitOfWork.Donations.GetUnplannedMonthTotalsAsync(year, owner);
 
         var amountsByItem = amounts
             .GroupBy(a => a.LedgerItemId)

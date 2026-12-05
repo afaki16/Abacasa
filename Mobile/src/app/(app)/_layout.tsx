@@ -11,6 +11,9 @@ import { useColors } from '@/constants/theme';
  */
 const MODAL = { presentation: 'modal' } as const;
 
+/** Deep link (ör. abacasa://expenses/voice) doğrudan bir ekranı açsa da altında sekmeler olsun; kapat sekmelere döner. */
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
 export default function AppLayout() {
   const { t } = useTranslation();
   const colors = useColors();
@@ -26,6 +29,7 @@ export default function AppLayout() {
       {/* Ekle / düzenle formları tam ekran açılır: üst barda geri yerine kapat (X). Başlıklar ekranlarda. */}
       <Stack.Screen name="expenses/new" options={MODAL} />
       <Stack.Screen name="expenses/[id]" options={MODAL} />
+      <Stack.Screen name="expenses/voice" options={MODAL} />
       <Stack.Screen name="recurring/new" options={MODAL} />
       <Stack.Screen name="recurring/[id]" options={MODAL} />
       <Stack.Screen name="donations/new" options={MODAL} />
@@ -42,6 +46,12 @@ export default function AppLayout() {
       <Stack.Screen name="vehicles/[id]/edit" options={MODAL} />
       <Stack.Screen name="vehicles/[id]/obligations/new" options={MODAL} />
       <Stack.Screen name="vehicles/[id]/obligations/[obligationId]" options={MODAL} />
+      <Stack.Screen name="properties/new" options={MODAL} />
+      <Stack.Screen name="properties/[id]/edit" options={MODAL} />
+      <Stack.Screen name="properties/[id]/obligations/new" options={MODAL} />
+      <Stack.Screen name="properties/[id]/obligations/[obligationId]" options={MODAL} />
+      <Stack.Screen name="assets/new" options={MODAL} />
+      <Stack.Screen name="assets/[id]" options={MODAL} />
       <Stack.Screen name="ledger/new" options={MODAL} />
       <Stack.Screen name="ledger/[id]" options={MODAL} />
       <Stack.Screen name="categories/new" options={MODAL} />

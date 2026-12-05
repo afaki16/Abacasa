@@ -26,5 +26,9 @@ public class CreateExpenseCommandValidator : AbstractValidator<CreateExpenseComm
         RuleFor(x => x.OwnerPersonId)
             .GreaterThan(0).WithMessage(localizer["validation.required", localizer["validation.fields.personId"]])
             .When(x => x.OwnerPersonId.HasValue);
+
+        RuleFor(x => x.PropertyId)
+            .GreaterThan(0).WithMessage(localizer["validation.required", localizer["validation.fields.propertyId"]])
+            .When(x => x.PropertyId.HasValue);
     }
 }

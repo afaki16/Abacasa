@@ -1,11 +1,30 @@
 import { toBreakdownRows } from '../breakdown';
-import { periodLabel, periodShortLabel, resolvePeriod, selectionForToday, shiftSelection } from '../periodSelection';
+import {
+  defaultStatementCard,
+  periodLabel,
+  periodShortLabel,
+  resolvePeriod,
+  selectionForToday,
+  shiftSelection,
+} from '../periodSelection';
 import type { DashboardUpcomingItem } from '../types';
 import { dueInfo, splitUpcoming, upcomingKey } from '../upcoming';
 
 const card = { id: 7, name: 'Bonus', statementDay: 15 };
 
 describe('periodSelection', () => {
+  it('açılış kartı: listedeki ilk aktif, kesim günü olan kredi kartı', () => {
+    expect(
+      defaultStatementCard([
+        { id: 1, name: 'Nakit', type: 'Cash', isActive: true, statementDay: null },
+        { id: 2, name: 'Eski', type: 'CreditCard', isActive: false, statementDay: 5 },
+        { id: 3, name: 'Black Maximum', type: 'CreditCard', isActive: true, statementDay: 8 },
+        { id: 4, name: 'Mor Maximum', type: 'CreditCard', isActive: true, statementDay: 8 },
+      ]),
+    ).toEqual({ id: 3, name: 'Black Maximum', statementDay: 8 });
+    expect(defaultStatementCard([{ id: 1, name: 'Nakit', type: 'Cash', isActive: true }])).toBeNull();
+  });
+
   it('takvim ayı: ayın 1’i – son günü', () => {
     expect(resolvePeriod({ year: 2026, month: 2, card: null })).toMatchObject({ start: '2026-02-01', end: '2026-02-28' });
   });
@@ -75,11 +94,20 @@ describe('upcoming', () => {
     expect(dueInfo(item({ dueDate: '2026-11-23' }), '2026-11-08')).toEqual({ tone: 'later', days: 15 });
   });
 
-  it('sabit ödeme ve araç satırlarını ayırır, sırayı korur', () => {
+  it('sabit ödeme, araç ve mülk satırlarını ayırır, sırayı korur', () => {
     const a = item({ recurringPaymentId: 1 });
     const v = item({ source: 'vehicle', recurringPaymentId: null, vehicleId: 3, obligationType: 'Inspection' });
+    const p = item({
+      source: 'property',
+      recurringPaymentId: null,
+      vehicleId: null,
+      kind: null,
+      propertyId: 5,
+      propertyObligationType: 'Dask',
+    });
     const b = item({ recurringPaymentId: 2 });
-    expect(splitUpcoming([a, v, b])).toEqual({ recurring: [a, b], vehicles: [v] });
+    expect(splitUpcoming([a, v, p, b])).toEqual({ recurring: [a, b], vehicles: [v], properties: [p] });
     expect(upcomingKey(v)).toBe('vehicle-3-Inspection-2026-11-08');
+    expect(upcomingKey(p)).toBe('property-5-Dask-2026-11-08');
   });
 });

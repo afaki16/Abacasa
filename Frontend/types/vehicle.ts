@@ -3,7 +3,9 @@ export enum VehicleObligationType {
   Kasko = 'Kasko',
   Inspection = 'Inspection',
   Mtv = 'Mtv',
-  Maintenance = 'Maintenance'
+  Maintenance = 'Maintenance',
+  /** Araca ait diğer giderler; geçerlilik sonu yok (işlem tarihiyle aynı), hatırlatma yok */
+  Other = 'Other'
 }
 
 export enum VehicleType {

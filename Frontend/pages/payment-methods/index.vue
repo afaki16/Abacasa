@@ -186,7 +186,7 @@ const {
   deleteItem: deletePaymentMethod,
   itemName: () => t("paymentMethods.itemName"),
   serverSidePagination: false,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 //#endregion
 

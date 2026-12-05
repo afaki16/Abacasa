@@ -23,6 +23,8 @@ export const mainNavigation: NavigationItem[] = [
   { title: 'sidebar.menu.budgets', icon: 'savings', to: '/budgets', permission: 'Budgets.Read' },
   { title: 'sidebar.menu.ledger', icon: 'table_chart', to: '/ledger', permission: 'Ledger.Read' },
   { title: 'sidebar.menu.vehicles', icon: 'directions_car', to: '/vehicles', permission: 'Vehicles.Read' },
+  { title: 'sidebar.menu.properties', icon: 'home_work', to: '/properties', permission: 'Properties.Read' },
+  { title: 'sidebar.menu.assets', icon: 'monetization_on', to: '/assets', permission: 'Assets.Read' },
   {
     title: 'sidebar.menu.definitions',
     icon: 'tune',

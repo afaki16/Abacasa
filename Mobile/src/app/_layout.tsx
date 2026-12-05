@@ -31,7 +31,10 @@ import { useSessionValidation } from '@/features/auth/hooks';
 import '@/lib/i18n';
 // Barrel: refresh interceptor'ı yan etkiyle kaydeder.
 import { queryClient, wireQueryClientToNative } from '@/lib/api';
+import { env } from '@/lib/config/env';
 import { initMonitoring, setMonitoringUser, wrapRoot } from '@/lib/monitoring/sentry';
+import { takePendingLink } from '@/lib/navigation/pendingLink';
+import { configureSiri } from '@/lib/siri';
 import { selectMustChangePassword, selectNeedsConsent, useAuthStore } from '@/stores/authStore';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 
@@ -77,6 +80,12 @@ function RootLayout() {
 
   useSessionValidation();
   useResetQueriesOnAccountChange();
+  useResumePendingLink(ready && isAuthenticated && !mustChangePassword && !needsConsent);
+
+  // Siri intent'i (iOS) API adresini ve dili buradan okur; Android'de no-op.
+  useEffect(() => {
+    configureSiri(env.apiBaseUrl, locale);
+  }, [locale]);
 
   // Splash hâlâ ekranda; navigator'ı guard'lar doğru değeri alana kadar kurma.
   if (!ready) return null;
@@ -136,6 +145,29 @@ function useResetQueriesOnAccountChange() {
       queryClient.resetQueries();
     }
   }, [userId]);
+}
+
+/**
+ * Girişsiz açılan deep link (ör. ana ekran kısayolu abacasa://expenses/voice) guard tarafından login'e
+ * çevrilir; +native-intent onu saklar. Uygulama ekranları açılınca (giriş + zorunlu adımlar bitti)
+ * bekleyen yola gidilir. Oturum zaten açıksa hedef ekran linki kendisi karşılar ve temizler.
+ */
+function useResumePendingLink(canEnterApp: boolean) {
+  const pathname = usePathname();
+  const currentPath = useRef(pathname);
+  useEffect(() => {
+    currentPath.current = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!canEnterApp) return;
+    // Guard'ın kendi yönlendirmesi bitsin; sonra bekleyen ekran üstüne açılır (zaten oradaysak açılmaz).
+    const timer = setTimeout(() => {
+      const path = takePendingLink();
+      if (path && currentPath.current !== path) router.push(path as never);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [canEnterApp]);
 }
 
 /**

@@ -19,4 +19,5 @@ public interface IRecurringPaymentFields
     decimal? TotalAmount { get; }
     int? InstallmentCount { get; }
     DateOnly? FirstDueDate { get; }
+    int? PropertyId { get; }
 }

@@ -117,6 +117,25 @@
         </div>
       </div>
 
+      <div class="ui-row" v-if="!isDonation && propertyOptions.length">
+        <!-- Mülk: isteğe bağlı; bağış planında yok, Properties.Read izni ve en az bir mülk varsa görünür -->
+        <div class="ui-col ui-col-12">
+          <UiSelect
+            v-model="formData.propertyId"
+            :items="propertyOptions"
+            item-title="name"
+            item-value="id"
+            :label="t('properties.field')"
+            :disabled="loading"
+            prepend-inner-icon="mdi-home-city-outline"
+            density="comfortable"
+            hide-details="auto"
+            clearable
+            class="modern-input"
+          />
+        </div>
+      </div>
+
       <!-- Bağış: kime ve bağış türü -->
       <div class="ui-row" v-if="isDonation">
         <div class="ui-col ui-col-12 ui-col-sm-6">
@@ -267,6 +286,8 @@ const props = defineProps<{
   paymentMethods: PaymentMethod[]
   categories: { id: number; name: string }[]
   people: { id: number; name: string }[]
+  /** Boşsa mülk seçimi gösterilmez */
+  properties?: { id: number; name: string; isActive: boolean }[]
   loading?: boolean
 }>()
 
@@ -289,6 +310,7 @@ const formData = reactive({
   kind: RecurringPaymentKind.Subscription as RecurringPaymentKind,
   paymentMethodId: null as number | null,
   ownerPersonId: HOUSEHOLD as number,
+  propertyId: null as number | null,
   startMonth: currentMonth(),
   dueDay: null as number | null,
   categoryId: null as number | null,
@@ -325,6 +347,11 @@ const paymentMethodOptions = computed(() =>
   props.paymentMethods.filter((pm) => pm.isActive || pm.id === props.recurringPayment?.paymentMethodId)
 )
 
+// Mülk seçenekleri: aktif mülkler; düzenlemede bağlı mülk pasif olsa da görünür
+const propertyOptions = computed(() =>
+  (props.properties ?? []).filter((p) => p.isActive || p.id === props.recurringPayment?.propertyId)
+)
+
 const ownerOptions = computed(() => [
   { id: HOUSEHOLD, name: t('budget.household') },
   ...props.people,
@@ -352,6 +379,7 @@ watch(
       kind: newVal?.kind ?? RecurringPaymentKind.Subscription,
       paymentMethodId: newVal?.paymentMethodId ?? null,
       ownerPersonId: newVal?.ownerPersonId ?? HOUSEHOLD,
+      propertyId: newVal?.propertyId ?? null,
       startMonth: newVal?.startMonth ? newVal.startMonth.slice(0, 7) : currentMonth(),
       dueDay: newVal?.dueDay ?? null,
       categoryId: newVal?.categoryId ?? null,
@@ -382,6 +410,7 @@ const handleSubmit = async () => {
     expectedAmount: expected,
     paymentMethodId: formData.paymentMethodId as number,
     ownerPersonId: formData.ownerPersonId === HOUSEHOLD ? null : formData.ownerPersonId,
+    propertyId: isDonation.value ? null : formData.propertyId ?? null,
     dueDay: isInstallment.value ? null : Number(formData.dueDay),
     startMonth: isInstallment.value ? null : `${formData.startMonth}-01`,
     categoryId: isDonation.value ? null : formData.categoryId,

@@ -28,12 +28,16 @@ export function ObligationRow({
 }) {
   const { t } = useTranslation();
   const styles = useStyles();
-  const type = enumLabel('vehicleObligationType', obligation.type);
+  const isOther = obligation.type === 'Other';
+  // Diğer giderde başlık not (ör. "Liman"), alt satırda yalnızca tarih
+  const type = isOther && obligation.note ? obligation.note : enumLabel('vehicleObligationType', obligation.type);
   const amount = obligation.amount === null ? '—' : formatMoney(obligation.amount);
-  const dates = t('vehicles.obligationDates', {
-    date: formatDisplayDate(obligation.date),
-    validUntil: formatDisplayDate(obligation.validUntil),
-  });
+  const dates = isOther
+    ? formatDisplayDate(obligation.date)
+    : t('vehicles.obligationDates', {
+        date: formatDisplayDate(obligation.date),
+        validUntil: formatDisplayDate(obligation.validUntil),
+      });
 
   const content = (
     <View style={[styles.row, !first && styles.divider]}>
@@ -50,7 +54,7 @@ export function ObligationRow({
         <Text variant="caption" muted>
           {dates}
         </Text>
-        {obligation.note ? (
+        {obligation.note && !isOther ? (
           <Text variant="caption" muted>
             {obligation.note}
           </Text>

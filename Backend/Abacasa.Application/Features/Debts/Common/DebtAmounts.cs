@@ -34,5 +34,6 @@ public static class DebtAmounts
             : rates.TryGetValue(debt.Currency, out var rate) ? ToTry(dto.Remaining, rate.Rate) : null;
         dto.PaymentCount = debt.Payments.Count;
         dto.HasPayments = dto.PaymentCount > 0;
+        dto.LastPaymentDate = dto.HasPayments ? debt.Payments.Max(p => p.Date) : null;
     }
 }

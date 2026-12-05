@@ -1,18 +1,38 @@
 <template>
   <!-- Üst çubuğa taşınır (layouts/default.vue · #ab-header-tools) -->
   <Teleport v-if="headerReady" to="#ab-header-tools">
-    <label v-if="creditCards.length" class="ab-filter">
-      <select v-model="mode" :aria-label="t('budget.period.mode')">
-        <option value="calendar">{{ t('budget.period.calendarMonth') }}</option>
-        <option value="statement">{{ t('budget.period.statementPeriod') }}</option>
-      </select>
-    </label>
-    <label v-if="mode === 'statement' && creditCards.length" class="ab-filter">
-      <select v-model="selectedCardId" :aria-label="t('budget.period.creditCard')">
-        <option v-for="c in creditCards" :key="c.id" :value="c.id">{{ c.name }}</option>
-      </select>
-    </label>
-    <div class="ab-stepper">
+    <!-- Dönem türü: takvim ayı, kart dönemi (karta göre) ya da tüm zamanlar (allowAll) -->
+    <UiMenu v-if="creditCards.length || allowAll" location="bottom end" :min-width="200">
+      <template #activator="{ props: menuProps }">
+        <button type="button" class="ab-filter ab-filter-select ps-trigger" v-bind="menuProps" :aria-label="t('budget.period.mode')">
+          <AbIcon :name="triggerIcon" :size="18" />
+          <span class="ab-filter-select__value">{{ triggerLabel }}</span>
+          <AbIcon name="expand_more" fill :size="18" />
+        </button>
+      </template>
+      <div class="ab-menu">
+        <button type="button" class="ab-menu__item" :class="{ 'ab-menu__item--on': mode === 'calendar' }" @click="selectCalendar">
+          <AbIcon name="calendar_month" :size="18" />{{ t('budget.period.calendarMonth') }}
+        </button>
+        <template v-if="creditCards.length">
+          <span class="ab-menu__group">{{ t('budget.period.statementPeriod') }}</span>
+          <button
+            v-for="c in creditCards"
+            :key="c.id"
+            type="button"
+            class="ab-menu__item"
+            :class="{ 'ab-menu__item--on': mode === 'statement' && selectedCardId === c.id }"
+            @click="selectCard(c.id)"
+          >
+            <AbIcon name="credit_card" :size="18" />{{ c.name }}
+          </button>
+        </template>
+        <button v-if="allowAll" type="button" class="ab-menu__item" :class="{ 'ab-menu__item--on': mode === 'all' }" @click="selectAll">
+          <AbIcon name="all_inclusive" :size="18" />{{ t('budget.period.allTime') }}
+        </button>
+      </div>
+    </UiMenu>
+    <div v-if="mode !== 'all'" class="ab-stepper">
       <button type="button" :aria-label="t('budget.period.previous')" @click="shiftPeriod(-1)"><AbIcon name="chevron_left" /></button>
       <span class="ab-stepper__label">{{ label }}</span>
       <button type="button" :aria-label="t('budget.period.next')" @click="shiftPeriod(1)"><AbIcon name="chevron_right" /></button>
@@ -34,10 +54,11 @@ import {
   type Period,
 } from "~/utils/period";
 
-// Takvim ayı / kart dönemi seçici. Seçilen mod ve kart storageKey altında hatırlanır.
+// Takvim ayı / kart dönemi / (allowAll ile) tüm zamanlar seçici. Açılışta ilk kredi kartının dönemiyle gelir.
+// Tüm zamanlarda period.start ve period.end boş string olur; sayfa tarih filtresi göndermez.
 const props = defineProps<{
-  storageKey: string;
   paymentMethods: PaymentMethod[];
+  allowAll?: boolean;
 }>();
 
 const { t, locale } = useI18n();
@@ -56,7 +77,7 @@ const creditCards = computed(() =>
   )
 );
 
-type PeriodMode = "calendar" | "statement";
+type PeriodMode = "calendar" | "statement" | "all";
 
 const mode = ref<PeriodMode>("calendar");
 const selectedCardId = ref<number | null>(null);
@@ -72,26 +93,27 @@ const label = computed(() => {
 
 const selectedCard = computed(() => creditCards.value.find((c) => c.id === selectedCardId.value));
 
-const readStoredSelection = (): { mode?: PeriodMode; cardId?: number } => {
-  try {
-    const raw = localStorage.getItem(props.storageKey);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-};
+const triggerLabel = computed(() => {
+  if (mode.value === "all") return t("budget.period.allTime");
+  if (mode.value === "statement" && selectedCard.value) return selectedCard.value.name;
+  return t("budget.period.calendarMonth");
+});
+const triggerIcon = computed(() =>
+  mode.value === "all" ? "all_inclusive" : mode.value === "statement" ? "credit_card" : "calendar_month"
+);
 
-const storeSelection = () => {
-  try {
-    localStorage.setItem(props.storageKey, JSON.stringify({ mode: mode.value, cardId: selectedCardId.value }));
-  } catch {
-    // Depolama kullanılamıyorsa seçim hatırlanmaz
-  }
+const selectCalendar = () => { mode.value = "calendar"; };
+const selectAll = () => { mode.value = "all"; };
+const selectCard = (id: number) => {
+  selectedCardId.value = id;
+  mode.value = "statement";
 };
 
 // Bugünü içeren dönem (moda göre)
 const resetToCurrentPeriod = () => {
-  if (mode.value === "statement" && selectedCard.value?.statementDay) {
+  if (mode.value === "all") {
+    period.value = { start: "", end: "", year: todayYear, month: todayMonth };
+  } else if (mode.value === "statement" && selectedCard.value?.statementDay) {
     period.value = currentStatementPeriod(today, selectedCard.value.statementDay);
   } else {
     period.value = monthRange(todayYear, todayMonth);
@@ -111,25 +133,26 @@ watch(mode, (value) => {
     selectedCardId.value = creditCards.value[0]?.id ?? null;
   }
   resetToCurrentPeriod();
-  storeSelection();
 });
 
 watch(selectedCardId, () => {
   if (mode.value === "statement") resetToCurrentPeriod();
-  storeSelection();
 });
 
-// Son seçimi geri yükle; kart artık yoksa takvim ayına dön.
+// Sayfa açılışında ilk kredi kartının (listedeki sıra) güncel dönemi seçilir; kart yoksa takvim ayı.
 // Sayfa ödeme araçlarını yükledikten sonra çağırır; nextTick yeni prop değerinin gelmesini bekler.
 const restore = async () => {
   await nextTick();
-  const stored = readStoredSelection();
-  if (stored.mode === "statement" && creditCards.value.some((c) => c.id === stored.cardId)) {
-    selectedCardId.value = stored.cardId ?? null;
+  const firstCard = creditCards.value[0];
+  if (firstCard) {
+    selectedCardId.value = firstCard.id;
     mode.value = "statement";
+  } else {
+    mode.value = "calendar";
   }
   resetToCurrentPeriod();
 };
 
 defineExpose({ restore });
 </script>
+

@@ -21,7 +21,13 @@ import { go, ROUTES } from '../links';
 import { useSelectedPeriod } from '../periodStore';
 import type { Dashboard } from '../types';
 import { splitUpcoming } from '../upcoming';
-import { BreakdownSection, OverviewSkeleton, UpcomingSection, VehicleSection } from './OverviewSections';
+import {
+  BreakdownSection,
+  OverviewSkeleton,
+  PropertySection,
+  UpcomingSection,
+  VehicleSection,
+} from './OverviewSections';
 import { PeriodBar } from './PeriodBar';
 
 /** Dönemde hiç hareket yoksa (yeni hane / yeni üye) boş durum gösterilir. */
@@ -103,7 +109,7 @@ function OverviewBody({ data, today, period }: { data: Dashboard; today: string;
   const canReadBudget = useHasPermission(BUDGET_PERMISSIONS.READ);
   // Bütçe takvim ayıyla çalışır; kart döneminde dönemin adlandırıldığı ay
   const budget = useBudgetReport(period.year, period.month, today, canReadBudget);
-  const { recurring, vehicles } = splitUpcoming(data.upcoming);
+  const { recurring, vehicles, properties } = splitUpcoming(data.upcoming);
 
   const { debts } = data;
   // Açığı olup kuru olmayan birimler (Borçlar sayfasıyla aynı kural).
@@ -211,6 +217,7 @@ function OverviewBody({ data, today, period }: { data: Dashboard; today: string;
 
       <UpcomingSection items={recurring} today={today} />
       <VehicleSection items={vehicles} today={today} />
+      <PropertySection items={properties} today={today} />
       <BreakdownSection data={data} period={period} />
     </>
   );

@@ -10,4 +10,5 @@ public class CreateExpenseDto
     public int CategoryId { get; set; }
     public int PaymentMethodId { get; set; }
     public int? OwnerPersonId { get; set; }
+    public int? PropertyId { get; set; }
 }

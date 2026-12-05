@@ -22,6 +22,133 @@ namespace Abacasa.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Abacasa.Domain.Entities.Asset", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssetPriceId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Currency")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("ManualValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("OwnerPersonId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Quantity")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("Unit")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Valuation")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetPriceId");
+
+                    b.HasIndex("OwnerPersonId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Assets", (string)null);
+                });
+
+            modelBuilder.Entity("Abacasa.Domain.Entities.AssetPrice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MarketSource")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal?>("Price")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateOnly?>("PriceDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Unit")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("AssetPrices", (string)null);
+                });
+
             modelBuilder.Entity("Abacasa.Domain.Entities.Budget", b =>
                 {
                     b.Property<int>("Id")
@@ -568,6 +695,9 @@ namespace Abacasa.Infrastructure.Migrations
                     b.Property<int>("PaymentMethodId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("PropertyId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("RecurringPaymentId")
                         .HasColumnType("integer");
 
@@ -590,6 +720,8 @@ namespace Abacasa.Infrastructure.Migrations
                     b.HasIndex("OwnerPersonId");
 
                     b.HasIndex("PaymentMethodId");
+
+                    b.HasIndex("PropertyId");
 
                     b.HasIndex("RecurringPaymentId", "RecurringPaymentMonth")
                         .IsUnique()
@@ -766,6 +898,9 @@ namespace Abacasa.Infrastructure.Migrations
                     b.Property<int?>("OwnerPersonId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("PropertyId")
+                        .HasColumnType("integer");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer");
 
@@ -778,6 +913,8 @@ namespace Abacasa.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OwnerPersonId");
+
+                    b.HasIndex("PropertyId");
 
                     b.HasIndex("TenantId");
 
@@ -842,6 +979,54 @@ namespace Abacasa.Infrastructure.Migrations
                         .HasDatabaseName("IX_LoginAttempts_Email_IpAddress_AttemptedAt");
 
                     b.ToTable("LoginAttempts", (string)null);
+                });
+
+            modelBuilder.Entity("Abacasa.Domain.Entities.MarketPrice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Buying")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("FetchedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<decimal>("Selling")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)");
+
+                    b.Property<DateTime>("SourceUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
+
+                    b.ToTable("MarketPrices", (string)null);
                 });
 
             modelBuilder.Entity("Abacasa.Domain.Entities.MarketRate", b =>
@@ -1145,6 +1330,128 @@ namespace Abacasa.Infrastructure.Migrations
                     b.ToTable("People", (string)null);
                 });
 
+            modelBuilder.Entity("Abacasa.Domain.Entities.Property", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("OwnerPersonId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerPersonId");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("Properties", (string)null);
+                });
+
+            modelBuilder.Entity("Abacasa.Domain.Entities.PropertyObligation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ExpenseId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("PropertyId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("ValidUntil")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpenseId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("PropertyId", "Type");
+
+                    b.ToTable("PropertyObligations", (string)null);
+                });
+
             modelBuilder.Entity("Abacasa.Domain.Entities.RecurringPayment", b =>
                 {
                     b.Property<int>("Id")
@@ -1200,6 +1507,9 @@ namespace Abacasa.Infrastructure.Migrations
                     b.Property<int>("PaymentMethodId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("PropertyId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Recipient")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
@@ -1226,6 +1536,8 @@ namespace Abacasa.Infrastructure.Migrations
                     b.HasIndex("OwnerPersonId");
 
                     b.HasIndex("PaymentMethodId");
+
+                    b.HasIndex("PropertyId");
 
                     b.HasIndex("TenantId", "Name");
 
@@ -1872,6 +2184,38 @@ namespace Abacasa.Infrastructure.Migrations
                     b.ToTable("VehicleObligations", (string)null);
                 });
 
+            modelBuilder.Entity("Abacasa.Domain.Entities.Asset", b =>
+                {
+                    b.HasOne("Abacasa.Domain.Entities.AssetPrice", "AssetPrice")
+                        .WithMany()
+                        .HasForeignKey("AssetPriceId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Abacasa.Domain.Entities.Person", "OwnerPerson")
+                        .WithMany()
+                        .HasForeignKey("OwnerPersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Abacasa.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AssetPrice");
+
+                    b.Navigation("OwnerPerson");
+                });
+
+            modelBuilder.Entity("Abacasa.Domain.Entities.AssetPrice", b =>
+                {
+                    b.HasOne("Abacasa.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Abacasa.Domain.Entities.Budget", b =>
                 {
                     b.HasOne("Abacasa.Domain.Entities.Category", "Category")
@@ -2055,6 +2399,11 @@ namespace Abacasa.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Abacasa.Domain.Entities.Property", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Abacasa.Domain.Entities.RecurringPayment", "RecurringPayment")
                         .WithMany()
                         .HasForeignKey("RecurringPaymentId")
@@ -2071,6 +2420,8 @@ namespace Abacasa.Infrastructure.Migrations
                     b.Navigation("OwnerPerson");
 
                     b.Navigation("PaymentMethod");
+
+                    b.Navigation("Property");
 
                     b.Navigation("RecurringPayment");
                 });
@@ -2128,6 +2479,11 @@ namespace Abacasa.Infrastructure.Migrations
                         .HasForeignKey("OwnerPersonId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("Abacasa.Domain.Entities.Property", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Abacasa.Domain.Entities.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
@@ -2135,6 +2491,8 @@ namespace Abacasa.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("OwnerPerson");
+
+                    b.Navigation("Property");
                 });
 
             modelBuilder.Entity("Abacasa.Domain.Entities.MonthlyAmount", b =>
@@ -2190,6 +2548,46 @@ namespace Abacasa.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Abacasa.Domain.Entities.Property", b =>
+                {
+                    b.HasOne("Abacasa.Domain.Entities.Person", "OwnerPerson")
+                        .WithMany()
+                        .HasForeignKey("OwnerPersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Abacasa.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OwnerPerson");
+                });
+
+            modelBuilder.Entity("Abacasa.Domain.Entities.PropertyObligation", b =>
+                {
+                    b.HasOne("Abacasa.Domain.Entities.Expense", "Expense")
+                        .WithMany()
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Abacasa.Domain.Entities.Property", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Abacasa.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Expense");
+
+                    b.Navigation("Property");
+                });
+
             modelBuilder.Entity("Abacasa.Domain.Entities.RecurringPayment", b =>
                 {
                     b.HasOne("Abacasa.Domain.Entities.Category", "Category")
@@ -2208,6 +2606,11 @@ namespace Abacasa.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Abacasa.Domain.Entities.Property", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Abacasa.Domain.Entities.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
@@ -2219,6 +2622,8 @@ namespace Abacasa.Infrastructure.Migrations
                     b.Navigation("OwnerPerson");
 
                     b.Navigation("PaymentMethod");
+
+                    b.Navigation("Property");
                 });
 
             modelBuilder.Entity("Abacasa.Domain.Entities.RefreshToken", b =>

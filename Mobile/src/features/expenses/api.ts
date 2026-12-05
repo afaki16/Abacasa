@@ -11,12 +11,15 @@ import type {
   ExpenseFilters,
   ExpenseSummary,
   UpdateExpenseRequest,
+  VoiceParseResult,
 } from './types';
 
 export const EXPENSES_ENDPOINTS = {
   LIST: '/api/Expenses',
   SUMMARY: '/api/Expenses/summary',
   DETAIL: (id: number) => `/api/Expenses/${id}`,
+  /** Sesli/yazılı cümleyi çözümler; kayıt oluşturmaz (Expenses.Create). */
+  VOICE_PARSE: '/api/Expenses/voice-parse',
 } as const;
 
 export const expensesApi = {
@@ -48,5 +51,10 @@ export const expensesApi = {
 
   remove(id: number): Promise<string | undefined> {
     return apiSend('delete', EXPENSES_ENDPOINTS.DETAIL(id));
+  },
+
+  /** Cümle → tarih, tutar, kategori, ödeme aracı, açıklama ve eksik alanlar. Kayıt POST /api/Expenses ile yapılır. */
+  voiceParse(text: string): Promise<VoiceParseResult> {
+    return apiPost<VoiceParseResult>(EXPENSES_ENDPOINTS.VOICE_PARSE, { text });
   },
 };

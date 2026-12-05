@@ -62,6 +62,13 @@ public class ExpenseConfiguration : IEntityTypeConfiguration<Expense>
             .HasForeignKey(x => x.RecurringPaymentId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        // İsteğe bağlı mülk
+        builder.HasIndex(x => x.PropertyId);
+        builder.HasOne(x => x.Property)
+            .WithMany()
+            .HasForeignKey(x => x.PropertyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         // Bir planın bir ayı tek canlı kayıtla ödenir; geri alınan (soft delete) kayıt yeniden ödemeye engel olmaz
         builder.HasIndex(x => new { x.RecurringPaymentId, x.RecurringPaymentMonth })
             .IsUnique()

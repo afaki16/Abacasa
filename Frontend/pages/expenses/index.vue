@@ -3,7 +3,6 @@
   <PeriodSelector
     ref="periodSelectorRef"
     v-model="period"
-    storage-key="abacasa.expenses.period"
     :payment-methods="paymentMethods"
   />
 
@@ -14,24 +13,10 @@
         <AbIcon name="search" />
         <input v-model="search" class="ab-input" :placeholder="t('expenses.searchPlaceholder')" />
       </div>
-      <label class="ab-filter">{{ t('budget.category') }}
-        <select v-model="filterCategoryId">
-          <option :value="null">{{ t('common.all') }}</option>
-          <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
-        </select>
-      </label>
-      <label class="ab-filter">{{ t('budget.paymentMethod') }}
-        <select v-model="filterPaymentMethodId">
-          <option :value="null">{{ t('common.all') }}</option>
-          <option v-for="m in paymentMethods" :key="m.id" :value="m.id">{{ m.name }}</option>
-        </select>
-      </label>
-      <label class="ab-filter">{{ t('budget.person') }}
-        <select v-model="filterOwnerPersonId">
-          <option :value="null">{{ t('common.all') }}</option>
-          <option v-for="p in people" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
-      </label>
+      <AbFilterSelect v-model="filterCategoryId" :label="t('budget.category')" :all-label="t('common.all')" :options="categories.map((c) => ({ value: c.id, title: c.name }))" />
+      <AbFilterSelect v-model="filterPaymentMethodId" :label="t('budget.paymentMethod')" :all-label="t('common.all')" :options="paymentMethods.map((m) => ({ value: m.id, title: m.name }))" />
+      <AbFilterSelect v-model="filterOwnerPersonId" :label="t('budget.person')" :all-label="t('common.all')" :options="people.map((p) => ({ value: p.id, title: p.name }))" />
+      <AbFilterSelect v-if="properties.length" v-model="filterPropertyId" :label="t('properties.columns.property')" :all-label="t('common.all')" :options="properties.map((p) => ({ value: p.id, title: p.name }))" />
       <button v-if="anyFilter" type="button" class="ab-btn ab-btn--text" @click="clearFilters">
         <AbIcon name="close" :size="18" />{{ t('expenses.clearFilters') }}
       </button>
@@ -87,11 +72,7 @@
       </div>
 
       <!-- Sayfalama -->
-      <div v-if="totalPages > 1" class="exp-pager">
-        <span>{{ t('expenses.pageOf', { page: currentPage, total: totalPages }) }}</span>
-        <button type="button" class="ab-icon-btn" :disabled="currentPage <= 1" :aria-label="t('dataTable.previousPage')" @click="handlePageChange(currentPage - 1)"><AbIcon name="chevron_left" /></button>
-        <button type="button" class="ab-icon-btn" :disabled="currentPage >= totalPages" :aria-label="t('dataTable.nextPage')" @click="handlePageChange(currentPage + 1)"><AbIcon name="chevron_right" /></button>
-      </div>
+      <AbPager :page="currentPage" :page-size="pageSize" :total="totalCount" @page-change="handlePageChange" @page-size-change="handlePageSizeChange" />
     </div>
   </div>
 
@@ -109,6 +90,7 @@
       :categories="categories"
       :payment-methods="paymentMethods"
       :people="people"
+      :properties="properties"
       :loading="isLoading"
       @submit="handleSubmit"
       @cancel="closeCreateDialog"
@@ -163,6 +145,7 @@ const route = useRoute();
 const router = useRouter();
 const { getCategories } = useCategories();
 const { getPeople } = usePeople();
+const { getPropertyOptions } = useProperties();
 const { getExpenses, getExpenseSummary, createExpense, updateExpense, deleteExpense } = useExpenses();
 //#endregion
 
@@ -170,13 +153,17 @@ const { getExpenses, getExpenseSummary, createExpense, updateExpense, deleteExpe
 const categories = ref<{ id: number; name: string }[]>([]);
 const paymentMethods = ref<PaymentMethod[]>([]);
 const people = ref<{ id: number; name: string }[]>([]);
+// Formdaki mülk seçimi (izin yoksa boş)
+const properties = ref<{ id: number; name: string; isActive: boolean }[]>([]);
 
 const loadDefinitions = async () => {
-  const [categoryRes, paymentMethodRes, peopleRes] = await Promise.all([
+  const [categoryRes, paymentMethodRes, peopleRes, propertyList] = await Promise.all([
     getCategories(1, 1000, ""),
     getPaymentMethods(1, 1000, ""),
     getPeople(1, 1000, ""),
+    getPropertyOptions(),
   ]);
+  properties.value = propertyList;
   categories.value = categoryRes?.data?.items || [];
   paymentMethods.value = paymentMethodRes?.data?.items || [];
   people.value = peopleRes?.data?.items || [];
@@ -193,6 +180,7 @@ const period = ref<Period>(monthRange(todayYear, todayMonth));
 const filterCategoryId = ref<number | null>(null);
 const filterPaymentMethodId = ref<number | null>(null);
 const filterOwnerPersonId = ref<number | null>(null);
+const filterPropertyId = ref<number | null>(null);
 const summary = ref<ExpenseSummary | null>(null);
 
 const currentFilters = () => ({
@@ -201,6 +189,7 @@ const currentFilters = () => ({
   categoryId: filterCategoryId.value ?? undefined,
   paymentMethodId: filterPaymentMethodId.value ?? undefined,
   ownerPersonId: filterOwnerPersonId.value ?? undefined,
+  propertyId: filterPropertyId.value ?? undefined,
 });
 
 const loadSummary = async (searchTerm = "") => {
@@ -251,7 +240,7 @@ const {
   deleteItem: deleteExpense,
   itemName: () => t("expenses.itemName"),
   serverSidePagination: true,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 
 // Sayfa izinleri (route: /expenses → Expenses.*)
@@ -259,7 +248,6 @@ const canCreate = computed(() => hasPermission("Expenses.Create"));
 const canUpdate = computed(() => hasPermission("Expenses.Update"));
 const canDelete = computed(() => hasPermission("Expenses.Delete"));
 
-const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / pageSize.value)));
 
 // Açıklamada arama (yazmayı bitirince)
 const search = ref("");
@@ -270,12 +258,13 @@ watch(search, (value) => {
 });
 
 const anyFilter = computed(
-  () => !!search.value.trim() || filterCategoryId.value != null || filterPaymentMethodId.value != null || filterOwnerPersonId.value != null
+  () => !!search.value.trim() || filterCategoryId.value != null || filterPaymentMethodId.value != null || filterOwnerPersonId.value != null || filterPropertyId.value != null
 );
 const clearFilters = () => {
   filterCategoryId.value = null;
   filterPaymentMethodId.value = null;
   filterOwnerPersonId.value = null;
+  filterPropertyId.value = null;
   search.value = "";
 };
 
@@ -304,7 +293,7 @@ const openAddFromQuery = () => {
 watch(() => route.query.add, openAddFromQuery);
 
 let ready = false;
-watch([period, filterCategoryId, filterPaymentMethodId, filterOwnerPersonId], () => {
+watch([period, filterCategoryId, filterPaymentMethodId, filterOwnerPersonId, filterPropertyId], () => {
   if (ready) loadItemsData(1, pageSize.value, searchTerm.value);
 });
 //#endregion
@@ -345,16 +334,4 @@ onMounted(async () => {
 .exp-desc:hover { color: var(--ab-pri); }
 .exp-desc--static { cursor: default; }
 .exp-desc--static:hover { color: var(--ab-ink); }
-.exp-pager {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 10px 18px;
-  border-top: 1px solid var(--ab-bd);
-  font: 500 13px Inter, sans-serif;
-  color: var(--ab-ink2);
-}
-.exp-pager .ab-icon-btn { width: 34px; height: 34px; }
-.exp-pager .ab-icon-btn:disabled { opacity: 0.4; cursor: default; }
 </style>

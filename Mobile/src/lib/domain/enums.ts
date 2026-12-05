@@ -32,6 +32,8 @@ export const VehicleObligationType = {
   Inspection: 'Inspection',
   Mtv: 'Mtv',
   Maintenance: 'Maintenance',
+  /** Araca ait diğer giderler; geçerlilik sonu yok (işlem tarihiyle aynı), hatırlatma yok */
+  Other: 'Other',
 } as const;
 export type VehicleObligationType = (typeof VehicleObligationType)[keyof typeof VehicleObligationType];
 
@@ -43,6 +45,34 @@ export const VehicleType = {
   Other: 'Other',
 } as const;
 export type VehicleType = (typeof VehicleType)[keyof typeof VehicleType];
+
+export const PropertyType = {
+  Residence: 'Residence',
+  Commercial: 'Commercial',
+  Land: 'Land',
+  SummerHouse: 'SummerHouse',
+  Other: 'Other',
+} as const;
+export type PropertyType = (typeof PropertyType)[keyof typeof PropertyType];
+
+export const PropertyObligationType = {
+  Dask: 'Dask',
+  HomeInsurance: 'HomeInsurance',
+  LeaseContract: 'LeaseContract',
+  /** Mülke ait diğer giderler; geçerlilik sonu yok (işlem tarihiyle aynı), hatırlatma yok */
+  Other: 'Other',
+} as const;
+export type PropertyObligationType = (typeof PropertyObligationType)[keyof typeof PropertyObligationType];
+
+export const AssetKind = { Cash: 'Cash', Gold: 'Gold', Silver: 'Silver', Jewelry: 'Jewelry', Other: 'Other' } as const;
+export type AssetKind = (typeof AssetKind)[keyof typeof AssetKind];
+
+/** Mal varlığının TL değeri nasıl bulunur: kur, hanenin fiyat listesi ya da elle girilen değer. */
+export const AssetValuation = { Currency: 'Currency', Price: 'Price', Manual: 'Manual' } as const;
+export type AssetValuation = (typeof AssetValuation)[keyof typeof AssetValuation];
+
+export const AssetUnit = { Piece: 'Piece', Gram: 'Gram', Unit: 'Unit' } as const;
+export type AssetUnit = (typeof AssetUnit)[keyof typeof AssetUnit];
 
 export const LedgerDirection = { Income: 'Income', Expense: 'Expense' } as const;
 export type LedgerDirection = (typeof LedgerDirection)[keyof typeof LedgerDirection];
@@ -58,6 +88,11 @@ export type EnumGroup =
   | 'fundMovementType'
   | 'vehicleObligationType'
   | 'vehicleType'
+  | 'propertyType'
+  | 'propertyObligationType'
+  | 'assetKind'
+  | 'assetValuation'
+  | 'assetUnit'
   | 'ledgerDirection'
   | 'householdRole';
 

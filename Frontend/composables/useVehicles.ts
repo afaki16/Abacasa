@@ -22,6 +22,7 @@ export const useVehicles = () => {
     [VehicleObligationType.Inspection]: 'vehicleObligationTypes.inspection',
     [VehicleObligationType.Mtv]: 'vehicleObligationTypes.mtv',
     [VehicleObligationType.Maintenance]: 'vehicleObligationTypes.maintenance',
+    [VehicleObligationType.Other]: 'vehicleObligationTypes.other',
   }
 
   const getTypeLabel = (type: VehicleObligationType) => (typeLabelKeys[type] ? t(typeLabelKeys[type]) : String(type))
@@ -48,6 +49,8 @@ export const useVehicles = () => {
     switch (type) {
       case VehicleObligationType.Inspection:
         return addYears(date, 2)
+      case VehicleObligationType.Other:
+        return date
       case VehicleObligationType.Mtv:
         return m <= 6 ? `${y}-07-31` : `${y + 1}-01-31`
       default:

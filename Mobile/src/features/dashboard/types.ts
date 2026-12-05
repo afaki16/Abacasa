@@ -4,6 +4,7 @@
 import type {
   Currency,
   PaymentMethodType,
+  PropertyObligationType,
   RecurringPaymentKind,
   VehicleObligationType,
 } from '@/lib/domain/enums';
@@ -102,7 +103,7 @@ export interface DashboardDebtSummary {
   byCreditor: DashboardDebtCreditor[];
 }
 
-export type DashboardUpcomingSource = 'recurring' | 'vehicle';
+export type DashboardUpcomingSource = 'recurring' | 'vehicle' | 'property';
 
 /**
  * Ödenmemiş sabit ödeme vadeleri (bugün −60 … +30 gün) ve araç hatırlatmaları (geçerlilik sonu 30 gün içinde
@@ -114,12 +115,16 @@ export interface DashboardUpcomingItem {
   recurringPaymentId: number | null;
   /** Yalnızca araç satırında. */
   vehicleId: number | null;
-  /** Araç satırında "{Araç adı} · {Tür etiketi}". */
+  /** Yalnızca mülk satırında. */
+  propertyId?: number | null;
+  /** Araç / mülk satırında "{Ad} · {Tür etiketi}". */
   name: string;
   /** Yalnızca sabit ödeme satırında. */
   kind: RecurringPaymentKind | null;
   /** Yalnızca araç satırında. */
   obligationType: VehicleObligationType | null;
+  /** Yalnızca mülk satırında. */
+  propertyObligationType?: PropertyObligationType | null;
   /** Yalnızca araç satırında: plaka. */
   plate?: string | null;
   /** 'YYYY-MM-DD'; araç satırında geçerlilik sonu. */

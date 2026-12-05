@@ -139,13 +139,17 @@ public class DonationRepository : RepositoryBase<Donation, int>, IDonationReposi
             .ToListAsync();
     }
 
-    public async Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year)
+    public async Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year, OwnerScope? owner = null)
     {
         var from = new DateOnly(year, 1, 1);
         var to = new DateOnly(year, 12, 31);
+        // Kişi kapsamı: bağışı veren; PersonId null ise hanenin verdikleri
+        var byOwner = owner != null;
+        var ownerId = owner?.PersonId;
 
         var rows = await _context.Set<Donation>()
             .AsNoTracking()
+            .Where(d => !byOwner || d.GiverPersonId == ownerId)
             .Where(d => d.RecurringPaymentId != null &&
                 d.RecurringPaymentMonth >= from && d.RecurringPaymentMonth <= to &&
                 d.PaymentMethod.Type != PaymentMethodType.MealCard)
@@ -156,13 +160,17 @@ public class DonationRepository : RepositoryBase<Donation, int>, IDonationReposi
         return rows.Select(r => (r.RecurringPaymentId, r.Month, r.Total)).ToList();
     }
 
-    public async Task<List<(int Month, decimal Total)>> GetUnplannedMonthTotalsAsync(int year)
+    public async Task<List<(int Month, decimal Total)>> GetUnplannedMonthTotalsAsync(int year, OwnerScope? owner = null)
     {
         var from = new DateOnly(year, 1, 1);
         var to = new DateOnly(year, 12, 31);
+        // Kişi kapsamı: bağışı veren; PersonId null ise hanenin verdikleri
+        var byOwner = owner != null;
+        var ownerId = owner?.PersonId;
 
         var rows = await _context.Set<Donation>()
             .AsNoTracking()
+            .Where(d => !byOwner || d.GiverPersonId == ownerId)
             .Where(d => d.RecurringPaymentId == null && d.FundId == null &&
                 d.Date >= from && d.Date <= to &&
                 d.PaymentMethod.Type != PaymentMethodType.MealCard)

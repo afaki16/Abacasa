@@ -40,7 +40,7 @@ public class CreateVehicleObligationCommandHandler : IRequestHandler<CreateVehic
             VehicleId = vehicle.Id,
             Type = request.Type,
             Date = request.Date,
-            ValidUntil = request.ValidUntil,
+            ValidUntil = VehicleObligationRules.ValidUntilFor(request.Type, request.Date, request.ValidUntil),
             Amount = request.Amount,
             Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()
         };
@@ -49,7 +49,7 @@ public class CreateVehicleObligationCommandHandler : IRequestHandler<CreateVehic
         if (request.CreateExpense)
         {
             var (expense, error) = await VehicleObligationRules.BuildExpenseAsync(_unitOfWork, _localizer,
-                vehicle, request.Type, request.Date, request.Amount, request.CategoryId, request.PaymentMethodId);
+                vehicle, request.Type, request.Date, request.Amount, request.CategoryId, request.PaymentMethodId, request.Note);
             if (error != null)
                 return Result<VehicleObligationDto>.Failure(Error.Failure(ErrorCode.ValidationFailed, error));
 

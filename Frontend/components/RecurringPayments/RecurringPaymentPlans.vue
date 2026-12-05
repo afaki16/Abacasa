@@ -83,6 +83,7 @@
       :payment-methods="paymentMethods"
       :categories="categories"
       :people="people"
+      :properties="properties"
       :loading="isLoading"
       @submit="handleSubmit"
       @cancel="closeCreateDialog"
@@ -131,6 +132,7 @@ const { formatMoney } = useMoney();
 const { getPaymentMethods } = usePaymentMethods();
 const { getCategories } = useCategories();
 const { getPeople } = usePeople();
+const { getPropertyOptions } = useProperties();
 const {
   getKindLabel,
   kindOptions,
@@ -145,13 +147,17 @@ const {
 const paymentMethods = ref<PaymentMethod[]>([]);
 const categories = ref<{ id: number; name: string }[]>([]);
 const people = ref<{ id: number; name: string }[]>([]);
+// Formdaki mülk seçimi (izin yoksa boş)
+const properties = ref<{ id: number; name: string; isActive: boolean }[]>([]);
 
 const loadDefinitions = async () => {
-  const [paymentMethodRes, categoryRes, peopleRes] = await Promise.all([
+  const [paymentMethodRes, categoryRes, peopleRes, propertyList] = await Promise.all([
     getPaymentMethods(1, 1000, ""),
     getCategories(1, 1000, ""),
     getPeople(1, 1000, ""),
+    getPropertyOptions(),
   ]);
+  properties.value = propertyList;
   paymentMethods.value = paymentMethodRes?.data?.items || [];
   categories.value = categoryRes?.data?.items || [];
   people.value = peopleRes?.data?.items || [];
@@ -195,7 +201,7 @@ const {
   deleteItem: deleteRecurringPayment,
   itemName: () => t("recurringPayments.plans.itemName"),
   serverSidePagination: true,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 
 watch(filterKind, () => loadItemsData(1, pageSize.value, searchTerm.value));

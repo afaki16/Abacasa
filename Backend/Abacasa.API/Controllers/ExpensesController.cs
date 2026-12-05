@@ -5,6 +5,7 @@ using Abacasa.Application.Features.Expenses.Dtos;
 using Abacasa.Application.Features.Expenses.Queries.GetAllExpenses;
 using Abacasa.Application.Features.Expenses.Queries.GetExpenseById;
 using Abacasa.Application.Features.Expenses.Queries.GetExpenseSummary;
+using Abacasa.Application.Features.Expenses.Queries.ParseVoiceExpense;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +39,8 @@ public class ExpensesController : BaseController
         [FromQuery] DateOnly? endDate = null,
         [FromQuery] int? categoryId = null,
         [FromQuery] int? paymentMethodId = null,
-        [FromQuery] int? ownerPersonId = null)
+        [FromQuery] int? ownerPersonId = null,
+        [FromQuery] int? propertyId = null)
     {
         var query = new GetAllExpensesQuery
         {
@@ -49,7 +51,8 @@ public class ExpensesController : BaseController
             EndDate = endDate,
             CategoryId = categoryId,
             PaymentMethodId = paymentMethodId,
-            OwnerPersonId = ownerPersonId
+            OwnerPersonId = ownerPersonId,
+            PropertyId = propertyId
         };
 
         var result = await _mediator.Send(query);
@@ -70,7 +73,8 @@ public class ExpensesController : BaseController
         [FromQuery] DateOnly? endDate = null,
         [FromQuery] int? categoryId = null,
         [FromQuery] int? paymentMethodId = null,
-        [FromQuery] int? ownerPersonId = null)
+        [FromQuery] int? ownerPersonId = null,
+        [FromQuery] int? propertyId = null)
     {
         var query = new GetExpenseSummaryQuery
         {
@@ -79,7 +83,8 @@ public class ExpensesController : BaseController
             EndDate = endDate,
             CategoryId = categoryId,
             PaymentMethodId = paymentMethodId,
-            OwnerPersonId = ownerPersonId
+            OwnerPersonId = ownerPersonId,
+            PropertyId = propertyId
         };
 
         var result = await _mediator.Send(query);
@@ -119,7 +124,8 @@ public class ExpensesController : BaseController
             Description = dto.Description,
             CategoryId = dto.CategoryId,
             PaymentMethodId = dto.PaymentMethodId,
-            OwnerPersonId = dto.OwnerPersonId
+            OwnerPersonId = dto.OwnerPersonId,
+            PropertyId = dto.PropertyId
         });
 
         if (result.IsSuccess)
@@ -128,6 +134,22 @@ public class ExpensesController : BaseController
                 new { id = result.Value.Id },
                 new { success = true, data = result.Value });
 
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Parse a spoken sentence into expense fields (date, amount, category, payment method, description).
+    /// Rule-based, creates nothing; the expense is saved with POST /api/expenses.
+    /// </summary>
+    [HttpPost("voice-parse")]
+    [Authorize(Policy = "expenses.create")]
+    [ProducesResponseType(typeof(VoiceExpenseParseDto), 200)]
+    [ProducesResponseType(400)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> ParseVoiceExpense([FromBody] ParseVoiceExpenseDto dto)
+    {
+        var result = await _mediator.Send(new ParseVoiceExpenseQuery { Text = dto.Text });
         return HandleResult(result);
     }
 
@@ -151,7 +173,8 @@ public class ExpensesController : BaseController
             Description = dto.Description,
             CategoryId = dto.CategoryId,
             PaymentMethodId = dto.PaymentMethodId,
-            OwnerPersonId = dto.OwnerPersonId
+            OwnerPersonId = dto.OwnerPersonId,
+            PropertyId = dto.PropertyId
         });
         return HandleResult(result);
     }

@@ -227,7 +227,36 @@
     "kasko": "Comprehensive insurance",
     "inspection": "Inspection",
     "mtv": "Motor vehicle tax",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "other": "Other expense"
+  },
+  "properties": {
+    "notFound": "Property not found",
+    "ownerNotFound": "Person not found",
+    "hasObligations": "A property with records cannot be deleted; deactivate it instead.",
+    "inUse": "This property is in use by expenses, ledger items or recurring payments; deactivate it instead of deleting.",
+    "obligationNotFound": "Record not found",
+    "validUntilAfterDate": "Valid until must be after the date",
+    "expenseFieldsRequired": "Amount, category and payment method are required for an expense",
+    "amountRequiredWithExpense": "The amount of a record with an expense cannot be empty"
+  },
+  "propertyObligationTypes": {
+    "dask": "Earthquake insurance (DASK)",
+    "homeInsurance": "Home insurance",
+    "leaseContract": "Lease contract",
+    "other": "Other expense"
+  },
+  "assets": {
+    "notFound": "Asset not found",
+    "ownerNotFound": "Person not found",
+    "assetPriceNotFound": "Price entry not found",
+    "quarterGoldWhole": "Quarter gold count must be a whole number"
+  },
+  "assetPrices": {
+    "notFound": "Price entry not found",
+    "priceDateRequired": "Price date is required when a price is given",
+    "marketSourceInvalid": "Invalid automatic price source",
+    "inUse": "This price entry is in use by assets."
   },
   "password": {
     "generationFailed": "Failed to generate password",
@@ -323,7 +352,22 @@
       "vehicleName": "Vehicle name",
       "plate": "Plate",
       "vehicleType": "Vehicle type",
-      "obligationType": "Record type"
+      "obligationType": "Record type",
+      "propertyId": "Property",
+      "propertyName": "Property name",
+      "propertyType": "Property type",
+      "address": "Address",
+      "assetId": "Asset ID",
+      "assetName": "Asset name",
+      "assetKind": "Asset kind",
+      "valuation": "Valuation",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "manualValue": "Manual value",
+      "assetPriceId": "Price entry",
+      "assetPriceName": "Price name",
+      "price": "Price",
+      "voiceText": "Sentence"
     },
     "required": "{0} field is required",
     "maxLength": "{0} cannot exceed {1} characters",

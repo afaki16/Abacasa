@@ -141,7 +141,7 @@ const {
   deleteItem: deletePerson,
   itemName: () => t("people.itemName"),
   serverSidePagination: false,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 //#endregion
 

@@ -151,6 +151,16 @@ export function ExpenseList() {
             <Icon name="tune" size={22} color={hasActiveFilters(filterValues) ? colors.primarySoftText : colors.text} />
             {hasActiveFilters(filterValues) ? <View style={styles.dot} /> : null}
           </Pressable>
+          {canCreate ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('expenses.voice.micButton')}
+              onPress={() => go(ROUTES.voiceExpense)}
+              style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}
+            >
+              <Icon name="mic" size={22} />
+            </Pressable>
+          ) : null}
         </View>
 
         {selection.card ? (

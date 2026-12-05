@@ -17,7 +17,11 @@ import {
 import { FontFamily, MIN_TOUCH, Spacing, useColors } from '@/constants/theme';
 import { vmsg } from '@/features/auth/validation';
 import { PickerField } from '@/features/categories/components/DefinitionKit';
+import { useHasPermission } from '@/features/auth/permissions';
 import { usePersonOptions } from '@/features/people/hooks';
+import { PROPERTY_PERMISSIONS, propertyTypeIcon } from '@/features/properties/constants';
+import { usePropertyOptions } from '@/features/properties/hooks';
+import { showPropertyPicker } from '@/features/properties/reminders';
 import type { ApiError } from '@/lib/api';
 import { enumLabel, LedgerDirection } from '@/lib/domain/enums';
 import { monthName, monthShortName } from '@/lib/format/period';
@@ -35,6 +39,7 @@ const schema = z.object({
     .max(100, vmsg('validation.maxLength', { max: 100 })),
   direction: z.enum(['Income', 'Expense']),
   ownerPersonId: z.number().nullable(),
+  propertyId: z.number().nullable(),
   isActive: z.boolean(),
   months: z.array(z.string()).length(12),
 });
@@ -45,6 +50,7 @@ export interface LedgerItemFormSubmit {
   name: string;
   direction: LedgerDirection;
   ownerPersonId: number | null;
+  propertyId: number | null;
   isActive: boolean;
   /** 12 ay; null = girilmemiş. */
   months: (number | null)[];
@@ -80,6 +86,9 @@ export function LedgerItemForm({
   const colors = useColors();
   const people = usePersonOptions();
   const [personOpen, setPersonOpen] = useState(false);
+  const [propertyOpen, setPropertyOpen] = useState(false);
+  const canReadProperties = useHasPermission(PROPERTY_PERMISSIONS.READ);
+  const properties = usePropertyOptions(canReadProperties);
 
   const { control, handleSubmit, setValue, getValues } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -87,6 +96,7 @@ export function LedgerItemForm({
       name: item?.name ?? '',
       direction: item?.direction ?? defaultDirection,
       ownerPersonId: item?.ownerPersonId ?? null,
+      propertyId: item?.propertyId ?? null,
       isActive: item?.isActive ?? true,
       months: monthsToInputs(initialMonths),
     },
@@ -97,12 +107,24 @@ export function LedgerItemForm({
       ? t('ledger.form.household')
       : (people.data?.find((p) => p.id === ownerPersonId)?.name ?? item?.ownerName ?? '');
 
+  const propertyId = useWatch({ control, name: 'propertyId' });
+  const showProperty = showPropertyPicker(
+    canReadProperties,
+    properties.data?.length ?? 0,
+    item?.propertyId,
+  );
+  const propertyName =
+    propertyId === null
+      ? t('properties.picker.none')
+      : (properties.data?.find((p) => p.id === propertyId)?.name ?? item?.propertyName ?? '');
+
   const submit = () =>
     handleSubmit((v) =>
       onSubmit({
         name: v.name.trim(),
         direction: v.direction,
         ownerPersonId: v.ownerPersonId,
+        propertyId: v.propertyId,
         isActive: v.isActive,
         months: inputsToMonths(v.months),
       }),
@@ -155,6 +177,13 @@ export function LedgerItemForm({
           />
         </View>
       </View>
+      {showProperty ? (
+        <PickerField
+          label={t('properties.picker.label')}
+          value={propertyName}
+          onPress={() => setPropertyOpen(true)}
+        />
+      ) : null}
       {directionLocked ? (
         <Text variant="caption" muted>
           {t('ledger.form.directionLocked')}
@@ -239,6 +268,27 @@ export function LedgerItemForm({
         ]}
         onSelect={(v) => setValue('ownerPersonId', v === 0 ? null : v, { shouldDirty: true })}
       />
+      {showProperty ? (
+        <SelectSheet<number>
+          visible={propertyOpen}
+          onClose={() => setPropertyOpen(false)}
+          title={t('properties.picker.label')}
+          value={propertyId ?? 0}
+          options={[
+            { value: 0, label: t('properties.picker.none'), icon: 'block' },
+            // Pasif mülk yeni seçimde çıkmaz; kalemin mevcut mülkü listede kalır.
+            ...(properties.data ?? [])
+              .filter((p) => p.isActive || p.id === item?.propertyId)
+              .map((p) => ({
+                value: p.id,
+                label: p.name,
+                description: enumLabel('propertyType', p.type),
+                icon: propertyTypeIcon(p.type),
+              })),
+          ]}
+          onSelect={(v) => setValue('propertyId', v === 0 ? null : v, { shouldDirty: true })}
+        />
+      ) : null}
     </View>
   );
 }

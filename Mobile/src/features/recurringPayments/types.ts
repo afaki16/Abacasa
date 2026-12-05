@@ -21,6 +21,9 @@ export interface RecurringPaymentListItem {
   /** Bağışta veren kişi; boşsa hane. */
   ownerPersonId: number | null;
   ownerPersonName: string | null;
+  /** Bağlı mülk (bağışta yok); mülkün yıl özetinde gider olarak görünür. */
+  propertyId?: number | null;
+  propertyName?: string | null;
   recipient: string | null;
   donationKind: DonationKind | null;
   totalAmount: number | null;
@@ -56,6 +59,8 @@ export interface CreateRecurringPaymentRequest {
   paymentMethodId: number;
   categoryId?: number | null;
   ownerPersonId?: number | null;
+  /** Bağlı mülk; bağışta null. */
+  propertyId?: number | null;
   recipient?: string | null;
   donationKind?: DonationKind | null;
   totalAmount?: number | null;

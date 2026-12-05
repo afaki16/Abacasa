@@ -207,6 +207,8 @@
       "debts": "Debts",
       "ledger": "Annual table",
       "vehicles": "Vehicles",
+      "properties": "Properties",
+      "assets": "Assets",
       "definitions": "Definitions",
       "household": "Household and members",
       "categories": "Categories",
@@ -317,7 +319,8 @@
       "paymentMethod": "Payment method",
       "person": "Person"
     },
-    "vehicleReminders": "Vehicle reminders"
+    "vehicleReminders": "Vehicle reminders",
+    "propertyReminders": "Property reminders"
   },
   "paymentMethodTypes": {
     "cash": "Cash",
@@ -341,7 +344,14 @@
     "kasko": "Comprehensive insurance",
     "inspection": "Inspection",
     "mtv": "Motor vehicle tax",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "other": "Other expense"
+  },
+  "propertyObligationTypes": {
+    "dask": "DASK (earthquake insurance)",
+    "homeInsurance": "Home insurance",
+    "leaseContract": "Lease contract",
+    "other": "Other expense"
   },
   "validation": {
     "required": "This field is required",
@@ -654,8 +664,10 @@
       "creditCard": "Credit card",
       "mode": "Period type",
       "previous": "Previous period",
-      "next": "Next period"
-    }
+      "next": "Next period",
+      "allTime": "All time"
+    },
+    "allTimeTotal": "Total"
   },
   "budgets": {
     "title": "Monthly budget",
@@ -774,7 +786,9 @@
     "noOpenFunds": "No open funds.",
     "modulesOff": "Targets and funds are off. You can turn them on in household settings.",
     "records": "Donation records",
-    "fromFund": "From fund"
+    "fromFund": "From fund",
+    "noTargetPerson": "No target",
+    "targetRemaining": "Remaining {amount}"
   },
   "donationTargets": {
     "title": "Donation targets",
@@ -896,7 +910,9 @@
       "installmentOf": "Installment {no} / {count}",
       "statusPaid": "Paid",
       "statusLate": "Overdue",
-      "markPaid": "Mark as paid"
+      "markPaid": "Mark as paid",
+      "groupMeta": "{count} items · Total {total} · Paid {paid}",
+      "noCategory": "Uncategorized"
     },
     "plans": {
       "title": "Plans",
@@ -973,7 +989,8 @@
       "goldDebt": "Gold debt",
       "foreignDebt": "{currency} debt",
       "rates": "Exchange rates",
-      "noRates": "No exchange rates"
+      "noRates": "No exchange rates",
+      "paidTotal": "Repaid (in TRY)"
     },
     "byCreditor": {
       "title": "By creditor",
@@ -989,7 +1006,8 @@
       "paid": "Paid",
       "remaining": "Remaining",
       "status": "Status",
-      "note": "Note"
+      "note": "Note",
+      "lastPayment": "Last payment"
     },
     "filters": {
       "currency": "Currency",
@@ -1033,7 +1051,12 @@
     "partiesLine": "Creditor: {creditor} · Debtor: {debtor}",
     "paymentCount": "{count} payment | {count} payments",
     "rateLine": "Rate {rate}",
-    "noPayments": "No payments yet."
+    "noPayments": "No payments yet.",
+    "groupMeta": "{count} items · Total {total} · Paid {paid} · Remaining {remaining}",
+    "toggleGroup": "Expand/collapse group",
+    "tryAtRate": "≈ {amount} (rate {rate})",
+    "noRateAtDate": "No rate for that day",
+    "tryAtCurrent": "≈ {amount} (current rate)"
   },
   "exchangeRates": {
     "title": "Exchange rates (manual)",
@@ -1132,7 +1155,12 @@
       "expense": "Year expenses",
       "net": "Year net"
     },
-    "pageNote": "Recurring payments, expenses and donations come from the records automatically; income and “manual” items are edited in this table."
+    "pageNote": "Recurring payments, expenses and donations come from the records automatically; income and “manual” items are edited in this table.",
+    "owner": {
+      "label": "Owner",
+      "all": "Whole household",
+      "shared": "Shared (no person)"
+    }
   },
   "paymentMethods": {
     "title": "Payment methods",
@@ -1260,6 +1288,197 @@
       "valid": "Valid",
       "allValid": "All dates fine",
       "inactive": "Inactive · no reminders"
+    }
+  },
+  "assets": {
+    "title": "Assets",
+    "add": "Add item",
+    "loading": "Loading items...",
+    "empty": "No items found",
+    "household": "Household (shared)",
+    "records": "Items",
+    "totalWealth": "Total wealth (TRY)",
+    "itemCount": "{count} item | {count} items",
+    "missingValueNote": "{count} item has no value (no price entered) | {count} items have no value (no price entered)",
+    "missingShort": "{count} without value",
+    "noPrice": "No price",
+    "quarterShort": "quarter",
+    "summaryNote": "TRY values are calculated with today's exchange rate or the price list; items without a price are not included in totals. Assets are not included in any expense, budget or summary total.",
+    "editTitle": "Edit Item",
+    "createTitle": "Add Item",
+    "editSubtitle": "Update the item details",
+    "createSubtitle": "Enter a new asset item",
+    "deleteTitle": "Delete Item",
+    "deleteConfirm": "Are you sure you want to delete {name}?",
+    "itemName": "item",
+    "columns": {
+      "item": "Item",
+      "kind": "Type",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price",
+      "valueInTry": "Value (TRY)"
+    },
+    "kinds": {
+      "Cash": "Cash",
+      "Gold": "Gold",
+      "Silver": "Silver",
+      "Jewelry": "Jewelry",
+      "Other": "Other"
+    },
+    "valuations": {
+      "Currency": "Exchange rate",
+      "Price": "Price list",
+      "Manual": "Manual value"
+    },
+    "units": {
+      "Piece": "pcs",
+      "Gram": "g",
+      "Unit": "unit"
+    },
+    "form": {
+      "namePlaceholder": "e.g. Dollar savings, gold coin",
+      "nameRequired": "Name is required",
+      "owner": "Owner",
+      "valuation": "Valuation",
+      "valuationHint": {
+        "Currency": "The TRY value is calculated with the current rate (TCMB or a manually entered rate).",
+        "Price": "The TRY value is calculated from the unit price in the price list.",
+        "Manual": "You enter the TRY value yourself; quantity is for information only."
+      },
+      "currency": "Currency",
+      "assetPrice": "Price",
+      "noPrices": "Add a price to the price list first",
+      "autoMark": "automatic",
+      "unit": "Unit",
+      "quantityIn": "Quantity ({unit})",
+      "quarterCount": "Number of quarters",
+      "quantityPositive": "Quantity must be greater than 0",
+      "quantityDecimals": "At most 4 decimals allowed",
+      "manualValue": "TRY value (optional)",
+      "manualValueHint": "Leave empty if the value is unknown",
+      "manualValueRule": "Value must be 0 or greater",
+      "note": "Note"
+    },
+    "prices": {
+      "button": "Prices",
+      "title": "Price list",
+      "intro": "Unit prices for items like gold, silver or foreign cash (TRY price of 1 unit): automatic from the market or entered manually.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Gold coin",
+      "unit": "Unit",
+      "price": "Price (TRY / unit)",
+      "priceLabel": "Price of 1 {unit} (TRY)",
+      "priceDate": "Price date",
+      "assetCount": "Items",
+      "empty": "No prices",
+      "addHeading": "Add price",
+      "editHeading": "Edit price",
+      "add": "Add",
+      "autoNote": "Automatic prices are updated from the market every hour; the buying price is used.",
+      "autoBadge": "Automatic",
+      "mode": "Price source",
+      "modeAuto": "Automatic (market)",
+      "modeManual": "Manual",
+      "source": "Market source",
+      "pricePositive": "Price must be greater than 0",
+      "priceDateRequired": "Date is required when a price is entered",
+      "deleteTitle": "Delete Price",
+      "deleteConfirm": "Are you sure you want to delete the price {name}?",
+      "inUseNote": "{count} item uses this price; a price in use cannot be deleted. | {count} items use this price; a price in use cannot be deleted.",
+      "created": "Price added",
+      "updated": "Price updated",
+      "deleted": "Price deleted"
+    }
+  },
+  "properties": {
+    "title": "Properties",
+    "add": "Add property",
+    "loading": "Loading properties...",
+    "empty": "No properties found",
+    "household": "Household",
+    "editTitle": "Edit Property",
+    "createTitle": "Add Property",
+    "editSubtitle": "Update the property details",
+    "createSubtitle": "Enter the new property details",
+    "deleteTitle": "Delete Property",
+    "deleteConfirm": "Are you sure you want to delete the property {name}?",
+    "itemName": "property",
+    "ownerLine": "Owner: {name}",
+    "operations": "Operations",
+    "noOperations": "No operations recorded for this property.",
+    "incomeLines": "Income",
+    "expenseLines": "Expenses",
+    "noIncome": "No income linked to this property this year. You can link a yearly table income item (e.g. rent) to the property.",
+    "noExpense": "No expenses linked to this property this year.",
+    "monthsWithData": "{count} month | {count} months",
+    "total": "Total",
+    "summaryNote": "Income comes from yearly table items linked to the property; expenses from linked expenses and yearly table expense items. Click a row to open the property.",
+    "field": "Property",
+    "fieldHint": "Optional; counted in the property's income and expense summary",
+    "view": {
+      "detail": "By property",
+      "all": "All properties"
+    },
+    "kpi": {
+      "income": "Yearly income",
+      "expense": "Yearly expense",
+      "net": "Net"
+    },
+    "source": {
+      "ledger": "Yearly table",
+      "expenses": "Expenses"
+    },
+    "columns": {
+      "name": "Name",
+      "type": "Type",
+      "owner": "Owner",
+      "property": "Property",
+      "operation": "Operation",
+      "item": "Item",
+      "monthlyAverage": "Monthly average",
+      "yearTotal": "Yearly total",
+      "lease": "Lease",
+      "monthlyRent": "Monthly rent"
+    },
+    "types": {
+      "Residence": "Residence",
+      "Commercial": "Commercial",
+      "Land": "Land",
+      "SummerHouse": "Summer house",
+      "Other": "Other"
+    },
+    "form": {
+      "namePlaceholder": "E.g. City apartment",
+      "address": "Address",
+      "note": "Note",
+      "nameRequired": "Name is required"
+    },
+    "obligations": {
+      "button": "Records",
+      "title": "Operations · {name}",
+      "type": "Type",
+      "date": "Date",
+      "validUntil": "Valid until",
+      "amount": "Amount",
+      "expense": "Expense",
+      "note": "Note",
+      "empty": "No records",
+      "editHeading": "Edit record",
+      "addHeading": "Add record",
+      "linkedExpenseNote": "A linked expense exists; date and amount changes also apply to the expense.",
+      "createExpense": "Also save as an expense",
+      "category": "Category",
+      "paymentMethod": "Payment method",
+      "add": "Add",
+      "deleteTitle": "Delete Record",
+      "validUntilRule": "Valid until must be after the date",
+      "amountRequired": "An amount is required for the expense",
+      "amountPositive": "Amount must be greater than 0",
+      "deleteConfirm": "Are you sure you want to delete the {type} record ({date})?",
+      "deleteLinkedExpense": "The linked expense will also be deleted.",
+      "updated": "Record updated",
+      "created": "Record added",
+      "deleted": "Record deleted"
     }
   },
   "ui": {

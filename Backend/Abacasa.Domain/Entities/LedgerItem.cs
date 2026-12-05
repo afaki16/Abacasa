@@ -16,6 +16,10 @@ public class LedgerItem : BaseAuditableEntity, ITenantScoped
 
     public bool IsActive { get; set; }
 
+    // İsteğe bağlı mülk; gelir kalemi mülkün kira geliri gibi
+    public int? PropertyId { get; set; }
+    public Property? Property { get; set; }
+
     public LedgerItem()
     {
         IsActive = true;

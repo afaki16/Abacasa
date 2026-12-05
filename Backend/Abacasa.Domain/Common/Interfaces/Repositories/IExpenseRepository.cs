@@ -29,8 +29,8 @@ public interface IExpenseRepository : IRepository<Expense, int>
     Task<List<SpendingTotal>> GetTotalsByPaymentMethodAndPersonAsync(ExpenseFilter filter);
 
     // Yıllık tablo; yemek kartı hariç (kaydın gerçek aracı). Plana bağlı kayıtlar vade ayına (RecurringPaymentMonth) göre.
-    Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year);
+    Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year, OwnerScope? owner = null);
 
     // Yıllık tablo; yemek kartı hariç, plana bağlı olmayanlar, kategori ve kayıt ayına göre
-    Task<List<(int CategoryId, string CategoryName, int Month, decimal Total)>> GetUnplannedCategoryMonthTotalsAsync(int year);
+    Task<List<(int CategoryId, string CategoryName, int Month, decimal Total)>> GetUnplannedCategoryMonthTotalsAsync(int year, OwnerScope? owner = null);
 }

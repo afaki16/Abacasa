@@ -4,6 +4,8 @@ import { View } from 'react-native';
 
 import { Card, ListItem, type IconName } from '@/components/ui';
 import { makeStyles } from '@/constants/theme';
+import { ASSET_PERMISSIONS } from '@/features/assets/constants';
+import { assetRoutes } from '@/features/assets/routes';
 import { getPermissionNames } from '@/features/auth/permissions';
 import { SectionLabel } from '@/features/categories/components/DefinitionKit';
 import { BUDGET_PERMISSIONS } from '@/features/budgets/constants';
@@ -22,6 +24,8 @@ import { ledgerRoutes } from '@/features/ledger/routes';
 import { PAYMENT_METHOD_PERMISSIONS } from '@/features/paymentMethods/constants';
 import { paymentMethodRoutes } from '@/features/paymentMethods/routes';
 import { PERSON_PERMISSIONS } from '@/features/people/constants';
+import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
+import { propertyRoutes } from '@/features/properties/routes';
 import { personRoutes } from '@/features/people/routes';
 import { TabScreen } from '@/features/shell/TabScreen';
 import { USER_PERMISSIONS } from '@/features/users/constants';
@@ -91,6 +95,18 @@ const GROUPS: MenuGroup[] = [
         icon: 'directions-car',
         href: vehicleRoutes.index,
         permission: VEHICLE_PERMISSIONS.READ,
+      },
+      {
+        key: 'properties',
+        icon: 'home-work',
+        href: propertyRoutes.index,
+        permission: PROPERTY_PERMISSIONS.READ,
+      },
+      {
+        key: 'assets',
+        icon: 'account-balance',
+        href: assetRoutes.index,
+        permission: ASSET_PERMISSIONS.READ,
       },
     ],
   },

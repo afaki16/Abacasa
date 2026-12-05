@@ -8,10 +8,13 @@ export const ROUTES = {
   budgets: '/budgets',
   debts: '/debts',
   vehicles: '/vehicles',
+  properties: '/properties',
+  property: (id: number) => `/properties/${id}`,
   exchangeRates: '/exchange-rates',
   donations: '/donations',
   expenses: '/expenses',
   newExpense: '/expenses/new',
+  voiceExpense: '/expenses/voice',
   byCategory: '/expenses/by-category',
   editExpense: (id: number) => `/expenses/${id}`,
 } as const;

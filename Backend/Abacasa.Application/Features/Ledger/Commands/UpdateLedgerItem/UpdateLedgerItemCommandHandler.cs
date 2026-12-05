@@ -44,6 +44,17 @@ public class UpdateLedgerItemCommandHandler : IRequestHandler<UpdateLedgerItemCo
                     _localizer["ledger.ownerNotFound"]));
         }
 
+        // Mülk repository ile yüklenir (tenant filtresi uygulanır); başka hanenin mülkü bulunamaz
+        Property? property = null;
+        if (request.PropertyId.HasValue)
+        {
+            property = await _unitOfWork.Properties.GetByIdAsync(request.PropertyId.Value);
+            if (property == null)
+                return Result<LedgerItemListDto>.Failure(Error.Failure(
+                    ErrorCode.ValidationFailed,
+                    _localizer["properties.notFound"]));
+        }
+
         var name = request.Name.Trim();
 
         if (await _unitOfWork.LedgerItems.NameExistsAsync(name, request.Id))
@@ -62,6 +73,8 @@ public class UpdateLedgerItemCommandHandler : IRequestHandler<UpdateLedgerItemCo
         item.Direction = request.Direction;
         item.OwnerPersonId = owner?.Id;
         item.OwnerPerson = owner;
+        item.PropertyId = property?.Id;
+        item.Property = property;
         item.IsActive = request.IsActive;
 
         _unitOfWork.LedgerItems.Update(item);

@@ -109,6 +109,8 @@ public class PayRecurringPaymentCommandHandler : IRequestHandler<PayRecurringPay
             CategoryId = plan.CategoryId!.Value,
             PaymentMethodId = paymentMethod.Id,
             OwnerPersonId = plan.OwnerPersonId,
+            // Harcama planın mülkünü alır
+            PropertyId = plan.PropertyId,
             RecurringPaymentId = plan.Id,
             RecurringPaymentMonth = month
         };

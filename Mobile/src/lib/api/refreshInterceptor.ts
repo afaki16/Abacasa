@@ -11,6 +11,7 @@ import axios, { isAxiosError, type AxiosError } from 'axios';
 
 import type { LoginResponse } from '@/features/auth/types';
 import { env } from '@/lib/config/env';
+import { SECURE_KEYS, secureStorage } from '@/lib/storage/secureStorage';
 import { useAuthStore } from '@/stores/authStore';
 
 import { apiClient, CLIENT_HEADERS } from './client';
@@ -29,8 +30,25 @@ let refreshPromise: Promise<string> | null = null;
 /** Sunucunun refresh'i reddettiğini (ağ hatası değil) belirtir. */
 class RefreshRejectedError extends Error {}
 
+/**
+ * Yenilemede kullanılacak token çifti. Siri intent'i (iOS, modules/abacasa-siri) uygulama arka plandayken
+ * token'ı yenileyip SecureStore'a yazabilir; bellekteki refresh token o zaman iptal edilmiştir.
+ * Bu yüzden saklı çift bellektekinden önce gelir.
+ */
+async function currentTokens(): Promise<{ accessToken: string | null; refreshToken: string | null }> {
+  const memory = useAuthStore.getState();
+  const [storedAccess, storedRefresh] = await Promise.all([
+    secureStorage.get(SECURE_KEYS.ACCESS_TOKEN),
+    secureStorage.get(SECURE_KEYS.REFRESH_TOKEN),
+  ]);
+  if (storedAccess && storedRefresh && storedRefresh !== memory.refreshToken && memory.refreshToken) {
+    return { accessToken: storedAccess, refreshToken: storedRefresh };
+  }
+  return { accessToken: memory.accessToken, refreshToken: memory.refreshToken };
+}
+
 async function performRefresh(): Promise<string> {
-  const { accessToken, refreshToken } = useAuthStore.getState();
+  const { accessToken, refreshToken } = await currentTokens();
   if (!accessToken || !refreshToken) throw new RefreshRejectedError('No tokens');
 
   try {

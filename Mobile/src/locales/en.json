@@ -68,7 +68,8 @@
       "Kasko": "Comprehensive insurance",
       "Inspection": "Inspection",
       "Mtv": "Motor vehicle tax",
-      "Maintenance": "Maintenance"
+      "Maintenance": "Maintenance",
+      "Other": "Other expense"
     },
     "vehicleType": {
       "Car": "Car",
@@ -76,6 +77,36 @@
       "LightCommercial": "Light commercial",
       "Truck": "Truck",
       "Other": "Other"
+    },
+    "propertyType": {
+      "Residence": "Residence",
+      "Commercial": "Commercial",
+      "Land": "Land",
+      "SummerHouse": "Summer house",
+      "Other": "Other"
+    },
+    "propertyObligationType": {
+      "Dask": "Earthquake insurance (DASK)",
+      "HomeInsurance": "Home insurance",
+      "LeaseContract": "Lease contract",
+      "Other": "Other expense"
+    },
+    "assetKind": {
+      "Cash": "Cash",
+      "Gold": "Gold",
+      "Silver": "Silver",
+      "Jewelry": "Jewelry",
+      "Other": "Other"
+    },
+    "assetValuation": {
+      "Currency": "Exchange rate",
+      "Price": "Price list",
+      "Manual": "Manual value"
+    },
+    "assetUnit": {
+      "Piece": "pcs",
+      "Gram": "g",
+      "Unit": "unit"
     },
     "ledgerDirection": {
       "Income": "Income",

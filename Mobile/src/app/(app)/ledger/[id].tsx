@@ -98,6 +98,7 @@ function EditForm({
         name: item.name,
         direction: item.direction,
         ownerPersonId: item.ownerPersonId,
+        propertyId: item.propertyId ?? null,
         isActive: false,
       },
       {

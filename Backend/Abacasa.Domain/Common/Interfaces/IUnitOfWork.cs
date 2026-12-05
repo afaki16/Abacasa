@@ -35,6 +35,11 @@ public interface IUnitOfWork : IDisposable, IAsyncDisposable
     IFundMovementRepository FundMovements { get; }
     IVehicleRepository Vehicles { get; }
     IVehicleObligationRepository VehicleObligations { get; }
+    IPropertyRepository Properties { get; }
+    IPropertyObligationRepository PropertyObligations { get; }
+    IAssetRepository Assets { get; }
+    IAssetPriceRepository AssetPrices { get; }
+    IMarketPriceRepository MarketPrices { get; }
     ITenantMembershipRepository TenantMemberships { get; }
     IHouseholdInvitationRepository HouseholdInvitations { get; }
     IConsentRecordRepository ConsentRecords { get; }

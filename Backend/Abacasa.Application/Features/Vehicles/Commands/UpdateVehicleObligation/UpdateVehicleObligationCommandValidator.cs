@@ -1,3 +1,4 @@
+using Abacasa.Domain.Common.Enums;
 using FluentValidation;
 using Abacasa.Application.Common.Localization;
 
@@ -14,8 +15,10 @@ public class UpdateVehicleObligationCommandValidator : AbstractValidator<UpdateV
         RuleFor(x => x.Date)
             .NotEmpty().WithMessage(localizer["validation.required", localizer["validation.fields.date"]]);
 
+        // Diğer giderde geçerlilik sonu yok (handler işlem tarihini yazar)
         RuleFor(x => x.ValidUntil)
-            .GreaterThan(x => x.Date).WithMessage(localizer["vehicles.validUntilAfterDate"]);
+            .GreaterThan(x => x.Date).WithMessage(localizer["vehicles.validUntilAfterDate"])
+            .When(x => x.Type != VehicleObligationType.Other);
 
         RuleFor(x => x.Amount)
             .GreaterThan(0).WithMessage(localizer["validation.greaterThan", localizer["validation.fields.amount"], 0])

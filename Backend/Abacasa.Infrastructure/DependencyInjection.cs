@@ -86,6 +86,15 @@ namespace Abacasa.Infrastructure
         // TCMB döviz satış kurları (global MarketRates)
         services.AddScoped<IMarketRateFetcher, TcmbRateFetcher>();
         services.AddHostedService<TcmbRateService>();
+
+        // Otomatik varlık fiyatları (finans.truncgil.com; global MarketPrices)
+        services.AddHttpClient(TruncgilPriceFetcher.HttpClientName, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(configuration.GetSection("MarketPrices").Get<MarketPricesSettings>()?.TimeoutSeconds ?? 15);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Abacasa");
+        });
+        services.AddScoped<IMarketPriceFetcher, TruncgilPriceFetcher>();
+        services.AddHostedService<MarketPriceService>();
         services.AddScoped<IDataRetentionRunner, DataRetentionRunner>();
         services.AddHostedService<DataRetentionService>();
 

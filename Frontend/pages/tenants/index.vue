@@ -168,7 +168,7 @@ const {
   deleteItem: deleteTenant,
   itemName: () => t("households.itemName"),
   serverSidePagination: false,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 //#endregion
 

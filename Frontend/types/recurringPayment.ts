@@ -24,6 +24,9 @@ export interface RecurringPayment {
   /** Bağışta veren kişi; boşsa hane */
   ownerPersonId?: number | null
   ownerPersonName?: string | null
+  /** Bağlı mülk; boşsa mülke bağlı değil */
+  propertyId?: number | null
+  propertyName?: string | null
   recipient?: string | null
   donationKind?: DonationKind | null
   totalAmount?: number | null
@@ -44,6 +47,8 @@ export interface CreateRecurringPaymentRequest {
   paymentMethodId: number
   categoryId?: number | null
   ownerPersonId?: number | null
+  /** Bağış planında gönderilmez */
+  propertyId?: number | null
   recipient?: string | null
   donationKind?: DonationKind | null
   totalAmount?: number | null

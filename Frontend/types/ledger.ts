@@ -12,6 +12,9 @@ export interface LedgerItem {
   /** Boşsa kalem hanenindir */
   ownerPersonId?: number | null
   ownerName?: string | null
+  /** Bağlı mülk; boşsa mülke bağlı değil */
+  propertyId?: number | null
+  propertyName?: string | null
   isActive: boolean
   /** Tutarı varsa yön değiştirilemez ve kalem silinemez */
   hasAmounts: boolean
@@ -22,6 +25,7 @@ export interface CreateLedgerItemRequest {
   name: string
   direction: LedgerDirection
   ownerPersonId?: number
+  propertyId?: number | null
 }
 
 export interface UpdateLedgerItemRequest extends CreateLedgerItemRequest {

@@ -7,6 +7,8 @@
         <span class="ab-stepper__label ledger-year">{{ year }}</span>
         <button type="button" :disabled="isLoading" :aria-label="t('ledger.nextYear')" @click="year++"><AbIcon name="chevron_right" /></button>
       </div>
+      <!-- Kişi kırılımı: hanenin tamamı, ortak (kişisiz) kayıtlar ya da bir kişi -->
+      <AbFilterSelect v-model="owner" :label="t('ledger.owner.label')" :options="ownerOptions" />
       <div v-if="data" class="ledger-kpis">
         <span class="ledger-kpi"><span>{{ t('ledger.kpi.income') }}</span><b>{{ formatMoney(data.totals.incomeTotal) }}</b></span>
         <span class="ledger-kpi"><span>{{ t('ledger.kpi.expense') }}</span><b>{{ formatMoney(data.totals.expenseTotal) }}</b></span>
@@ -36,6 +38,7 @@
     <LedgerItemForm
       :item="editingItem"
       :people="people"
+      :properties="properties"
       :loading="isSaving"
       @submit="submitItem"
       @cancel="formDialog = false"
@@ -84,6 +87,7 @@ useHead({
 //#region Composables
 const { hasPermission } = useAuth();
 const { getPeople } = usePeople();
+const { getPropertyOptions } = useProperties();
 const { getLedgerYear, getLedgerItemById, createLedgerItem, updateLedgerItem, deleteLedgerItem, setMonthlyAmount } = useLedger();
 const toastStore = useToastStore();
 //#endregion
@@ -114,7 +118,7 @@ const isLoading = ref(false);
 const load = async () => {
   isLoading.value = true;
   try {
-    data.value = await getLedgerYear(year.value);
+    data.value = await getLedgerYear(year.value, owner.value === 'all' ? null : owner.value);
   } catch {
     data.value = null;
   } finally {
@@ -122,7 +126,15 @@ const load = async () => {
   }
 };
 
-watch(year, load);
+// Kişi seçimi: 'all' hanenin tamamı, 'shared' kişiye bağlı olmayanlar, sayı = kişi
+const owner = ref<'all' | 'shared' | number>('all');
+const ownerOptions = computed(() => [
+  { value: 'all' as const, title: t('ledger.owner.all') },
+  { value: 'shared' as const, title: t('ledger.owner.shared') },
+  ...people.value.map((p) => ({ value: p.id, title: p.name })),
+]);
+
+watch([year, owner], load);
 //#endregion
 
 //#region Hücre
@@ -140,6 +152,8 @@ const saveCell = async (row: LedgerRow, month: number, amount: number | null) =>
 
 //#region Kalem formu ve silme
 const people = ref<{ id: number; name: string }[]>([]);
+// Formdaki mülk seçimi (izin yoksa boş)
+const properties = ref<{ id: number; name: string; isActive: boolean }[]>([]);
 const formDialog = ref(false);
 const editingItem = ref<LedgerItem | null>(null);
 const rowToDelete = ref<LedgerRow | null>(null);
@@ -203,8 +217,9 @@ const confirmDelete = async () => {
 
 //#region Lifecycle
 onMounted(async () => {
-  const peopleRes = await getPeople(1, 1000, "");
+  const [peopleRes, propertyList] = await Promise.all([getPeople(1, 1000, ""), getPropertyOptions()]);
   people.value = peopleRes?.data?.items || [];
+  properties.value = propertyList;
   await load();
 });
 //#endregion

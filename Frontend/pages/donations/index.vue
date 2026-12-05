@@ -3,8 +3,8 @@
   <PeriodSelector
     ref="periodSelectorRef"
     v-model="period"
-    storage-key="abacasa.donations.period"
     :payment-methods="paymentMethods"
+    allow-all
   />
 
   <div class="ab-stack">
@@ -13,7 +13,7 @@
       <section class="ab-card ab-card--pad don-total">
         <div class="don-total__head">
           <div class="don-total__sum">
-            <span class="ab-card__label">{{ t('budget.periodTotal') }}</span>
+            <span class="ab-card__label">{{ period.start ? t('budget.periodTotal') : t('budget.allTimeTotal') }}</span>
             <span class="ab-card__value ab-card__value--lg">{{ formatMoney(summary?.total ?? 0) }}</span>
             <span class="ab-card__label">{{ t('budget.recordCount', { count: summary?.count ?? 0 }, summary?.count ?? 0) }}</span>
           </div>
@@ -32,6 +32,18 @@
           <div class="ab-bar ab-bar--tq"><span :style="{ width: `${row.pct}%` }" /></div>
         </div>
         <span v-if="!kindRows.length" class="ab-muted">{{ t('budget.noRecords') }}</span>
+        <!-- Verene göre (kişi kırılımı) -->
+        <template v-if="giverRows.length">
+          <span class="don-sub">{{ t('donations.byGiver') }}</span>
+          <div v-for="(row, i) in giverRows" :key="row.key" class="don-bar-row" :class="{ 'don-bar-row--first': i === 0 }">
+            <div class="don-bar-row__line">
+              <span class="don-bar-row__name">{{ row.name }}<span class="don-bar-row__count"> · {{ t('budget.recordCount', { count: row.count }, row.count) }}</span></span>
+              <span class="don-bar-row__pct">{{ row.pct }}%</span>
+              <span class="don-bar-row__amt">{{ formatMoney(row.total) }}</span>
+            </div>
+            <div class="ab-bar"><span :style="{ width: `${row.pct}%` }" /></div>
+          </div>
+        </template>
       </section>
 
       <div class="ab-stack">
@@ -50,6 +62,19 @@
             <div class="don-goal-meta">
               <span>{{ t('donations.targetGiven', { amount: formatMoney(g.given) }) }}</span>
               <span>{{ t('donations.targetAmount', { amount: formatMoney(g.target) }) }}</span>
+            </div>
+            <!-- Kişi kırılımı: hedefli kişiler, sonra hedefsiz verenler -->
+            <div v-for="p in g.people" :key="p.key" class="don-person">
+              <div class="don-bar-row__line">
+                <span class="don-bar-row__name">{{ p.name }}</span>
+                <span v-if="p.target > 0" class="don-goal-pct">{{ p.given >= p.target ? t('donations.targetDone') : `${p.pct}%` }}</span>
+                <span v-else class="don-bar-row__pct">{{ t('donations.noTargetPerson') }}</span>
+              </div>
+              <div v-if="p.target > 0" class="ab-bar ab-bar--tq"><span :style="{ width: `${Math.min(p.pct, 100)}%` }" /></div>
+              <div class="don-goal-meta">
+                <span>{{ t('donations.targetGiven', { amount: formatMoney(p.given) }) }}</span>
+                <span v-if="p.target > 0">{{ p.remaining > 0 ? t('donations.targetRemaining', { amount: formatMoney(p.remaining) }) : t('donations.targetAmount', { amount: formatMoney(p.target) }) }}</span>
+              </div>
             </div>
           </div>
           <span v-if="!goals.length" class="ab-muted">{{ t('donations.noTargets') }}</span>
@@ -93,12 +118,7 @@
           <AbIcon name="search" />
           <input v-model="search" class="ab-input" :placeholder="t('donations.searchPlaceholder')" />
         </div>
-        <label class="ab-filter">{{ t('budget.kind') }}
-          <select v-model="filterKind">
-            <option :value="null">{{ t('common.all') }}</option>
-            <option v-for="k in kindOptions" :key="k.value" :value="k.value">{{ k.title }}</option>
-          </select>
-        </label>
+        <AbFilterSelect v-model="filterKind" :label="t('budget.kind')" :all-label="t('common.all')" :options="kindOptions" />
       </div>
       <div class="ab-table don-table">
         <div class="ab-table__head">
@@ -133,11 +153,7 @@
           <span class="ab-empty__title">{{ isLoading ? t('donations.loading') : t('donations.empty') }}</span>
         </div>
       </div>
-      <div v-if="totalPages > 1" class="don-pager">
-        <span>{{ t('expenses.pageOf', { page: currentPage, total: totalPages }) }}</span>
-        <button type="button" class="ab-icon-btn" :disabled="currentPage <= 1" :aria-label="t('dataTable.previousPage')" @click="handlePageChange(currentPage - 1)"><AbIcon name="chevron_left" /></button>
-        <button type="button" class="ab-icon-btn" :disabled="currentPage >= totalPages" :aria-label="t('dataTable.nextPage')" @click="handlePageChange(currentPage + 1)"><AbIcon name="chevron_right" /></button>
-      </div>
+      <AbPager :page="currentPage" :page-size="pageSize" :total="totalCount" @page-change="handlePageChange" @page-size-change="handlePageSizeChange" />
     </section>
   </div>
 
@@ -263,9 +279,10 @@ const period = ref<Period>(monthRange(todayYear, todayMonth));
 const filterKind = ref<DonationKind | null>(null);
 const summary = ref<DonationSummary | null>(null);
 
+// Tüm zamanlarda start/end boş: tarih filtresi gönderilmez
 const currentFilters = () => ({
-  startDate: period.value.start,
-  endDate: period.value.end,
+  startDate: period.value.start || undefined,
+  endDate: period.value.end || undefined,
   kind: filterKind.value ?? undefined,
 });
 
@@ -318,7 +335,7 @@ const {
   deleteItem: deleteDonation,
   itemName: () => t("donations.itemName"),
   serverSidePagination: true,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 
 // Sayfa izinleri (route: /donations → Donations.*)
@@ -326,7 +343,6 @@ const canCreate = computed(() => hasPermission("Donations.Create"));
 const canUpdate = computed(() => hasPermission("Donations.Update"));
 const canDelete = computed(() => hasPermission("Donations.Delete"));
 const canManageHousehold = computed(() => hasPermission("Household.Update"));
-const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / pageSize.value)));
 
 // Alıcıda ya da notta arama (yazmayı bitirince)
 const search = ref("");
@@ -357,12 +373,41 @@ const loadTargets = async () => {
     targetReport.value = null;
   }
 };
-// Türe göre toplanmış hedef ve verilen
+// Türe göre toplanmış hedef ve verilen; altında kişi kırılımı (hedefli satırlar + hedefsiz verenler)
 const goals = computed(() =>
   (targetReport.value?.totalsByKind ?? [])
     .filter((x) => x.target > 0)
-    .map((x) => ({ ...x, pct: Math.round((x.given / x.target) * 100), done: x.given >= x.target }))
+    .map((x) => {
+      const withTarget = (targetReport.value?.rows ?? [])
+        .filter((r) => r.kind === x.kind)
+        .map((r) => ({
+          key: `t${r.targetId}`,
+          name: r.ownerName ?? t("budget.household"),
+          target: r.target,
+          given: r.given,
+          remaining: r.remaining,
+          pct: r.target > 0 ? Math.round((r.given / r.target) * 100) : 0,
+        }));
+      const voluntary = (targetReport.value?.voluntary ?? [])
+        .filter((v) => v.kind === x.kind && v.given > 0)
+        .map((v) => ({ key: `v${v.personId ?? "h"}`, name: v.name ?? t("budget.household"), target: 0, given: v.given, remaining: 0, pct: 0 }));
+      return {
+        ...x,
+        pct: Math.round((x.given / x.target) * 100),
+        done: x.given >= x.target,
+        people: [...withTarget.sort((a, b) => b.target - a.target), ...voluntary.sort((a, b) => b.given - a.given)],
+      };
+    })
 );
+
+// Verene göre (dönem toplamı içindeki pay)
+const giverRows = computed(() => {
+  const rows = (summary.value?.byGiver ?? []).filter((r) => r.total > 0);
+  const sum = rows.reduce((acc, r) => acc + r.total, 0) || 1;
+  return rows
+    .map((r) => ({ key: String(r.personId ?? "h"), name: r.personName ?? t("budget.household"), total: r.total, count: r.count, pct: Math.round((r.total / sum) * 100) }))
+    .sort((x, y) => y.total - x.total);
+});
 const openFunds = computed(() => funds.value.filter((f) => f.remaining > 0 || f.onHand > 0).slice(0, 4));
 //#endregion
 
@@ -404,6 +449,8 @@ onMounted(async () => {
 .don-bar-row__pct { font: 500 13px Inter, sans-serif; color: var(--ab-ink2); }
 .don-bar-row__amt { font: 600 14px Inter, sans-serif; font-variant-numeric: tabular-nums; min-width: 120px; text-align: right; }
 .don-goal-pct { font: 600 13px Inter, sans-serif; color: var(--ab-tqt); }
+.don-bar-row__count { font-weight: 400; color: var(--ab-ink2); font-size: 13px; }
+.don-person { display: flex; flex-direction: column; gap: 5px; margin-left: 12px; padding: 8px 0 2px 12px; border-left: 2px solid var(--ab-bd); }
 .don-goal-meta { display: flex; justify-content: space-between; gap: 8px; font: 500 12px Inter, sans-serif; color: var(--ab-ink2); font-variant-numeric: tabular-nums; }
 .don-fund__who { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .don-fund__left { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
@@ -417,7 +464,4 @@ onMounted(async () => {
   border-top: 1px solid var(--ab-bd);
 }
 .don-foreign { display: block; font: 500 12px Inter, sans-serif; color: var(--ab-ink2); }
-.don-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--ab-bd); font: 500 13px Inter, sans-serif; color: var(--ab-ink2); }
-.don-pager .ab-icon-btn { width: 34px; height: 34px; }
-.don-pager .ab-icon-btn:disabled { opacity: 0.4; cursor: default; }
 </style>

@@ -114,7 +114,8 @@ public class RecurringPaymentsController : BaseController
             DonationKind = dto.DonationKind,
             TotalAmount = dto.TotalAmount,
             InstallmentCount = dto.InstallmentCount,
-            FirstDueDate = dto.FirstDueDate
+            FirstDueDate = dto.FirstDueDate,
+            PropertyId = dto.PropertyId
         });
 
         if (result.IsSuccess)
@@ -155,6 +156,7 @@ public class RecurringPaymentsController : BaseController
             TotalAmount = dto.TotalAmount,
             InstallmentCount = dto.InstallmentCount,
             FirstDueDate = dto.FirstDueDate,
+            PropertyId = dto.PropertyId,
             IsActive = dto.IsActive
         });
         return HandleResult(result);

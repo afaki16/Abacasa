@@ -27,7 +27,7 @@
             <tr v-for="o in obligations" :key="o.id">
               <td>{{ getTypeLabel(o.type) }}</td>
               <td>{{ formatDisplayDate(o.date) }}</td>
-              <td>{{ formatDisplayDate(o.validUntil) }}</td>
+              <td>{{ o.type === VehicleObligationType.Other ? '—' : formatDisplayDate(o.validUntil) }}</td>
               <td class="!text-right">{{ formatMoney(o.amount) }}</td>
               <td class="!text-center">
                 <UiIcon v-if="o.hasExpense" icon="mdi-check" size="1.25em" color="success" />
@@ -74,7 +74,8 @@
                   @update:model-value="suggest"
                 />
               </div>
-              <div class="ui-col ui-col-12 ui-col-sm-4">
+              <!-- Diğer giderde geçerlilik sonu yok -->
+              <div v-if="!isOther" class="ui-col ui-col-12 ui-col-sm-4">
                 <!-- Türe göre önerilir, düzeltilebilir; elle değiştirilince öneri durur -->
                 <UiTextField
                   v-model="formData.validUntil"
@@ -191,6 +192,8 @@ const props = defineProps<{
   vehicle: Vehicle | null
   categories: { id: number; name: string }[]
   paymentMethods: PaymentMethod[]
+  /** Verilirse dialog bu işlem düzenlenir halde açılır (araç tablosundaki satır düğmesi) */
+  editId?: number | null
 }>()
 
 const emit = defineEmits<{
@@ -227,6 +230,7 @@ const canUpdate = computed(() => hasPermission('Vehicles.Update'))
 const isFormValid = computed(() => formRef.value?.isValid ?? false)
 const activePaymentMethods = computed(() => props.paymentMethods.filter((pm) => pm.isActive))
 
+const isOther = computed(() => formData.type === VehicleObligationType.Other)
 const validUntilRule = (v: string) => (!!v && v > formData.date) || t('vehicles.obligations.validUntilRule')
 // Tutar isteğe bağlı; harcama kaydedilecekse ya da bağlı harcama varsa zorunlu
 const amountRule = (v: number | null | string) => {
@@ -288,11 +292,14 @@ const load = async () => {
 }
 
 watch(
-  () => [props.modelValue, props.vehicle?.id],
+  () => [props.modelValue, props.vehicle?.id, props.editId],
   async () => {
     resetForm()
     toDelete.value = null
-    if (props.modelValue) await load()
+    if (!props.modelValue) return
+    await load()
+    const target = props.editId ? obligations.value.find((o) => o.id === props.editId) : undefined
+    if (target && canUpdate.value) startEdit(target)
   },
   { immediate: true }
 )
@@ -307,7 +314,7 @@ const save = async () => {
     const data = {
       type: formData.type,
       date: formData.date,
-      validUntil: formData.validUntil,
+      validUntil: isOther.value ? formData.date : formData.validUntil,
       amount,
       note: formData.note?.trim() || undefined,
       createExpense: !editing.value?.hasExpense && formData.createExpense,

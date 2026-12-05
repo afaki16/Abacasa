@@ -20,6 +20,8 @@ export const expenseFormSchema = z.object({
   paymentMethodId: z.number().nullable().refine((v): boolean => v !== null, 'expenses.validation.paymentMethodRequired'),
   /** Boşsa harcama hanenindir. */
   ownerPersonId: z.number().nullable(),
+  /** Bağlı mülk (isteğe bağlı). */
+  propertyId: z.number().nullable(),
   description: z.string().max(DESCRIPTION_MAX, vmsg('validation.maxLength', { max: DESCRIPTION_MAX })),
 });
 
@@ -27,7 +29,7 @@ export type ExpenseFormValues = z.infer<typeof expenseFormSchema>;
 
 export type ExpenseFormField = keyof ExpenseFormValues;
 
-/** Yeni kayıt varsayılanları; "Kaydet ve yeni ekle"de tarih, kategori, ödeme aracı ve kişi korunur. */
+/** Yeni kayıt varsayılanları; "Kaydet ve yeni ekle"de tarih, kategori, ödeme aracı, kişi ve mülk korunur. */
 export function emptyExpenseValues(today: string, keep?: Partial<ExpenseFormValues>): ExpenseFormValues {
   return {
     amount: '',
@@ -35,6 +37,7 @@ export function emptyExpenseValues(today: string, keep?: Partial<ExpenseFormValu
     categoryId: keep?.categoryId ?? null,
     paymentMethodId: keep?.paymentMethodId ?? null,
     ownerPersonId: keep?.ownerPersonId ?? null,
+    propertyId: keep?.propertyId ?? null,
     description: '',
   };
 }
@@ -46,6 +49,7 @@ export function expenseToValues(expense: Expense): ExpenseFormValues {
     categoryId: expense.categoryId,
     paymentMethodId: expense.paymentMethodId,
     ownerPersonId: expense.ownerPersonId,
+    propertyId: expense.propertyId ?? null,
     description: expense.description ?? '',
   };
 }
@@ -59,6 +63,7 @@ export function valuesToRequest(values: ExpenseFormValues): CreateExpenseRequest
     categoryId: values.categoryId ?? 0,
     paymentMethodId: values.paymentMethodId ?? 0,
     ownerPersonId: values.ownerPersonId,
+    propertyId: values.propertyId,
   };
 }
 
@@ -68,6 +73,7 @@ const SERVER_FIELDS: Record<string, ExpenseFormField> = {
   categoryid: 'categoryId',
   paymentmethodid: 'paymentMethodId',
   ownerpersonid: 'ownerPersonId',
+  propertyid: 'propertyId',
   description: 'description',
 };
 

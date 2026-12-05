@@ -12,6 +12,10 @@
         <span class="ab-card__label">{{ t('debts.summary.tryDebt') }}</span>
         <span class="ab-card__value ab-card__value--sm">{{ formatMoney(summary?.openTry ?? 0) }}</span>
       </div>
+      <div class="ab-card ab-card--pad debt-stat">
+        <span class="ab-card__label">{{ t('debts.summary.paidTotal') }}</span>
+        <span class="ab-card__value ab-card__value--sm">{{ formatMoney(summary?.paidTotalInTry ?? 0) }}</span>
+      </div>
       <div v-for="f in summary?.foreign ?? []" :key="f.currency" class="ab-card ab-card--pad debt-stat">
         <span class="ab-card__label">{{ foreignCardTitle(f.currency) }}</span>
         <span class="ab-card__value ab-card__value--sm">{{ formatAmount(f.open, f.currency) }}</span>
@@ -33,94 +37,65 @@
 
     <!-- Filtreler -->
     <div class="ab-row">
-      <label class="ab-filter">{{ t('debts.columns.status') }}
-        <select v-model="filterStatus">
-          <option v-for="o in statusOptions" :key="o.value" :value="o.value">{{ o.title }}</option>
-        </select>
-      </label>
-      <label class="ab-filter">{{ t('debts.columns.creditor') }}
-        <select v-model="filterCreditor">
-          <option :value="null">{{ t('common.all') }}</option>
-          <option v-for="p in people" :key="p.id" :value="p.id">{{ p.name }}</option>
-        </select>
-      </label>
-      <label class="ab-filter">{{ t('debts.filters.currency') }}
-        <select v-model="filterCurrency">
-          <option :value="null">{{ t('common.all') }}</option>
-          <option v-for="c in currencyOptions" :key="c.value" :value="c.value">{{ c.title }}</option>
-        </select>
-      </label>
+      <AbFilterSelect v-model="filterStatus" :label="t('debts.columns.status')" :options="statusOptions" />
+      <AbFilterSelect v-model="filterCreditor" :label="t('debts.columns.creditor')" :all-label="t('common.all')" :options="people.map((p) => ({ value: p.id, title: p.name }))" />
+      <AbFilterSelect v-model="filterCurrency" :label="t('debts.filters.currency')" :all-label="t('common.all')" :options="currencyOptions" />
       <span class="ab-spacer" />
       <button v-if="canCreate" type="button" class="ab-btn ab-btn--outline" @click="openCreateDialog"><AbIcon name="add" />{{ t('debts.add') }}</button>
     </div>
 
-    <div class="ab-grid ab-grid--wide-two">
-      <!-- Borç listesi -->
-      <section class="ab-card ab-card--clip">
-        <h2 class="ab-card__title debt-list__title">{{ t('debts.title') }}</h2>
-        <button
-          v-for="d in items"
-          :key="d.id"
-          type="button"
-          class="debt-row"
-          :class="{ 'debt-row--on': d.id === selectedId }"
-          @click="selectedId = d.id"
-        >
-          <span class="debt-row__line">
-            <span class="debt-row__main">
-              <span class="debt-row__title">{{ debtTitle(d) }}</span>
-              <span class="ab-list__meta">{{ t('debts.creditorLine', { name: d.creditorName }) }}<template v-if="d.isClosed"> · {{ t('debts.status.closed') }}</template></span>
+    <!-- Borçlar: alacaklı ve kaynağa (not) göre gruplu tablolar -->
+    <section v-for="g in groups" :key="g.key" class="ab-card ab-card--clip debt-group">
+      <button type="button" class="debt-group__head" :aria-expanded="!collapsed.has(g.key)" :title="t('debts.toggleGroup')" @click="toggleGroup(g.key)">
+        <span class="debt-group__titles">
+          <span class="debt-group__title">{{ g.title }}</span>
+          <span class="ab-card__label">{{ t('debts.groupMeta', { count: g.items.length, total: money(g.total, g.items[0]), paid: money(g.paid, g.items[0]), remaining: money(g.remaining, g.items[0]) }) }}</span>
+        </span>
+        <span class="debt-group__bar"><span class="ab-bar"><span :style="{ width: `${g.pct}%` }" /></span></span>
+        <AbIcon :name="collapsed.has(g.key) ? 'expand_more' : 'expand_less'" fill :size="22" />
+      </button>
+      <div v-if="!collapsed.has(g.key)" class="ab-card--scroll">
+        <div class="ab-table debt-table">
+          <div class="ab-table__head">
+            <span>{{ t('debts.columns.date') }}</span>
+            <span class="ab-r">{{ t('debts.columns.amount') }}</span>
+            <span class="ab-r">{{ t('debts.columns.paid') }}</span>
+            <span>{{ t('debts.columns.lastPayment') }}</span>
+            <span class="ab-r">{{ t('debts.columns.remaining') }}</span>
+            <span>{{ t('debts.columns.status') }}</span>
+            <span />
+          </div>
+          <div v-for="d in g.items" :key="d.id" class="ab-table__row">
+            <span class="ab-num">{{ formatDisplayDate(d.date) }}</span>
+            <span class="ab-r debt-cell">
+              <span class="ab-num ab-cell-strong">{{ money(d.amount, d) }}</span>
+              <span v-if="isForeignDebt(d)" class="debt-cell__sub">{{ d.amountInTryAtDate != null ? t('debts.tryAtRate', { amount: formatMoney(d.amountInTryAtDate), rate: formatMoney(d.rateAtDate ?? 0) }) : t('debts.noRateAtDate') }}</span>
             </span>
-            <span class="debt-row__amt">
-              <span class="debt-row__left">{{ money(d.remaining, d) }}</span>
-              <span class="ab-list__meta">{{ t('debts.remainingOf', { total: money(d.amount, d) }) }}</span>
+            <span class="ab-r debt-cell">
+              <span class="ab-num ab-cell-muted">{{ money(d.paidAmount, d) }}</span>
+              <span v-if="isForeignDebt(d) && d.paidAmount > 0" class="debt-cell__sub">≈ {{ formatMoney(d.paidInTry) }}</span>
             </span>
-          </span>
-          <span class="ab-bar"><span :style="{ width: `${paidPct(d)}%` }" /></span>
-        </button>
-        <div v-if="!items.length" class="ab-empty">
-          <span class="ab-empty__icon"><AbIcon name="account_balance_wallet" :size="28" /></span>
-          <span class="ab-empty__title">{{ isLoading ? t('debts.loading') : t('debts.empty') }}</span>
-        </div>
-        <div v-if="totalPages > 1" class="debt-pager">
-          <span>{{ t('expenses.pageOf', { page: currentPage, total: totalPages }) }}</span>
-          <button type="button" class="ab-icon-btn" :disabled="currentPage <= 1" :aria-label="t('dataTable.previousPage')" @click="handlePageChange(currentPage - 1)"><AbIcon name="chevron_left" /></button>
-          <button type="button" class="ab-icon-btn" :disabled="currentPage >= totalPages" :aria-label="t('dataTable.nextPage')" @click="handlePageChange(currentPage + 1)"><AbIcon name="chevron_right" /></button>
-        </div>
-      </section>
-
-      <!-- Seçili borç -->
-      <section v-if="selected" class="ab-card ab-card--pad debt-detail">
-        <div class="debt-detail__head">
-          <div class="debt-detail__titles">
-            <span class="debt-detail__title">{{ debtTitle(selected) }}</span>
-            <span class="ab-card__label">{{ t('debts.partiesLine', { creditor: selected.creditorName, debtor: selected.debtorName || t('debts.household') }) }}</span>
-          </div>
-          <div class="debt-detail__actions">
-            <button v-if="canUpdate" type="button" class="ab-icon-btn ab-icon-btn--row" :title="t('common.edit')" @click="openEditDialog(selected)"><AbIcon name="edit" /></button>
-            <button v-if="canDelete" type="button" class="ab-icon-btn ab-icon-btn--row ab-icon-btn--danger" :title="t('common.delete')" @click="openDeleteDialog(selected)"><AbIcon name="delete" /></button>
-            <button type="button" class="ab-btn ab-btn--primary ab-btn--md" @click="openPayments(selected)"><AbIcon name="payments" :size="18" />{{ t('debts.payments.button') }}</button>
+            <span class="ab-num ab-cell-muted">{{ d.lastPaymentDate ? formatDisplayDate(d.lastPaymentDate) : '—' }}</span>
+            <span class="ab-r debt-cell">
+              <span class="ab-num ab-cell-strong">{{ money(d.remaining, d) }}</span>
+              <span v-if="isForeignDebt(d) && d.remaining > 0 && d.remainingInTry != null" class="debt-cell__sub">{{ t('debts.tryAtCurrent', { amount: formatMoney(d.remainingInTry) }) }}</span>
+            </span>
+            <span><span class="ab-badge" :class="d.isClosed ? 'ab-badge--ok' : 'ab-badge--warn'">{{ d.isClosed ? t('debts.status.closed') : t('debts.status.open') }}</span></span>
+            <span class="ab-cell-actions">
+              <button type="button" class="ab-icon-btn ab-icon-btn--row" :title="t('debts.payments.button')" @click="openPayments(d)"><AbIcon name="payments" /></button>
+              <button v-if="canUpdate" type="button" class="ab-icon-btn ab-icon-btn--row" :title="t('common.edit')" @click="openEditDialog(d)"><AbIcon name="edit" /></button>
+              <button v-if="canDelete" type="button" class="ab-icon-btn ab-icon-btn--row ab-icon-btn--danger" :title="t('common.delete')" @click="openDeleteDialog(d)"><AbIcon name="delete" /></button>
+            </span>
           </div>
         </div>
-        <div class="ab-bar ab-bar--8"><span :style="{ width: `${paidPct(selected)}%` }" /></div>
-        <div class="debt-detail__nums">
-          <div><span class="ab-list__meta">{{ t('debts.columns.amount') }}</span><span>{{ money(selected.amount, selected) }}</span></div>
-          <div><span class="ab-list__meta">{{ t('debts.columns.paid') }}</span><span>{{ money(selected.paidAmount, selected) }}</span></div>
-          <div>
-            <span class="ab-list__meta">{{ t('debts.columns.remaining') }}</span><span>{{ money(selected.remaining, selected) }}</span>
-            <span v-if="selected.currency !== Currency.TRY && selected.remainingInTry !== null" class="ab-list__meta">≈ {{ formatMoney(selected.remainingInTry) }}</span>
-          </div>
-        </div>
-        <span class="debt-detail__count">{{ t('debts.paymentCount', { count: payments.length }, payments.length) }}</span>
-        <div class="debt-pays">
-          <div v-for="p in payments" :key="p.id" class="debt-pay">
-            <span class="ab-num debt-pay__date">{{ formatDisplayDate(p.date) }}</span>
-            <span class="debt-pay__rate">{{ p.exchangeRate ? t('debts.rateLine', { rate: formatMoney(p.exchangeRate) }) : '' }}</span>
-            <span class="debt-pay__amt">{{ money(p.amount, selected) }}</span>
-          </div>
-          <div v-if="!payments.length" class="debt-pays__empty">{{ paymentsLoading ? t('common.loading') : t('debts.noPayments') }}</div>
-        </div>
-      </section>
+      </div>
+    </section>
+    <div v-if="!items.length" class="ab-card ab-empty">
+      <span class="ab-empty__icon"><AbIcon name="account_balance_wallet" :size="28" /></span>
+      <span class="ab-empty__title">{{ isLoading ? t('debts.loading') : t('debts.empty') }}</span>
+    </div>
+    <div v-if="totalCount > pageSize" class="ab-card ab-card--clip">
+      <AbPager :page="currentPage" :page-size="pageSize" :total="totalCount" @page-change="handlePageChange" @page-size-change="handlePageSizeChange" />
     </div>
   </div>
 
@@ -168,7 +143,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from "vue";
-import type { Debt, DebtPayment, DebtSummary } from "~/types";
+import type { Debt, DebtSummary } from "~/types";
 import { Currency } from "~/types";
 import ResizableDrawer from "~/components/UI/ResizableDrawer.vue";
 import ConfirmDialog from "~/components/UI/ConfirmDialog.vue";
@@ -196,7 +171,7 @@ useHead({
 const { formatMoney, formatAmount, currencyLabel, formatOpenLine } = useMoney();
 const { hasPermission } = useAuth();
 const { getPeople } = usePeople();
-const { currencyOptions, getDebts, getDebtSummary, createDebt, updateDebt, deleteDebt, getDebtPayments } = useDebts();
+const { currencyOptions, getDebts, getDebtSummary, createDebt, updateDebt, deleteDebt } = useDebts();
 //#endregion
 
 const canCreate = computed(() => hasPermission("Debts.Create"));
@@ -214,6 +189,7 @@ const foreignCardTitle = (currency: Currency) =>
 
 // Tutar borcun kendi biriminde gösterilir (çeyrek altın adet)
 const money = (amount: number, debt: Debt) => formatAmount(amount, debt.currency);
+const isForeignDebt = (d: Debt) => d.currency !== Currency.TRY;
 
 //#region Kişiler (form ve filtre için)
 const people = ref<{ id: number; name: string }[]>([]);
@@ -290,7 +266,8 @@ const {
   deleteItem: deleteDebt,
   itemName: () => t("debts.itemName"),
   serverSidePagination: true,
-  initialPageSize: 10,
+  // Gruplar sayfalar arasında bölünmesin
+  initialPageSize: 500,
 });
 
 let ready = false;
@@ -298,50 +275,42 @@ watch([filterStatus, filterCreditor, filterCurrency], () => {
   if (ready) loadItemsData(1, pageSize.value, searchTerm.value);
 });
 
-// Ödeme ya da kur değişince liste, özet ve seçili borcun ödemeleri yenilenir
+// Ödeme ya da kur değişince liste ve özet yenilenir
 const refreshAll = async () => {
   await loadItemsData(currentPage.value, pageSize.value, searchTerm.value);
-  await loadPayments();
 };
 
-const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / pageSize.value)));
 
-// Borcun adı: notu, yoksa alacaklı
-const debtTitle = (d: Debt) => d.note?.trim() || d.creditorName;
-const paidPct = (d: Debt) => (d.amount > 0 ? Math.min(100, Math.round((d.paidAmount / d.amount) * 100)) : 0);
-
-//#region Seçili borç ve ödemeleri (sağ panel)
-const selectedId = ref<number | null>(null);
-const selected = computed<Debt | null>(() => (items.value as Debt[]).find((d) => d.id === selectedId.value) ?? null);
-// Liste değişince seçim listede kalmadıysa ilk borç seçilir
-watch(items, (list) => {
-  const debts = list as Debt[];
-  if (!debts.some((d) => d.id === selectedId.value)) selectedId.value = debts[0]?.id ?? null;
+// Gruplar: alacaklı + not (kaynak) + para birimi; kalemler tarihe göre yeniden eskiye, gruplar kalana göre
+type DebtGroup = { key: string; title: string; items: Debt[]; total: number; paid: number; remaining: number; pct: number };
+const groups = computed<DebtGroup[]>(() => {
+  const map = new Map<string, DebtGroup>();
+  for (const d of items.value as Debt[]) {
+    const note = d.note?.trim() || "";
+    const key = `${d.creditorPersonId}|${note}|${d.currency}`;
+    let g = map.get(key);
+    if (!g) {
+      g = { key, title: note ? `${d.creditorName} · ${note}` : d.creditorName, items: [], total: 0, paid: 0, remaining: 0, pct: 0 };
+      map.set(key, g);
+    }
+    g.items.push(d);
+    g.total += d.amount;
+    g.paid += d.paidAmount;
+    g.remaining += d.remaining;
+  }
+  return [...map.values()]
+    .map((g) => ({ ...g, items: g.items.sort((x, y) => y.date.localeCompare(x.date)), pct: g.total > 0 ? Math.min(100, Math.round((g.paid / g.total) * 100)) : 0 }))
+    .sort((x, y) => y.remaining - x.remaining || x.title.localeCompare(y.title, "tr"));
 });
 
-const payments = ref<DebtPayment[]>([]);
-const paymentsLoading = ref(false);
-let paymentsRequest = 0;
-const loadPayments = async () => {
-  const id = selectedId.value;
-  const request = ++paymentsRequest;
-  if (!id) {
-    payments.value = [];
-    return;
-  }
-  paymentsLoading.value = true;
-  try {
-    const result = await getDebtPayments(id);
-    if (request === paymentsRequest) payments.value = result ?? [];
-  } catch {
-    if (request === paymentsRequest) payments.value = [];
-  } finally {
-    if (request === paymentsRequest) paymentsLoading.value = false;
-  }
+// Kapalı gruplar (varsayılan hepsi açık)
+const collapsed = ref(new Set<string>());
+const toggleGroup = (key: string) => {
+  const next = new Set(collapsed.value);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  collapsed.value = next;
 };
-watch(selectedId, loadPayments);
-//#endregion
-//#endregion
 
 //#region Ödemeler ve kur pencereleri
 const paymentsDialog = ref(false);
@@ -368,46 +337,24 @@ onMounted(async () => {
 .debt-stat__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .debt-rate { display: flex; align-items: center; gap: 8px; font: 500 13px Inter, sans-serif; padding-top: 4px; }
 .debt-rate__name { flex: 1; font-weight: 600; }
-.debt-list__title { padding: 16px 18px 10px; }
-.debt-row {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 14px 18px;
-  border: none;
-  border-top: 1px solid var(--ab-bd);
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  color: var(--ab-ink);
+.debt-group__head {
+  width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px 20px;
+  border: none; background: transparent; color: var(--ab-ink); text-align: left; cursor: pointer;
 }
-.debt-row:hover { background: var(--ab-hov); }
-.debt-row--on, .debt-row--on:hover { background: var(--ab-pris); }
-.debt-row__line { display: flex; justify-content: space-between; gap: 12px; width: 100%; }
-.debt-row__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.debt-row__title { font: 600 15px Inter, sans-serif; }
-.debt-row__amt { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.debt-row__left { font: 600 15px Inter, sans-serif; }
-.debt-row > .ab-bar { width: 100%; }
-.debt-pager { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--ab-bd); font: 500 13px Inter, sans-serif; color: var(--ab-ink2); }
-.debt-pager .ab-icon-btn { width: 34px; height: 34px; }
-.debt-pager .ab-icon-btn:disabled { opacity: 0.4; cursor: default; }
-.debt-detail { display: flex; flex-direction: column; gap: 12px; }
-.debt-detail__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
-.debt-detail__titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.debt-detail__title { font: 700 17px Inter, sans-serif; }
-.debt-detail__actions { display: flex; align-items: center; gap: 4px; }
-.debt-detail__nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-variant-numeric: tabular-nums; }
-.debt-detail__nums > div { display: flex; flex-direction: column; gap: 2px; }
-.debt-detail__nums > div > span:nth-child(2) { font: 600 15px Inter, sans-serif; }
-.debt-detail__count { font: 600 13px Inter, sans-serif; color: var(--ab-ink2); padding-top: 6px; }
-.debt-pays { display: flex; flex-direction: column; border: 1px solid var(--ab-bd); border-radius: 12px; }
-.debt-pay { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-top: 1px solid var(--ab-bd); font: 400 14px Inter, sans-serif; }
-.debt-pay:first-child { border-top: none; }
-.debt-pay__date { flex: 1; }
-.debt-pay__rate { color: var(--ab-ink2); font-size: 13px; }
-.debt-pay__amt { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 100px; text-align: right; }
-.debt-pays__empty { padding: 20px 14px; text-align: center; font: 500 14px Inter, sans-serif; color: var(--ab-ink2); }
-.debt-detail__note { margin: 0; font: 400 13px Inter, sans-serif; color: var(--ab-ink2); white-space: pre-line; }
+.debt-group__head:hover { background: var(--ab-hov); }
+.debt-group__titles { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.debt-group__title { font: 700 16px Inter, sans-serif; }
+.debt-group__bar { display: block; width: 160px; flex: none; }
+.debt-group__bar .ab-bar { display: block; width: 100%; }
+.debt-table {
+  --ab-cols: 110px minmax(150px, 1.3fr) minmax(110px, 1fr) 110px minmax(120px, 1fr) 100px 130px;
+  --ab-table-min: 920px;
+}
+.debt-table .ab-table__head, .debt-table .ab-table__row { padding: 0 20px; }
+.debt-table .ab-table__row { min-height: 60px; }
+.debt-cell { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.debt-cell__sub { font: 400 12px Inter, sans-serif; color: var(--ab-mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 700px) {
+  .debt-group__bar { display: none; }
+}
 </style>

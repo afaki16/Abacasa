@@ -20,7 +20,6 @@
     <PeriodSelector
       ref="periodSelectorRef"
       v-model="period"
-      storage-key="abacasa.dashboard.period"
       :payment-methods="paymentMethods"
     />
 
@@ -131,6 +130,24 @@
           <div class="ab-list ab-list--flush">
             <NuxtLink v-for="item in vehicleReminders" :key="`${item.vehicleId}-${item.obligationType}-${item.dueDate}`" to="/vehicles" class="ab-list__row dash-link">
               <span class="ab-tile"><AbIcon name="directions_car" :size="21" /></span>
+              <span class="ab-list__main">
+                <span class="ab-list__title">{{ item.name }}</span>
+                <span class="ab-list__meta">{{ formatDisplayDate(item.dueDate) }}</span>
+              </span>
+              <span class="ab-badge" :class="item.isOverdue ? 'ab-badge--err' : 'ab-badge--warn'">{{ reminderBadge(item) }}</span>
+            </NuxtLink>
+          </div>
+        </section>
+
+        <!-- Mülk hatırlatmaları -->
+        <section v-if="propertyReminders.length" class="ab-card ab-card--lg dash-section dash-section--list">
+          <div class="ab-card__head">
+            <h2 class="ab-card__title">{{ t('dashboard.propertyReminders') }}</h2>
+            <NuxtLink to="/properties" class="ab-btn ab-btn--text">{{ t('sidebar.menu.properties') }}</NuxtLink>
+          </div>
+          <div class="ab-list ab-list--flush">
+            <NuxtLink v-for="item in propertyReminders" :key="`${item.propertyId}-${item.propertyObligationType}-${item.dueDate}`" to="/properties" class="ab-list__row dash-link">
+              <span class="ab-tile"><AbIcon name="home_work" :size="21" /></span>
               <span class="ab-list__main">
                 <span class="ab-list__title">{{ item.name }}</span>
                 <span class="ab-list__meta">{{ formatDisplayDate(item.dueDate) }}</span>
@@ -279,6 +296,7 @@ const breakdownRows = computed(() => {
 type Upcoming = Dashboard["upcoming"][number];
 const upcomingPayments = computed(() => (data.value?.upcoming ?? []).filter((u) => u.source === "recurring").slice(0, 6));
 const vehicleReminders = computed(() => (data.value?.upcoming ?? []).filter((u) => u.source === "vehicle").slice(0, 5));
+const propertyReminders = computed(() => (data.value?.upcoming ?? []).filter((u) => u.source === "property").slice(0, 5));
 //#endregion
 
 // Vadeye kalan gün; tarihler 'YYYY-MM-DD', saat dilimi etkisi olmasın diye UTC'de karşılaştırılır

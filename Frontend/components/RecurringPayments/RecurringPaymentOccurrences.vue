@@ -3,7 +3,6 @@
   <PeriodSelector
     ref="periodSelectorRef"
     v-model="period"
-    storage-key="abacasa.recurring.period"
     :payment-methods="paymentMethods"
   />
 
@@ -39,7 +38,13 @@
           <span>{{ t('budget.status') }}</span>
           <span />
         </div>
-        <div v-for="o in rows" :key="o.key" class="ab-table__row occ-row">
+        <template v-for="g in groups" :key="g.key">
+        <!-- Kategori başlığı -->
+        <div class="occ-group">
+          <span class="occ-group__name">{{ g.name }}</span>
+          <span class="occ-group__meta">{{ t('recurringPayments.occurrences.groupMeta', { count: g.rows.length, total: formatMoney(g.total), paid: formatMoney(g.paid) }) }}</span>
+        </div>
+        <div v-for="o in g.rows" :key="o.key" class="ab-table__row occ-row">
           <span class="ab-cell-icon">
             <span class="ab-tile ab-tile--tq ab-tile--sm"><AbIcon :name="kindIcon(o.kind)" /></span>
             <span class="ab-list__main">
@@ -62,6 +67,7 @@
             </button>
           </span>
         </div>
+        </template>
         <div v-if="!rows.length" class="ab-empty">
           <span class="ab-empty__icon"><AbIcon name="event_repeat" :size="28" /></span>
           <span class="ab-empty__title">{{ isLoading ? t('recurringPayments.occurrences.loading') : t('recurringPayments.occurrences.empty') }}</span>
@@ -154,11 +160,29 @@ const rows = computed(() =>
       isEstimated: o.isEstimated,
       isPaid: o.isPaid,
       paidDate: o.paidDate,
+      // Bağış planlarında kategori yok; tür adıyla gruplanır
+      group: o.categoryName || (o.kind === RecurringPaymentKind.Donation ? getKindLabel(o.kind) : t("recurringPayments.occurrences.noCategory")),
       statusLabel: o.isPaid ? t("recurringPayments.occurrences.statusPaid") : late ? t("recurringPayments.occurrences.statusLate") : t("recurringPayments.occurrences.waiting"),
       badgeClass: o.isPaid ? "ab-badge--ok" : late ? "ab-badge--err" : "ab-badge--warn",
     };
   })
 );
+// Kategori grupları: adı Türkçe sıralı, içinde vade sırası korunur
+const groups = computed(() => {
+  const map = new Map<string, { key: string; name: string; rows: typeof rows.value; total: number; paid: number }>();
+  for (const r of rows.value) {
+    let g = map.get(r.group);
+    if (!g) {
+      g = { key: r.group, name: r.group, rows: [], total: 0, paid: 0 };
+      map.set(r.group, g);
+    }
+    g.rows.push(r);
+    g.total += r.amount ?? 0;
+    if (r.isPaid) g.paid += r.amount ?? 0;
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, "tr"));
+});
+
 const paidCount = computed(() => rows.value.filter((r) => r.isPaid).length);
 const pendingCount = computed(() => rows.value.length - paidCount.value);
 const paidPct = computed(() => {
@@ -279,6 +303,14 @@ onMounted(async () => {
   --ab-table-min: 820px;
 }
 .occ-row { min-height: 56px; padding-top: 8px; padding-bottom: 8px; }
+.occ-group {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 12px 18px 8px; border-top: 1px solid var(--ab-bd); background: var(--ab-hov);
+}
+.ab-table__head + .occ-group { border-top: none; }
+.occ-group + .ab-table__row { border-top: none; }
+.occ-group__name { font: 700 14px Inter, sans-serif; color: var(--ab-ink); }
+.occ-group__meta { font: 500 12px Inter, sans-serif; color: var(--ab-ink2); font-variant-numeric: tabular-nums; }
 .occ-unknown { color: var(--ab-wt); }
 .occ-undo { color: var(--ab-ink2); }
 .occ-undo:hover { background: var(--ab-hov); }

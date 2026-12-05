@@ -134,7 +134,7 @@ const {
   deleteItem: deleteCategory,
   itemName: () => t("categories.itemName"),
   serverSidePagination: false,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 //#endregion
 

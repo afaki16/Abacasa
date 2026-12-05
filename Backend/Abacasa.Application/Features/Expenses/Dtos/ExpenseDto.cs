@@ -17,6 +17,8 @@ public class ExpenseDto
     public PaymentMethodType PaymentMethodType { get; set; }
     public int? OwnerPersonId { get; set; }
     public string? OwnerPersonName { get; set; }
+    public int? PropertyId { get; set; }
+    public string? PropertyName { get; set; }
     public DateTime CreatedDate { get; set; }
     public int? CreatedBy { get; set; }
     public DateTime? UpdatedDate { get; set; }

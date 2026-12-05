@@ -1,4 +1,6 @@
 using Abacasa.Application.Features.ExchangeRates.Common;
+using Abacasa.Application.Features.ExchangeRates.Dtos;
+using System;
 using AutoMapper;
 using Abacasa.Application.Common.Results;
 using Abacasa.Application.Features.Debts.Common;
@@ -39,11 +41,27 @@ public class GetAllDebtsQueryHandler : IRequestHandler<GetAllDebtsQuery, PagedRe
         // Ödenen/kalan alanları sayfadaki borçların canlı ödemelerinden hesaplanır
         // Yabancı birimlerin güncel kurları (TCMB ya da elle; CurrentRates)
         var rates = await CurrentRates.GetAllAsync(_unitOfWork);
+        // Yabancı borçlarda borç tarihindeki kur (kayıtlı elle/TCMB kurlarından; arşivden çekilmez), tarih başına bir kez
+        var ratesAtDate = new Dictionary<(Currency, DateOnly), CurrentRateDto?>();
         var dtos = new List<DebtListDto>();
         foreach (var debt in debts)
         {
             var dto = _mapper.Map<DebtListDto>(debt);
             DebtAmounts.Fill(dto, debt, rates);
+            if (CurrentRates.IsForeign(debt.Currency))
+            {
+                var key = (debt.Currency, debt.Date);
+                if (!ratesAtDate.TryGetValue(key, out var rateAtDate))
+                {
+                    rateAtDate = await CurrentRates.GetAsOfAsync(_unitOfWork, debt.Currency, debt.Date);
+                    ratesAtDate[key] = rateAtDate;
+                }
+                if (rateAtDate != null)
+                {
+                    dto.RateAtDate = rateAtDate.Rate;
+                    dto.AmountInTryAtDate = DebtAmounts.ToTry(debt.Amount, rateAtDate.Rate);
+                }
+            }
             dtos.Add(dto);
         }
 

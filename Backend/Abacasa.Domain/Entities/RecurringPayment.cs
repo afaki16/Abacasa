@@ -37,6 +37,10 @@ public class RecurringPayment : BaseAuditableEntity, ITenantScoped
     public int? InstallmentCount { get; set; }
     public DateOnly? FirstDueDate { get; set; }
 
+    // İsteğe bağlı mülk; ödenince oluşan harcama planın mülkünü alır
+    public int? PropertyId { get; set; }
+    public Property? Property { get; set; }
+
     public RecurringPayment()
     {
         IsActive = true;

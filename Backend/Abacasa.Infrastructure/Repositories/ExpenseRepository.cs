@@ -33,6 +33,9 @@ public class ExpenseRepository : RepositoryBase<Expense, int>, IExpenseRepositor
         if (filter.OwnerPersonId.HasValue)
             query = query.Where(e => e.OwnerPersonId == filter.OwnerPersonId.Value);
 
+        if (filter.PropertyId.HasValue)
+            query = query.Where(e => e.PropertyId == filter.PropertyId.Value);
+
         if (!string.IsNullOrEmpty(filter.SearchTerm))
             query = query.Where(e => e.Description != null &&
                 e.Description.ToLower().Contains(filter.SearchTerm.ToLowerInvariant()));
@@ -51,6 +54,7 @@ public class ExpenseRepository : RepositoryBase<Expense, int>, IExpenseRepositor
             .Include(e => e.Category)
             .Include(e => e.PaymentMethod)
             .Include(e => e.OwnerPerson)
+            .Include(e => e.Property)
             .OrderByDescending(e => e.Date)
             .ThenByDescending(e => e.Id)
             .Skip((page - 1) * pageSize)
@@ -66,6 +70,7 @@ public class ExpenseRepository : RepositoryBase<Expense, int>, IExpenseRepositor
             .Include(e => e.Category)
             .Include(e => e.PaymentMethod)
             .Include(e => e.OwnerPerson)
+            .Include(e => e.Property)
             .FirstOrDefaultAsync(e => e.Id == id);
     }
 
@@ -76,6 +81,7 @@ public class ExpenseRepository : RepositoryBase<Expense, int>, IExpenseRepositor
             .Include(e => e.Category)
             .Include(e => e.PaymentMethod)
             .Include(e => e.OwnerPerson)
+            .Include(e => e.Property)
             .FirstOrDefaultAsync(e => e.Id == id);
     }
 
@@ -141,13 +147,17 @@ public class ExpenseRepository : RepositoryBase<Expense, int>, IExpenseRepositor
             .ToListAsync();
     }
 
-    public async Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year)
+    public async Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year, OwnerScope? owner = null)
     {
         var from = new DateOnly(year, 1, 1);
         var to = new DateOnly(year, 12, 31);
+        // Kişi kapsamı: kaydın kişisi; PersonId null ise kişisiz kayıtlar
+        var byOwner = owner != null;
+        var ownerId = owner?.PersonId;
 
         var rows = await _context.Set<Expense>()
             .AsNoTracking()
+            .Where(e => !byOwner || e.OwnerPersonId == ownerId)
             .Where(e => e.RecurringPaymentId != null &&
                 e.RecurringPaymentMonth >= from && e.RecurringPaymentMonth <= to &&
                 e.PaymentMethod.Type != PaymentMethodType.MealCard)
@@ -158,13 +168,17 @@ public class ExpenseRepository : RepositoryBase<Expense, int>, IExpenseRepositor
         return rows.Select(r => (r.RecurringPaymentId, r.Month, r.Total)).ToList();
     }
 
-    public async Task<List<(int CategoryId, string CategoryName, int Month, decimal Total)>> GetUnplannedCategoryMonthTotalsAsync(int year)
+    public async Task<List<(int CategoryId, string CategoryName, int Month, decimal Total)>> GetUnplannedCategoryMonthTotalsAsync(int year, OwnerScope? owner = null)
     {
         var from = new DateOnly(year, 1, 1);
         var to = new DateOnly(year, 12, 31);
+        // Kişi kapsamı: kaydın kişisi; PersonId null ise kişisiz kayıtlar
+        var byOwner = owner != null;
+        var ownerId = owner?.PersonId;
 
         var rows = await _context.Set<Expense>()
             .AsNoTracking()
+            .Where(e => !byOwner || e.OwnerPersonId == ownerId)
             .Where(e => e.RecurringPaymentId == null &&
                 e.Date >= from && e.Date <= to &&
                 e.PaymentMethod.Type != PaymentMethodType.MealCard)

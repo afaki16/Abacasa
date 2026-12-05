@@ -28,6 +28,7 @@ public class GetAllExpensesQueryHandler : IRequestHandler<GetAllExpensesQuery, P
             CategoryId = request.CategoryId,
             PaymentMethodId = request.PaymentMethodId,
             OwnerPersonId = request.OwnerPersonId,
+            PropertyId = request.PropertyId,
             SearchTerm = request.SearchTerm
         };
 

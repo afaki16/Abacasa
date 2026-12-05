@@ -3,6 +3,7 @@ using Abacasa.Application.Common.Results;
 using Abacasa.Application.Features.Dashboard.Dtos;
 using Abacasa.Application.Features.Debts.Common;
 using Abacasa.Application.Features.RecurringPayments.Common;
+using Abacasa.Application.Features.Properties.Common;
 using Abacasa.Application.Features.Vehicles.Common;
 using Abacasa.Domain.Common.Enums;
 using Abacasa.Domain.Common.Interfaces;
@@ -151,6 +152,8 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Resul
         // Araç hatırlatmaları Araçlar sayfasıyla aynı koddan; yalnızca listede, hiçbir toplama girmez.
         // Sıralama kararlıdır: sabit ödeme satırlarının kendi sırası değişmez
         var vehicleReminders = await VehicleObligationRules.GetRemindersAsync(_unitOfWork, today);
+        // Mülk hatırlatmaları da aynı şekilde: Mülkler sayfasıyla aynı koddan, yalnızca listede
+        var propertyReminders = await PropertyObligationRules.GetRemindersAsync(_unitOfWork, today);
         upcoming = upcoming
             .Concat(vehicleReminders.Select(r => new DashboardUpcomingDto
             {
@@ -159,6 +162,18 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Resul
                 Name = $"{r.VehicleName} · {VehicleObligationRules.TypeLabel(r.Type, _localizer)}",
                 Plate = r.Plate,
                 ObligationType = r.Type,
+                DueDate = r.ValidUntil,
+                Amount = r.LastAmount,
+                IsEstimated = true,
+                PaymentMethodName = null,
+                IsOverdue = r.IsOverdue
+            }))
+            .Concat(propertyReminders.Select(r => new DashboardUpcomingDto
+            {
+                Source = DashboardUpcomingSource.Property,
+                PropertyId = r.PropertyId,
+                Name = $"{r.PropertyName} · {PropertyObligationRules.TypeLabel(r.Type, _localizer)}",
+                PropertyObligationType = r.Type,
                 DueDate = r.ValidUntil,
                 Amount = r.LastAmount,
                 IsEstimated = true,

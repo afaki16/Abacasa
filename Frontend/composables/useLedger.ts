@@ -12,9 +12,11 @@ export const useLedger = () => {
     { value: LedgerDirection.Expense, title: t('ledger.direction.expense') },
   ])
 
-  const getLedgerYear = async (year: number) => {
+  // owner: boş = hanenin tamamı, 'shared' = kişiye bağlı olmayanlar, sayı = o kişi
+  const getLedgerYear = async (year: number, owner: 'shared' | number | null = null) => {
     try {
-      const response = await api.get<LedgerYear>(API_ENDPOINTS.LEDGER.YEAR(year))
+      const endpoint = API_ENDPOINTS.LEDGER.YEAR(year) + (owner === null ? '' : `?owner=${owner}`)
+      const response = await api.get<LedgerYear>(endpoint)
       return response.data
     } catch (error) {
       console.error('Get ledger year error:', error)

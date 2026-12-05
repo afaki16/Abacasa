@@ -68,7 +68,8 @@
       "Kasko": "Kasko",
       "Inspection": "Muayene",
       "Mtv": "MTV",
-      "Maintenance": "Bakım"
+      "Maintenance": "Bakım",
+      "Other": "Diğer gider"
     },
     "vehicleType": {
       "Car": "Otomobil",
@@ -76,6 +77,36 @@
       "LightCommercial": "Hafif ticari",
       "Truck": "Kamyon",
       "Other": "Diğer"
+    },
+    "propertyType": {
+      "Residence": "Konut",
+      "Commercial": "İşyeri",
+      "Land": "Arsa",
+      "SummerHouse": "Yazlık",
+      "Other": "Diğer"
+    },
+    "propertyObligationType": {
+      "Dask": "DASK",
+      "HomeInsurance": "Konut sigortası",
+      "LeaseContract": "Kira sözleşmesi",
+      "Other": "Diğer gider"
+    },
+    "assetKind": {
+      "Cash": "Nakit / döviz",
+      "Gold": "Altın",
+      "Silver": "Gümüş",
+      "Jewelry": "Mücevher",
+      "Other": "Diğer"
+    },
+    "assetValuation": {
+      "Currency": "Kur",
+      "Price": "Fiyat listesi",
+      "Manual": "Elle değer"
+    },
+    "assetUnit": {
+      "Piece": "adet",
+      "Gram": "gr",
+      "Unit": "birim"
     },
     "ledgerDirection": {
       "Income": "Gelir",

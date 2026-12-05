@@ -14,9 +14,13 @@ import {
   Text,
 } from '@/components/ui';
 import { makeStyles, Spacing } from '@/constants/theme';
+import { useHasPermission } from '@/features/auth/permissions';
 import { useCategoryOptions } from '@/features/categories/hooks';
 import { usePaymentMethodOptions } from '@/features/paymentMethods/hooks';
 import { usePersonOptions } from '@/features/people/hooks';
+import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
+import { usePropertyOptions } from '@/features/properties/hooks';
+import { showPropertyPicker } from '@/features/properties/reminders';
 import type { ApiError } from '@/lib/api';
 import { DonationKind, enumLabel, enumOptions } from '@/lib/domain/enums';
 import { parseAmountInput } from '@/lib/format/amountInput';
@@ -47,6 +51,7 @@ const SERVER_FIELDS = [
   'name',
   'paymentMethodId',
   'ownerPersonId',
+  'propertyId',
   'categoryId',
   'donationKind',
   'recipient',
@@ -75,6 +80,9 @@ export function PlanForm({ plan, pending, error, submitLabel, onSubmit }: PlanFo
   const categories = useCategoryOptions();
   const methods = usePaymentMethodOptions();
   const people = usePersonOptions();
+  // Mülk seçici yalnızca Properties.Read varsa ve en az bir mülk (ya da planda mevcut bağ) varsa görünür.
+  const canReadProperties = useHasPermission(PROPERTY_PERMISSIONS.READ);
+  const properties = usePropertyOptions(canReadProperties);
   const locked = !!plan?.hasPayments;
 
   const { control, handleSubmit, setFocus, setError } = useForm<PlanFormValues>({
@@ -120,6 +128,21 @@ export function PlanForm({ plan, pending, error, submitLabel, onSubmit }: PlanFo
       description: p.relation ?? undefined,
     })),
   ];
+
+  // 0: mülk yok. Pasif mülk yeni kayıtta seçilmez; düzenlenen planınki listede kalır.
+  const propertyOptions = [
+    { value: 0, label: t('properties.picker.none') },
+    ...(properties.data ?? [])
+      .filter((p) => p.isActive || p.id === plan?.propertyId)
+      .map((p) => ({
+        value: p.id,
+        label: p.name,
+        description: enumLabel('propertyType', p.type),
+      })),
+  ];
+  const showProperty =
+    !donation &&
+    showPropertyPicker(canReadProperties, properties.data?.length ?? 0, plan?.propertyId);
 
   const submit = () => handleSubmit((v) => onSubmit(planFormToRequest(v), v.isActive))();
   const lockHint = locked ? t('recurring.form.lockedHint') : undefined;
@@ -373,6 +396,21 @@ export function PlanForm({ plan, pending, error, submitLabel, onSubmit }: PlanFo
             />
           )}
         />
+        {showProperty ? (
+          <Controller
+            control={control}
+            name="propertyId"
+            render={({ field, fieldState }) => (
+              <SelectField<number>
+                label={t('properties.picker.label')}
+                options={propertyOptions}
+                value={field.value ?? 0}
+                onChange={(v) => field.onChange(v === 0 ? null : v)}
+                error={fieldState.error?.message}
+              />
+            )}
+          />
+        ) : null}
       </Card>
 
       {plan ? (

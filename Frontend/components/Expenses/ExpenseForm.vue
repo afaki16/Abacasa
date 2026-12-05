@@ -82,7 +82,7 @@
       </div>
 
       <div class="ui-row">
-        <div class="ui-col ui-col-12">
+        <div class="ui-col ui-col-12" :class="{ 'ui-col-sm-6': propertyOptions.length }">
           <UiSelect
             v-model="formData.ownerPersonId"
             :items="ownerOptions"
@@ -93,6 +93,22 @@
             prepend-inner-icon="mdi-account"
             density="comfortable"
             hide-details="auto"
+            class="modern-input"
+          />
+        </div>
+        <!-- Mülk: isteğe bağlı; Properties.Read izni ve en az bir mülk varsa görünür -->
+        <div v-if="propertyOptions.length" class="ui-col ui-col-12 ui-col-sm-6">
+          <UiSelect
+            v-model="formData.propertyId"
+            :items="propertyOptions"
+            item-title="name"
+            item-value="id"
+            :label="t('properties.field')"
+            :disabled="loading"
+            prepend-inner-icon="mdi-home-city-outline"
+            density="comfortable"
+            hide-details="auto"
+            clearable
             class="modern-input"
           />
         </div>
@@ -136,6 +152,8 @@ const props = defineProps<{
   categories: { id: number; name: string }[]
   paymentMethods: PaymentMethod[]
   people: { id: number; name: string }[]
+  /** Boşsa mülk seçimi gösterilmez */
+  properties?: { id: number; name: string; isActive: boolean }[]
   loading?: boolean
 }>()
 
@@ -155,6 +173,7 @@ const formData = reactive({
   categoryId: null as number | null,
   paymentMethodId: null as number | null,
   ownerPersonId: HOUSEHOLD as number,
+  propertyId: null as number | null,
 })
 
 const isFormValid = computed(() => formRef.value?.isValid ?? false)
@@ -164,6 +183,11 @@ const amountRule = (v: number | null) => (v !== null && Number(v) > 0) || t('bud
 // Sadece aktif ödeme araçları; düzenlemede mevcut araç pasif olsa da görünür
 const paymentMethodOptions = computed(() =>
   props.paymentMethods.filter((pm) => pm.isActive || pm.id === props.expense?.paymentMethodId)
+)
+
+// Mülk seçenekleri: aktif mülkler; düzenlemede bağlı mülk pasif olsa da görünür
+const propertyOptions = computed(() =>
+  (props.properties ?? []).filter((p) => p.isActive || p.id === props.expense?.propertyId)
 )
 
 const ownerOptions = computed(() => [
@@ -181,6 +205,7 @@ watch(
       categoryId: newVal?.categoryId ?? null,
       paymentMethodId: newVal?.paymentMethodId ?? null,
       ownerPersonId: newVal?.ownerPersonId ?? HOUSEHOLD,
+      propertyId: newVal?.propertyId ?? null,
     })
   },
   { immediate: true }
@@ -197,6 +222,7 @@ const handleSubmit = async () => {
     categoryId: formData.categoryId as number,
     paymentMethodId: formData.paymentMethodId as number,
     ownerPersonId: formData.ownerPersonId === HOUSEHOLD ? undefined : formData.ownerPersonId,
+    propertyId: formData.propertyId ?? null,
   }
 
   if (props.expense) {

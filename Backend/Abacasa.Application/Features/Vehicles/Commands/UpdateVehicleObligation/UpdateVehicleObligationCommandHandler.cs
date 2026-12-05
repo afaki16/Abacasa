@@ -61,7 +61,7 @@ public class UpdateVehicleObligationCommandHandler : IRequestHandler<UpdateVehic
         else if (request.CreateExpense)
         {
             var (created, error) = await VehicleObligationRules.BuildExpenseAsync(_unitOfWork, _localizer,
-                vehicle, request.Type, request.Date, request.Amount, request.CategoryId, request.PaymentMethodId);
+                vehicle, request.Type, request.Date, request.Amount, request.CategoryId, request.PaymentMethodId, request.Note);
             if (error != null)
                 return Invalid(error);
 
@@ -72,7 +72,7 @@ public class UpdateVehicleObligationCommandHandler : IRequestHandler<UpdateVehic
 
         obligation.Type = request.Type;
         obligation.Date = request.Date;
-        obligation.ValidUntil = request.ValidUntil;
+        obligation.ValidUntil = VehicleObligationRules.ValidUntilFor(request.Type, request.Date, request.ValidUntil);
         obligation.Amount = request.Amount;
         obligation.Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
 

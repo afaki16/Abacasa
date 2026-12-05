@@ -67,6 +67,17 @@ public class CreateRecurringPaymentCommandHandler : IRequestHandler<CreateRecurr
                     _localizer["recurringPayments.ownerNotFound"]));
         }
 
+        // Mülk repository ile yüklenir (tenant filtresi uygulanır); başka hanenin mülkü bulunamaz
+        Property? property = null;
+        if (request.PropertyId.HasValue)
+        {
+            property = await _unitOfWork.Properties.GetByIdAsync(request.PropertyId.Value);
+            if (property == null)
+                return Result<RecurringPaymentListDto>.Failure(Error.Failure(
+                    ErrorCode.ValidationFailed,
+                    _localizer["properties.notFound"]));
+        }
+
         var (dueDay, startMonth, expectedAmount) = RecurringPaymentSchedule.Derive(request);
 
         // TenantId ApplicationDbContext tarafından atanır; IsActive constructor'da true
@@ -87,7 +98,9 @@ public class CreateRecurringPaymentCommandHandler : IRequestHandler<CreateRecurr
             DonationKind = request.DonationKind,
             TotalAmount = request.TotalAmount,
             InstallmentCount = request.InstallmentCount,
-            FirstDueDate = request.FirstDueDate
+            FirstDueDate = request.FirstDueDate,
+            PropertyId = property?.Id,
+            Property = property
         };
 
         await _unitOfWork.RecurringPayments.AddAsync(plan);

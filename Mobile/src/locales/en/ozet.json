@@ -52,6 +52,9 @@
     "vehicles": {
       "title": "Vehicle reminders"
     },
+    "properties": {
+      "title": "Property reminders"
+    },
     "breakdown": {
       "title": "Breakdowns",
       "category": "Category",
@@ -137,6 +140,45 @@
       "loadError": "Couldn't load the summary",
       "empty": "No expenses in this period",
       "mealCardNote": "Meal card expenses ({{amount}}) are not included in this breakdown."
+    },
+    "voice": {
+      "title": "Voice expense",
+      "micButton": "Add expense by voice",
+      "listening": "Listening…",
+      "tapToSpeak": "Tap to speak",
+      "stop": "Stop listening",
+      "listenAgain": "Listen again",
+      "hint": "Example: “845.50 lira at the market yesterday with Black Maximum”",
+      "parsing": "Working it out…",
+      "saving": "Saving…",
+      "typeInstead": "Type instead",
+      "textLabel": "Expense sentence",
+      "textPlaceholder": "26 november 1500 TL fuel cash",
+      "send": "Send",
+      "noSpeech": "I didn't hear anything. Listen again or type it.",
+      "permissionDenied": "No microphone or speech recognition permission. You can type the sentence instead.",
+      "unavailable": "Speech recognition isn't available on this device. You can type the sentence instead.",
+      "speechError": "Speech couldn't be recognized. Listen again or type it.",
+      "understood": "What I understood",
+      "fields": {
+        "date": "Date",
+        "amount": "Amount",
+        "category": "Category",
+        "paymentMethod": "Payment method",
+        "description": "Description"
+      },
+      "ask": {
+        "amount": "How much was it?",
+        "category": "Which category?",
+        "paymentMethod": "Which payment method?"
+      },
+      "continue": "Continue",
+      "noOptions": "No options. Add some under Definitions first.",
+      "startOver": "Start over",
+      "added": "{{summary}} added",
+      "undo": "Undo",
+      "undone": "Expense undone",
+      "newRecord": "New voice entry"
     }
   }
 }

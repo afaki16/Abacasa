@@ -13,6 +13,7 @@ import type {
   ExpenseFilters,
   ExpenseSummary,
   UpdateExpenseRequest,
+  VoiceParseResult,
 } from './types';
 
 export const expenseKeys = {
@@ -107,5 +108,12 @@ export function useDeleteExpense() {
       queryClient.removeQueries({ queryKey: expenseKeys.detail(id) });
       return invalidateAfterChange(queryClient);
     },
+  });
+}
+
+/** Sesli kayıt: cümleyi çözümler (önbelleğe dokunmaz; kayıt useCreateExpense ile yapılır). */
+export function useVoiceParse() {
+  return useMutation<VoiceParseResult, ApiError, string>({
+    mutationFn: expensesApi.voiceParse,
   });
 }

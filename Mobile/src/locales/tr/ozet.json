@@ -52,6 +52,9 @@
     "vehicles": {
       "title": "Araç hatırlatmaları"
     },
+    "properties": {
+      "title": "Mülk hatırlatmaları"
+    },
     "breakdown": {
       "title": "Kırılımlar",
       "category": "Kategori",
@@ -137,6 +140,45 @@
       "loadError": "Özet yüklenemedi",
       "empty": "Bu dönemde harcama yok",
       "mealCardNote": "Yemek kartı harcamaları ({{amount}}) bu kırılıma dahil değil."
+    },
+    "voice": {
+      "title": "Sesli harcama",
+      "micButton": "Sesli harcama ekle",
+      "listening": "Dinliyorum…",
+      "tapToSpeak": "Konuşmak için dokun",
+      "stop": "Dinlemeyi durdur",
+      "listenAgain": "Tekrar dinle",
+      "hint": "Örnek: “Dün markete 845,50 lira Black Maximum ile”",
+      "parsing": "Anlamaya çalışıyorum…",
+      "saving": "Kaydediliyor…",
+      "typeInstead": "Klavyeyle yaz",
+      "textLabel": "Harcama cümlesi",
+      "textPlaceholder": "26 kasım 1500 TL benzin nakit",
+      "send": "Gönder",
+      "noSpeech": "Bir şey duyamadım. Tekrar dinle ya da klavyeyle yaz.",
+      "permissionDenied": "Mikrofon ya da konuşma tanıma izni yok. Cümleyi klavyeyle yazabilirsin.",
+      "unavailable": "Bu cihazda konuşma tanıma kullanılamıyor. Cümleyi klavyeyle yazabilirsin.",
+      "speechError": "Konuşma tanınamadı. Tekrar dinle ya da klavyeyle yaz.",
+      "understood": "Anladığım",
+      "fields": {
+        "date": "Tarih",
+        "amount": "Tutar",
+        "category": "Kategori",
+        "paymentMethod": "Ödeme aracı",
+        "description": "Açıklama"
+      },
+      "ask": {
+        "amount": "Tutar ne kadar?",
+        "category": "Hangi kategori?",
+        "paymentMethod": "Hangi ödeme aracıyla?"
+      },
+      "continue": "Devam",
+      "noOptions": "Seçenek yok. Önce Tanımlar'dan ekle.",
+      "startOver": "Baştan başla",
+      "added": "{{summary}} eklendi",
+      "undo": "Geri al",
+      "undone": "Kayıt geri alındı",
+      "newRecord": "Yeni sesli kayıt"
     }
   }
 }

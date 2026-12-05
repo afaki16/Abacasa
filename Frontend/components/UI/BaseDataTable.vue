@@ -347,13 +347,12 @@
           <div class="pagination-info">
             <div class="results-info">
               <span class="results-text">{{ t('dataTable.rowsPerPage') }}</span>
-              <select v-model="itemsPerPageLocal" @change="changeItemsPerPage" class="items-per-page-select">
-                <option :value="5">5</option>
-                <option :value="10">10</option>
-                <option :value="25">25</option>
-                <option :value="50">50</option>
-                <option :value="100">100</option>
-              </select>
+              <AbFilterSelect
+                :model-value="itemsPerPageLocal"
+                :options="[25, 100, 500].map((n) => ({ value: n, title: String(n) }))"
+                class="items-per-page-select"
+                @update:model-value="(n) => { itemsPerPageLocal = n; changeItemsPerPage() }"
+              />
               <span class="total-count">{{ (effectiveCurrentPage - 1) * itemsPerPageLocal + 1 }}-{{ Math.min(effectiveCurrentPage * itemsPerPageLocal, totalItems) }} / {{ totalItems }}</span>
             </div>
           </div>
@@ -513,7 +512,7 @@ const props = defineProps({
   },
   itemsPerPage: {
     type: Number,
-    default: 10
+    default: 25
   },
   serverSidePagination: {
     type: Boolean,
@@ -1339,12 +1338,7 @@ watch(() => props.itemsPerPage, (newValue) => {
 }
 
 .items-per-page-select {
-  @apply px-3 py-2 border border-outline-variant/40 rounded-md text-sm bg-surface-container-lowest text-on-surface font-medium focus:ring-2 transition-colors;
-  --tw-ring-color: rgb(var(--color-primary));
-}
-
-.items-per-page-select:focus {
-  border-color: rgb(var(--color-primary));
+  height: 34px;
 }
 
 .total-count {

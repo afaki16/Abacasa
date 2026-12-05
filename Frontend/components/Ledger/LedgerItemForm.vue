@@ -51,6 +51,25 @@
         </div>
       </div>
 
+      <div class="ui-row" v-if="propertyOptions.length">
+        <!-- Mülk: isteğe bağlı; Properties.Read izni ve en az bir mülk varsa görünür -->
+        <div class="ui-col ui-col-12">
+          <UiSelect
+            v-model="formData.propertyId"
+            :items="propertyOptions"
+            item-title="name"
+            item-value="id"
+            :label="t('properties.field')"
+            :disabled="loading"
+            prepend-inner-icon="mdi-home-city-outline"
+            density="comfortable"
+            hide-details="auto"
+            clearable
+            class="modern-input"
+          />
+        </div>
+      </div>
+
       <!-- Aktif yalnızca düzenlemede; yeni kalem aktif başlar -->
       <div class="ui-row" v-if="item">
         <div class="ui-col ui-col-12">
@@ -100,6 +119,8 @@ const HOUSEHOLD = 0
 const props = defineProps<{
   item?: LedgerItem | null
   people: { id: number; name: string }[]
+  /** Boşsa mülk seçimi gösterilmez */
+  properties?: { id: number; name: string; isActive: boolean }[]
   loading?: boolean
 }>()
 
@@ -117,12 +138,18 @@ const formData = reactive({
   name: '',
   direction: LedgerDirection.Income as LedgerDirection,
   ownerPersonId: HOUSEHOLD as number,
+  propertyId: null as number | null,
   isActive: true,
 })
 
 const isFormValid = computed(() => formRef.value?.isValid ?? false)
 
 const nameRule = (v: string) => !!v?.trim() || t('ledger.form.nameRequired')
+
+// Mülk seçenekleri: aktif mülkler; düzenlemede bağlı mülk pasif olsa da görünür
+const propertyOptions = computed(() =>
+  (props.properties ?? []).filter((p) => p.isActive || p.id === props.item?.propertyId)
+)
 
 const ownerOptions = computed(() => [
   { id: HOUSEHOLD, name: t('ledger.household') },
@@ -136,6 +163,7 @@ watch(
       name: newVal?.name || '',
       direction: newVal?.direction ?? LedgerDirection.Income,
       ownerPersonId: newVal?.ownerPersonId ?? HOUSEHOLD,
+      propertyId: newVal?.propertyId ?? null,
       isActive: newVal?.isActive ?? true,
     })
   },
@@ -150,6 +178,7 @@ const handleSubmit = async () => {
     name: formData.name.trim(),
     direction: formData.direction,
     ownerPersonId: formData.ownerPersonId === HOUSEHOLD ? undefined : formData.ownerPersonId,
+    propertyId: formData.propertyId ?? null,
   }
 
   if (props.item) {

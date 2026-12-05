@@ -11,5 +11,6 @@ public class UpdateLedgerItemCommand : IRequest<Result<LedgerItemListDto>>
     public string Name { get; set; }
     public LedgerDirection Direction { get; set; }
     public int? OwnerPersonId { get; set; }
+    public int? PropertyId { get; set; }
     public bool IsActive { get; set; }
 }

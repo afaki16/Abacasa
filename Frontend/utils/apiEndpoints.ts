@@ -191,6 +191,40 @@ export const API_ENDPOINTS = {
     OBLIGATION: (id: string, obligationId: string) => `/api/vehicles/${id}/obligations/${obligationId}`,
   },
 
+  // Property (mülk) endpoints
+  PROPERTIES: {
+    LIST: '/api/properties',
+    UPCOMING: '/api/properties/upcoming',
+    SUMMARY: '/api/properties/summary',
+    CREATE: '/api/properties',
+    GET_BY_ID: (id: string) => `/api/properties/${id}`,
+    UPDATE: (id: string) => `/api/properties/${id}`,
+    DELETE: (id: string) => `/api/properties/${id}`,
+    PROPERTY_SUMMARY: (id: string) => `/api/properties/${id}/summary`,
+    OBLIGATIONS: (id: string) => `/api/properties/${id}/obligations`,
+    OBLIGATION: (id: string, obligationId: string) => `/api/properties/${id}/obligations/${obligationId}`,
+  },
+
+  // Asset (mal varlığı) endpoints
+  ASSETS: {
+    LIST: '/api/assets',
+    SUMMARY: '/api/assets/summary',
+    CREATE: '/api/assets',
+    GET_BY_ID: (id: string) => `/api/assets/${id}`,
+    UPDATE: (id: string) => `/api/assets/${id}`,
+    DELETE: (id: string) => `/api/assets/${id}`,
+  },
+
+  // Asset price (varlık fiyat listesi) endpoints
+  ASSET_PRICES: {
+    LIST: '/api/asset-prices',
+    SOURCES: '/api/asset-prices/sources',
+    CREATE: '/api/asset-prices',
+    GET_BY_ID: (id: string) => `/api/asset-prices/${id}`,
+    UPDATE: (id: string) => `/api/asset-prices/${id}`,
+    DELETE: (id: string) => `/api/asset-prices/${id}`,
+  },
+
   // Ledger (yıllık tablo) endpoints
   LEDGER: {
     ITEMS: '/api/ledger/items',

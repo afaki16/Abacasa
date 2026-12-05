@@ -82,16 +82,19 @@ public static class DashboardUpcomingSource
 {
     public const string Recurring = "recurring";
     public const string Vehicle = "vehicle";
+    public const string Property = "property";
 }
 
 public class DashboardUpcomingDto
 {
-    /// recurring | vehicle
+    /// recurring | vehicle | property
     public string Source { get; set; }
     /// Araç satırında boş
     public int? RecurringPaymentId { get; set; }
     /// Yalnızca araç satırında
     public int? VehicleId { get; set; }
+    /// Yalnızca mülk satırında
+    public int? PropertyId { get; set; }
     /// Araç satırında "{Araç adı} · {Tür etiketi}"
     public string Name { get; set; }
     /// Yalnızca sabit ödeme satırında
@@ -100,6 +103,8 @@ public class DashboardUpcomingDto
     public string? Plate { get; set; }
     /// Yalnızca araç satırında işlem türü
     public VehicleObligationType? ObligationType { get; set; }
+    /// Yalnızca mülk satırında işlem türü
+    public PropertyObligationType? PropertyObligationType { get; set; }
     /// Araç satırında geçerlilik sonu
     public DateOnly DueDate { get; set; }
     /// null: tutar belli değil; araç satırında son tutar

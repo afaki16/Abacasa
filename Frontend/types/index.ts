@@ -175,6 +175,38 @@ export type {
 
 export { VehicleObligationType, VehicleType, VEHICLE_TYPE_ICONS } from './vehicle'
 
+// Property (mülk) Types
+export type {
+  Property,
+  CreatePropertyRequest,
+  UpdatePropertyRequest,
+  PropertyObligation,
+  SavePropertyObligationRequest,
+  PropertyReminder,
+  PropertySummaryLine,
+  PropertyYearSummary,
+  PropertiesYearSummary
+} from './property'
+
+export { PropertyObligationType, PropertyType } from './property'
+
+// Asset (mal varlığı) Types
+export type {
+  Asset,
+  SaveAssetRequest,
+  CreateAssetRequest,
+  UpdateAssetRequest,
+  AssetFilters,
+  AssetSummary,
+  AssetSummaryPerson,
+  AssetSummaryKind,
+  AssetPrice,
+  SaveAssetPriceRequest,
+  MarketPriceSource
+} from './asset'
+
+export { AssetKind, AssetValuation, AssetUnit } from './asset'
+
 // Dashboard Types
 export type { Dashboard } from './dashboard'
 

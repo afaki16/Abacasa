@@ -37,6 +37,11 @@ export interface Debt {
   paymentCount: number
   /** Ödemesi varsa para birimi değiştirilemez */
   hasPayments: boolean
+  /** Son ödemenin tarihi ('YYYY-MM-DD'); ödeme yoksa null */
+  lastPaymentDate?: string | null
+  /** Yabancı birimde borç tarihindeki kur ve tutarın TL karşılığı; kur yoksa null */
+  rateAtDate?: number | null
+  amountInTryAtDate?: number | null
   createdDate: string
 }
 

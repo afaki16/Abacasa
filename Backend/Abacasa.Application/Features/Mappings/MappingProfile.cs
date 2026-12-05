@@ -16,6 +16,10 @@ using Abacasa.Application.Features.Budgets.Dtos;
 using Abacasa.Application.Features.DonationTargets.Dtos;
 using Abacasa.Application.Features.DonationFunds.Dtos;
 using Abacasa.Application.Features.Vehicles.Dtos;
+using Abacasa.Application.Features.Properties.Dtos;
+using Abacasa.Application.Features.Assets.Common;
+using Abacasa.Application.Features.Assets.Dtos;
+using Abacasa.Application.Features.AssetPrices.Dtos;
 using Abacasa.Application.Features.Permissions.Dtos;
 using Abacasa.Application.Features.Auth.Dtos;
 using Abacasa.Application.Features.Auth.Commands.Login;
@@ -182,7 +186,9 @@ namespace Abacasa.Application.Features.Mappings;
             .ForMember(dest => dest.PaymentMethodType,
                 opt => opt.MapFrom(src => src.PaymentMethod.Type))
             .ForMember(dest => dest.OwnerPersonName,
-                opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null));
+                opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null))
+            .ForMember(dest => dest.PropertyName,
+                opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : null));
         CreateMap<Expense, ExpenseDto>()
             .ForMember(dest => dest.CategoryName,
                 opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : null))
@@ -193,7 +199,9 @@ namespace Abacasa.Application.Features.Mappings;
             .ForMember(dest => dest.PaymentMethodType,
                 opt => opt.MapFrom(src => src.PaymentMethod.Type))
             .ForMember(dest => dest.OwnerPersonName,
-                opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null));
+                opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null))
+            .ForMember(dest => dest.PropertyName,
+                opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : null));
 
         // Donation mappings
         CreateMap<Donation, DonationListDto>()
@@ -221,6 +229,8 @@ namespace Abacasa.Application.Features.Mappings;
                 opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : null))
             .ForMember(dest => dest.OwnerPersonName,
                 opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null))
+            .ForMember(dest => dest.PropertyName,
+                opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : null))
             .ForMember(dest => dest.HasPayments, opt => opt.Ignore());
         CreateMap<RecurringPayment, RecurringPaymentDto>()
             .ForMember(dest => dest.PaymentMethodName,
@@ -229,6 +239,8 @@ namespace Abacasa.Application.Features.Mappings;
                 opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : null))
             .ForMember(dest => dest.OwnerPersonName,
                 opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null))
+            .ForMember(dest => dest.PropertyName,
+                opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : null))
             .ForMember(dest => dest.HasPayments, opt => opt.Ignore());
 
         // Debt mappings (ödenen/kalan alanları DebtAmounts.Fill ile handler'da doldurulur)
@@ -243,7 +255,10 @@ namespace Abacasa.Application.Features.Mappings;
             .ForMember(dest => dest.PaidInTry, opt => opt.Ignore())
             .ForMember(dest => dest.RemainingInTry, opt => opt.Ignore())
             .ForMember(dest => dest.PaymentCount, opt => opt.Ignore())
-            .ForMember(dest => dest.HasPayments, opt => opt.Ignore());
+            .ForMember(dest => dest.HasPayments, opt => opt.Ignore())
+            .ForMember(dest => dest.LastPaymentDate, opt => opt.Ignore())
+            .ForMember(dest => dest.RateAtDate, opt => opt.Ignore())
+            .ForMember(dest => dest.AmountInTryAtDate, opt => opt.Ignore());
         CreateMap<Debt, DebtDto>()
             .IncludeBase<Debt, DebtListDto>();
         CreateMap<DebtPayment, DebtPaymentDto>()
@@ -257,6 +272,8 @@ namespace Abacasa.Application.Features.Mappings;
         CreateMap<LedgerItem, LedgerItemListDto>()
             .ForMember(dest => dest.OwnerName,
                 opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null))
+            .ForMember(dest => dest.PropertyName,
+                opt => opt.MapFrom(src => src.Property != null ? src.Property.Name : null))
             .ForMember(dest => dest.HasAmounts, opt => opt.Ignore());
         CreateMap<LedgerItem, LedgerItemDto>()
             .IncludeBase<LedgerItem, LedgerItemListDto>();
@@ -295,6 +312,30 @@ namespace Abacasa.Application.Features.Mappings;
             .ForMember(dest => dest.Current, opt => opt.Ignore());
         CreateMap<VehicleObligation, VehicleObligationDto>()
             .ForMember(dest => dest.HasExpense, opt => opt.Ignore());
+
+        // Property mappings (Current ve HasExpense handler'da doldurulur)
+        CreateMap<Property, PropertyDto>()
+            .ForMember(dest => dest.OwnerName,
+                opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null))
+            .ForMember(dest => dest.Current, opt => opt.Ignore());
+        CreateMap<PropertyObligation, PropertyObligationDto>()
+            .ForMember(dest => dest.HasExpense, opt => opt.Ignore());
+
+        // Asset mappings (UnitPrice, UnitPriceDate ve ValueInTry handler'da AssetValuationRules ile doldurulur)
+        CreateMap<Asset, AssetDto>()
+            .ForMember(dest => dest.OwnerName,
+                opt => opt.MapFrom(src => src.OwnerPerson != null ? src.OwnerPerson.Name : null))
+            .ForMember(dest => dest.AssetPriceName,
+                opt => opt.MapFrom(src => src.AssetPrice != null ? src.AssetPrice.Name : null))
+            .ForMember(dest => dest.Unit, opt => opt.MapFrom(src => AssetValuationRules.EffectiveUnit(src)))
+            .ForMember(dest => dest.UnitPrice, opt => opt.Ignore())
+            .ForMember(dest => dest.UnitPriceDate, opt => opt.Ignore())
+            .ForMember(dest => dest.ValueInTry, opt => opt.Ignore());
+
+        // AssetPrice mappings (AssetCount, UpdatedAt ve etkin Price/PriceDate handler'da AssetPriceRules ile doldurulur)
+        CreateMap<AssetPrice, AssetPriceDto>()
+            .ForMember(dest => dest.AssetCount, opt => opt.Ignore())
+            .ForMember(dest => dest.UpdatedAt, opt => opt.Ignore());
     }
     }
 

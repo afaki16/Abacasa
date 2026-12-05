@@ -40,6 +40,7 @@ export function useLedgerItemSave() {
         name: values.name,
         direction: values.direction,
         ownerPersonId: values.ownerPersonId,
+        propertyId: values.propertyId,
       };
       const existingId = item?.id ?? createdId.current;
       const saved =

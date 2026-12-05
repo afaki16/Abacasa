@@ -207,6 +207,8 @@
       "debts": "Borçlar",
       "ledger": "Yıllık tablo",
       "vehicles": "Araçlar",
+      "properties": "Mülkler",
+      "assets": "Mal varlığı",
       "definitions": "Tanımlar",
       "household": "Hane ve üyeler",
       "categories": "Kategoriler",
@@ -317,7 +319,8 @@
       "paymentMethod": "Ödeme aracı",
       "person": "Kişi"
     },
-    "vehicleReminders": "Araç hatırlatmaları"
+    "vehicleReminders": "Araç hatırlatmaları",
+    "propertyReminders": "Mülk hatırlatmaları"
   },
   "paymentMethodTypes": {
     "cash": "Nakit",
@@ -341,7 +344,14 @@
     "kasko": "Kasko",
     "inspection": "Muayene",
     "mtv": "MTV",
-    "maintenance": "Bakım"
+    "maintenance": "Bakım",
+    "other": "Diğer gider"
+  },
+  "propertyObligationTypes": {
+    "dask": "DASK",
+    "homeInsurance": "Konut sigortası",
+    "leaseContract": "Kira sözleşmesi",
+    "other": "Diğer gider"
   },
   "validation": {
     "required": "Bu alan zorunludur",
@@ -654,8 +664,10 @@
       "creditCard": "Kredi kartı",
       "mode": "Dönem türü",
       "previous": "Önceki dönem",
-      "next": "Sonraki dönem"
-    }
+      "next": "Sonraki dönem",
+      "allTime": "Tüm zamanlar"
+    },
+    "allTimeTotal": "Toplam"
   },
   "budgets": {
     "title": "Aylık bütçe",
@@ -774,7 +786,9 @@
     "noOpenFunds": "Açık emanet yok.",
     "modulesOff": "Hedefler ve emanetler kapalı. Hane ayarlarından açabilirsin.",
     "records": "Bağış kayıtları",
-    "fromFund": "Emanetten"
+    "fromFund": "Emanetten",
+    "noTargetPerson": "Hedef yok",
+    "targetRemaining": "Kalan {amount}"
   },
   "donationTargets": {
     "title": "Bağış hedefleri",
@@ -896,7 +910,9 @@
       "installmentOf": "{no} / {count} taksit",
       "statusPaid": "Ödendi",
       "statusLate": "Gecikti",
-      "markPaid": "Ödendi işaretle"
+      "markPaid": "Ödendi işaretle",
+      "groupMeta": "{count} kalem · Toplam {total} · Ödenen {paid}",
+      "noCategory": "Kategorisiz"
     },
     "plans": {
       "title": "Planlar",
@@ -973,7 +989,8 @@
       "goldDebt": "Altın borç",
       "foreignDebt": "{currency} borç",
       "rates": "Kurlar",
-      "noRates": "Kur yok"
+      "noRates": "Kur yok",
+      "paidTotal": "Geri ödenen (TL karşılığı)"
     },
     "byCreditor": {
       "title": "Alacaklıya göre",
@@ -989,7 +1006,8 @@
       "paid": "Ödenen",
       "remaining": "Kalan",
       "status": "Durum",
-      "note": "Not"
+      "note": "Not",
+      "lastPayment": "Son ödeme"
     },
     "filters": {
       "currency": "Para birimi",
@@ -1033,7 +1051,12 @@
     "partiesLine": "Alacaklı: {creditor} · Borçlu: {debtor}",
     "paymentCount": "{count} ödeme",
     "rateLine": "Kur {rate}",
-    "noPayments": "Henüz ödeme yok."
+    "noPayments": "Henüz ödeme yok.",
+    "groupMeta": "{count} kalem · Toplam {total} · Ödenen {paid} · Kalan {remaining}",
+    "toggleGroup": "Grubu aç/kapat",
+    "tryAtRate": "≈ {amount} (kur {rate})",
+    "noRateAtDate": "O günün kuru yok",
+    "tryAtCurrent": "≈ {amount} (güncel kur)"
   },
   "exchangeRates": {
     "title": "Kurlar (elle)",
@@ -1132,7 +1155,12 @@
       "expense": "Yıl gideri",
       "net": "Yıl neti"
     },
-    "pageNote": "Sabit ödemeler, harcamalar ve bağışlar kayıtlardan otomatik gelir; gelirler ve “elle” kalemleri bu tablodan düzenlenir."
+    "pageNote": "Sabit ödemeler, harcamalar ve bağışlar kayıtlardan otomatik gelir; gelirler ve “elle” kalemleri bu tablodan düzenlenir.",
+    "owner": {
+      "label": "Kime ait",
+      "all": "Tüm hane",
+      "shared": "Ortak (kişisiz)"
+    }
   },
   "paymentMethods": {
     "title": "Ödeme araçları",
@@ -1260,6 +1288,197 @@
       "valid": "Geçerli",
       "allValid": "Tarihler yolunda",
       "inactive": "Pasif · hatırlatma yok"
+    }
+  },
+  "assets": {
+    "title": "Mal varlığı",
+    "add": "Kalem ekle",
+    "loading": "Kalemler yükleniyor...",
+    "empty": "Kalem bulunamadı",
+    "household": "Hane ortak",
+    "records": "Kalemler",
+    "totalWealth": "Toplam servet (TL)",
+    "itemCount": "{count} kalem",
+    "missingValueNote": "{count} kalemin değeri yok (fiyat girilmemiş)",
+    "missingShort": "{count} değersiz",
+    "noPrice": "Fiyat yok",
+    "quarterShort": "çeyrek",
+    "summaryNote": "TL karşılığı bugünkü kur ya da fiyat listesiyle hesaplanır; fiyatı olmayan kalemler toplama girmez. Mal varlığı hiçbir harcama, bütçe veya özet toplamına girmez.",
+    "editTitle": "Kalemi Düzenle",
+    "createTitle": "Kalem Ekle",
+    "editSubtitle": "Kalem bilgilerini güncelleyin",
+    "createSubtitle": "Yeni mal varlığı kalemi girin",
+    "deleteTitle": "Kalemi Sil",
+    "deleteConfirm": "{name} kalemini silmek istediğinizden emin misiniz?",
+    "itemName": "kalem",
+    "columns": {
+      "item": "Kalem",
+      "kind": "Tür",
+      "quantity": "Miktar",
+      "unitPrice": "Birim fiyat",
+      "valueInTry": "TL karşılığı"
+    },
+    "kinds": {
+      "Cash": "Nakit / döviz",
+      "Gold": "Altın",
+      "Silver": "Gümüş",
+      "Jewelry": "Mücevher",
+      "Other": "Diğer"
+    },
+    "valuations": {
+      "Currency": "Kur",
+      "Price": "Fiyat listesi",
+      "Manual": "Elle değer"
+    },
+    "units": {
+      "Piece": "adet",
+      "Gram": "gr",
+      "Unit": "birim"
+    },
+    "form": {
+      "namePlaceholder": "Örn. Dolar birikimi, Cumhuriyet altını",
+      "nameRequired": "Ad alanı zorunludur",
+      "owner": "Sahip",
+      "valuation": "Değerleme",
+      "valuationHint": {
+        "Currency": "TL karşılığı güncel kurdan hesaplanır (TCMB ya da elle girilen kur).",
+        "Price": "TL karşılığı Fiyatlar listesinde girdiğiniz birim fiyattan hesaplanır.",
+        "Manual": "TL değerini kendiniz girersiniz; miktar bilgi amaçlıdır."
+      },
+      "currency": "Para birimi",
+      "assetPrice": "Fiyat",
+      "noPrices": "Önce Fiyatlar listesine fiyat ekleyin",
+      "autoMark": "otomatik",
+      "unit": "Birim",
+      "quantityIn": "Miktar ({unit})",
+      "quarterCount": "Çeyrek adedi",
+      "quantityPositive": "Miktar 0'dan büyük olmalıdır",
+      "quantityDecimals": "En çok 4 ondalık girilebilir",
+      "manualValue": "TL değeri (isteğe bağlı)",
+      "manualValueHint": "Boş bırakılırsa değer bilinmiyor sayılır",
+      "manualValueRule": "Değer 0 ya da daha büyük olmalıdır",
+      "note": "Not"
+    },
+    "prices": {
+      "button": "Fiyatlar",
+      "title": "Fiyat listesi",
+      "intro": "Altın, gümüş, döviz gibi kalemler için birim fiyatlar (1 birimin TL fiyatı): piyasadan otomatik ya da elle.",
+      "name": "Ad",
+      "namePlaceholder": "Örn. Cumhuriyet altını",
+      "unit": "Birim",
+      "price": "Fiyat (TL / birim)",
+      "priceLabel": "1 {unit} fiyatı (TL)",
+      "priceDate": "Fiyat tarihi",
+      "assetCount": "Kalem",
+      "empty": "Fiyat yok",
+      "addHeading": "Fiyat ekle",
+      "editHeading": "Fiyatı düzenle",
+      "add": "Ekle",
+      "autoNote": "Otomatik fiyatlar piyasadan saatte bir güncellenir; alış fiyatı kullanılır.",
+      "autoBadge": "Otomatik",
+      "mode": "Fiyat kaynağı",
+      "modeAuto": "Otomatik (piyasa)",
+      "modeManual": "Elle",
+      "source": "Piyasa kaynağı",
+      "pricePositive": "Fiyat 0'dan büyük olmalıdır",
+      "priceDateRequired": "Fiyat girildiyse tarih zorunludur",
+      "deleteTitle": "Fiyatı Sil",
+      "deleteConfirm": "{name} fiyatını silmek istediğinizden emin misiniz?",
+      "inUseNote": "Bu fiyatı {count} kalem kullanıyor; kullanımdaki fiyat silinemez.",
+      "created": "Fiyat eklendi",
+      "updated": "Fiyat güncellendi",
+      "deleted": "Fiyat silindi"
+    }
+  },
+  "properties": {
+    "title": "Mülkler",
+    "add": "Mülk ekle",
+    "loading": "Mülkler yükleniyor...",
+    "empty": "Mülk bulunamadı",
+    "household": "Hane",
+    "editTitle": "Mülkü Düzenle",
+    "createTitle": "Mülk Ekle",
+    "editSubtitle": "Mülk bilgilerini güncelleyin",
+    "createSubtitle": "Yeni mülk bilgilerini girin",
+    "deleteTitle": "Mülkü Sil",
+    "deleteConfirm": "{name} mülkünü silmek istediğinizden emin misiniz?",
+    "itemName": "mülk",
+    "ownerLine": "Sahip: {name}",
+    "operations": "İşlemler",
+    "noOperations": "Bu mülk için kayıtlı işlem yok.",
+    "incomeLines": "Gelirler",
+    "expenseLines": "Giderler",
+    "noIncome": "Bu yıl mülke bağlı gelir yok. Yıllık tablodaki gelir kalemini (ör. kira) mülke bağlayabilirsiniz.",
+    "noExpense": "Bu yıl mülke bağlı gider yok.",
+    "monthsWithData": "{count} ay",
+    "total": "Toplam",
+    "summaryNote": "Gelirler mülke bağlı yıllık tablo kalemlerinden, giderler mülke bağlı harcamalar ve yıllık tablo gider kalemlerinden hesaplanır. Bir satıra tıklayınca mülkün ayrıntısı açılır.",
+    "field": "Mülk",
+    "fieldHint": "İsteğe bağlı; mülkün gelir-gider özetine girer",
+    "view": {
+      "detail": "Mülk bazında",
+      "all": "Tüm mülkler"
+    },
+    "kpi": {
+      "income": "Yıllık gelir",
+      "expense": "Yıllık gider",
+      "net": "Net"
+    },
+    "source": {
+      "ledger": "Yıllık tablo",
+      "expenses": "Harcamalar"
+    },
+    "columns": {
+      "name": "Ad",
+      "type": "Tür",
+      "owner": "Sahip",
+      "property": "Mülk",
+      "operation": "İşlem",
+      "item": "Kalem",
+      "monthlyAverage": "Aylık ortalama",
+      "yearTotal": "Yıllık toplam",
+      "lease": "Kira sözleşmesi",
+      "monthlyRent": "Aylık kira"
+    },
+    "types": {
+      "Residence": "Konut",
+      "Commercial": "İşyeri",
+      "Land": "Arsa",
+      "SummerHouse": "Yazlık",
+      "Other": "Diğer"
+    },
+    "form": {
+      "namePlaceholder": "Örn. Kadıköy daire",
+      "address": "Adres",
+      "note": "Not",
+      "nameRequired": "Ad alanı zorunludur"
+    },
+    "obligations": {
+      "button": "İşlemler",
+      "title": "İşlemler · {name}",
+      "type": "Tür",
+      "date": "Tarih",
+      "validUntil": "Geçerlilik sonu",
+      "amount": "Tutar",
+      "expense": "Harcama",
+      "note": "Not",
+      "empty": "İşlem yok",
+      "editHeading": "İşlemi düzenle",
+      "addHeading": "İşlem ekle",
+      "linkedExpenseNote": "Bağlı harcama var; tarih ve tutar değişikliği harcamaya da yansır.",
+      "createExpense": "Harcama olarak da kaydet",
+      "category": "Kategori",
+      "paymentMethod": "Ödeme aracı",
+      "add": "Ekle",
+      "deleteTitle": "İşlemi Sil",
+      "validUntilRule": "Geçerlilik sonu tarihten sonra olmalıdır",
+      "amountRequired": "Harcama için tutar zorunludur",
+      "amountPositive": "Tutar 0'dan büyük olmalıdır",
+      "deleteConfirm": "{type} ({date}) işlemini silmek istediğinizden emin misiniz?",
+      "deleteLinkedExpense": "Bağlı harcama da silinecek.",
+      "updated": "İşlem güncellendi",
+      "created": "İşlem eklendi",
+      "deleted": "İşlem silindi"
     }
   },
   "ui": {

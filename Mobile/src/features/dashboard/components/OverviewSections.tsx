@@ -8,6 +8,7 @@ import { useHasPermission } from '@/features/auth/permissions';
 import { EXPENSE_PERMISSIONS } from '@/features/expenses/constants';
 import { useExpenseSummary } from '@/features/expenses/hooks';
 import { categoryIcon, paymentMethodIcon } from '@/features/expenses/icons';
+import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
 import { RECURRING_PAYMENT_PERMISSIONS } from '@/features/recurringPayments/constants';
 import { VEHICLE_PERMISSIONS } from '@/features/vehicles/constants';
 import { enumLabel, type RecurringPaymentKind } from '@/lib/domain/enums';
@@ -130,14 +131,59 @@ export function UpcomingSection({ items, today }: { items: DashboardUpcomingItem
 /** Araç hatırlatmaları (muayene, sigorta, MTV); hiçbir toplama girmez. */
 export function VehicleSection({ items, today }: { items: DashboardUpcomingItem[]; today: string }) {
   const { t } = useTranslation();
+  const canOpen = useHasPermission(VEHICLE_PERMISSIONS.READ);
+  return (
+    <ReminderSection
+      title={t('summary.vehicles.title')}
+      icon="directions-car"
+      items={items}
+      today={today}
+      canOpen={canOpen}
+      onOpen={() => go(ROUTES.vehicles)}
+    />
+  );
+}
+
+/** Mülk hatırlatmaları (DASK, konut sigortası, kira sözleşmesi); hiçbir toplama girmez. */
+export function PropertySection({ items, today }: { items: DashboardUpcomingItem[]; today: string }) {
+  const { t } = useTranslation();
+  const canOpen = useHasPermission(PROPERTY_PERMISSIONS.READ);
+  return (
+    <ReminderSection
+      title={t('summary.properties.title')}
+      icon="home-work"
+      items={items}
+      today={today}
+      canOpen={canOpen}
+      onOpen={(item) => go(item.propertyId ? ROUTES.property(item.propertyId) : ROUTES.properties)}
+    />
+  );
+}
+
+/** Araç / mülk hatırlatma listesi (ad, plaka ya da tarih, kalan gün rozeti). */
+function ReminderSection({
+  title,
+  icon,
+  items,
+  today,
+  canOpen,
+  onOpen,
+}: {
+  title: string;
+  icon: IconName;
+  items: DashboardUpcomingItem[];
+  today: string;
+  canOpen: boolean;
+  onOpen: (item: DashboardUpcomingItem) => void;
+}) {
+  const { t } = useTranslation();
   const styles = useStyles();
   const colors = useColors();
-  const canOpen = useHasPermission(VEHICLE_PERMISSIONS.READ);
   if (items.length === 0) return null;
 
   return (
     <View style={styles.section}>
-      <SectionHeader title={t('summary.vehicles.title')} />
+      <SectionHeader title={title} />
       <View style={styles.card}>
         {items.map((item, index) => {
           const info = dueInfo(item, today);
@@ -151,11 +197,11 @@ export function VehicleSection({ items, today }: { items: DashboardUpcomingItem[
               accessibilityRole={canOpen ? 'button' : undefined}
               accessibilityLabel={[item.name, meta, badge].join(', ')}
               disabled={!canOpen}
-              onPress={() => go(ROUTES.vehicles)}
+              onPress={() => onOpen(item)}
               style={({ pressed }) => [styles.row, index > 0 && styles.divider, pressed && styles.pressed]}
             >
               <View style={styles.tile}>
-                <Icon name="directions-car" size={22} color={colors.iconTileText} />
+                <Icon name={icon} size={22} color={colors.iconTileText} />
               </View>
               <View style={styles.texts}>
                 <Text variant="bodyStrong" numberOfLines={2}>

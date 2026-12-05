@@ -31,6 +31,17 @@ export function resolvePeriod({ year, month, card }: PeriodSelection): Period {
   return card ? statementPeriod(year, month, card.statementDay) : monthRange(year, month);
 }
 
+/**
+ * Açılışta seçilecek kart: listedeki (ada göre sıralı) ilk aktif, kesim günü tanımlı kredi kartı; yoksa null
+ * (takvim ayı). Web'deki PeriodSelector ile aynı kural.
+ */
+export function defaultStatementCard(
+  methods: readonly { id: number; name: string; type: string; isActive: boolean; statementDay?: number | null }[],
+): StatementCard | null {
+  const card = methods.find((m) => m.type === 'CreditCard' && m.isActive && m.statementDay);
+  return card?.statementDay ? { id: card.id, name: card.name, statementDay: card.statementDay } : null;
+}
+
 /** Bugünü içeren dönem (karta göre). */
 export function selectionForToday(today: string, card: StatementCard | null = null): PeriodSelection {
   if (card) {

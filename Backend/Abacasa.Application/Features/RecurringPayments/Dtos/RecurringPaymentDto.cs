@@ -23,6 +23,8 @@ public class RecurringPaymentDto
     public decimal? TotalAmount { get; set; }
     public int? InstallmentCount { get; set; }
     public DateOnly? FirstDueDate { get; set; }
+    public int? PropertyId { get; set; }
+    public string? PropertyName { get; set; }
     public bool HasPayments { get; set; }
     public DateTime CreatedDate { get; set; }
     public int? CreatedBy { get; set; }

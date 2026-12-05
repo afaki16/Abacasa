@@ -280,7 +280,7 @@ const {
   deleteItem: deleteFund,
   itemName: () => t("donationFunds.itemName"),
   serverSidePagination: true,
-  initialPageSize: 10,
+  initialPageSize: 25,
 });
 
 let ready = false;

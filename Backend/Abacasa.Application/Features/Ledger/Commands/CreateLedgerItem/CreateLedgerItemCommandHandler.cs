@@ -36,6 +36,17 @@ public class CreateLedgerItemCommandHandler : IRequestHandler<CreateLedgerItemCo
                     _localizer["ledger.ownerNotFound"]));
         }
 
+        // Mülk repository ile yüklenir (tenant filtresi uygulanır); başka hanenin mülkü bulunamaz
+        Property? property = null;
+        if (request.PropertyId.HasValue)
+        {
+            property = await _unitOfWork.Properties.GetByIdAsync(request.PropertyId.Value);
+            if (property == null)
+                return Result<LedgerItemListDto>.Failure(Error.Failure(
+                    ErrorCode.ValidationFailed,
+                    _localizer["properties.notFound"]));
+        }
+
         var name = request.Name.Trim();
 
         // Tenant filtresi ApplicationDbContext'te: kontrol sadece kullanıcının hanesinde yapılır
@@ -50,7 +61,9 @@ public class CreateLedgerItemCommandHandler : IRequestHandler<CreateLedgerItemCo
             Name = name,
             Direction = request.Direction,
             OwnerPersonId = owner?.Id,
-            OwnerPerson = owner
+            OwnerPerson = owner,
+            PropertyId = property?.Id,
+            Property = property
         };
 
         await _unitOfWork.LedgerItems.AddAsync(item);

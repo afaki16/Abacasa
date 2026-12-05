@@ -23,6 +23,8 @@ public class RecurringPaymentListDto
     public decimal? TotalAmount { get; set; }
     public int? InstallmentCount { get; set; }
     public DateOnly? FirstDueDate { get; set; }
+    public int? PropertyId { get; set; }
+    public string? PropertyName { get; set; }
     // Bağlı canlı harcama/bağış varsa tür, taksit sayısı ve ilk taksit tarihi değiştirilemez
     public bool HasPayments { get; set; }
     public DateTime CreatedDate { get; set; }

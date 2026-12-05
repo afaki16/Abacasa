@@ -62,6 +62,11 @@ namespace Abacasa.Infrastructure.Persistence
         public DbSet<FundMovement> FundMovements { get; set; }
         public DbSet<Vehicle> Vehicles { get; set; }
         public DbSet<VehicleObligation> VehicleObligations { get; set; }
+        public DbSet<Property> Properties { get; set; }
+        public DbSet<PropertyObligation> PropertyObligations { get; set; }
+        public DbSet<Asset> Assets { get; set; }
+        public DbSet<AssetPrice> AssetPrices { get; set; }
+        public DbSet<MarketPrice> MarketPrices { get; set; }
         public DbSet<TenantMembership> TenantMemberships { get; set; }
         public DbSet<HouseholdInvitation> HouseholdInvitations { get; set; }
         public DbSet<ConsentRecord> ConsentRecords { get; set; }

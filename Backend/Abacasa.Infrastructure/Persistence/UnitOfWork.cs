@@ -41,6 +41,11 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable
     private readonly Lazy<IFundMovementRepository> _fundMovements;
     private readonly Lazy<IVehicleRepository> _vehicles;
     private readonly Lazy<IVehicleObligationRepository> _vehicleObligations;
+    private readonly Lazy<IPropertyRepository> _properties;
+    private readonly Lazy<IPropertyObligationRepository> _propertyObligations;
+    private readonly Lazy<IAssetRepository> _assets;
+    private readonly Lazy<IAssetPriceRepository> _assetPrices;
+    private readonly Lazy<IMarketPriceRepository> _marketPrices;
     private readonly Lazy<ITenantMembershipRepository> _tenantMemberships;
     private readonly Lazy<IHouseholdInvitationRepository> _householdInvitations;
     private readonly Lazy<IConsentRecordRepository> _consentRecords;
@@ -77,6 +82,11 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable
         _fundMovements = new Lazy<IFundMovementRepository>(() => _serviceProvider.GetRequiredService<IFundMovementRepository>());
         _vehicles = new Lazy<IVehicleRepository>(() => _serviceProvider.GetRequiredService<IVehicleRepository>());
         _vehicleObligations = new Lazy<IVehicleObligationRepository>(() => _serviceProvider.GetRequiredService<IVehicleObligationRepository>());
+        _properties = new Lazy<IPropertyRepository>(() => _serviceProvider.GetRequiredService<IPropertyRepository>());
+        _propertyObligations = new Lazy<IPropertyObligationRepository>(() => _serviceProvider.GetRequiredService<IPropertyObligationRepository>());
+        _assets = new Lazy<IAssetRepository>(() => _serviceProvider.GetRequiredService<IAssetRepository>());
+        _assetPrices = new Lazy<IAssetPriceRepository>(() => _serviceProvider.GetRequiredService<IAssetPriceRepository>());
+        _marketPrices = new Lazy<IMarketPriceRepository>(() => _serviceProvider.GetRequiredService<IMarketPriceRepository>());
         _tenantMemberships = new Lazy<ITenantMembershipRepository>(() => _serviceProvider.GetRequiredService<ITenantMembershipRepository>());
         _householdInvitations = new Lazy<IHouseholdInvitationRepository>(() => _serviceProvider.GetRequiredService<IHouseholdInvitationRepository>());
         _consentRecords = new Lazy<IConsentRecordRepository>(() => _serviceProvider.GetRequiredService<IConsentRecordRepository>());
@@ -110,6 +120,11 @@ public class UnitOfWork : IUnitOfWork, IAsyncDisposable
     public IFundMovementRepository FundMovements => _fundMovements.Value;
     public IVehicleRepository Vehicles => _vehicles.Value;
     public IVehicleObligationRepository VehicleObligations => _vehicleObligations.Value;
+    public IPropertyRepository Properties => _properties.Value;
+    public IPropertyObligationRepository PropertyObligations => _propertyObligations.Value;
+    public IAssetRepository Assets => _assets.Value;
+    public IAssetPriceRepository AssetPrices => _assetPrices.Value;
+    public IMarketPriceRepository MarketPrices => _marketPrices.Value;
     public ITenantMembershipRepository TenantMemberships => _tenantMemberships.Value;
     public IHouseholdInvitationRepository HouseholdInvitations => _householdInvitations.Value;
     public IConsentRecordRepository ConsentRecords => _consentRecords.Value;

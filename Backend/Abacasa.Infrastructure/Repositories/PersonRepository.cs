@@ -62,6 +62,8 @@ public class PersonRepository : RepositoryBase<Person, int>, IPersonRepository
             || await _context.Set<DonationTarget>().AnyAsync(t => t.OwnerPersonId == personId)
             || await _context.Set<Budget>().AnyAsync(b => b.OwnerPersonId == personId)
             || await _context.Set<DonationFund>().AnyAsync(f => f.FromPersonId == personId)
-            || await _context.Set<Vehicle>().AnyAsync(v => v.OwnerPersonId == personId);
+            || await _context.Set<Vehicle>().AnyAsync(v => v.OwnerPersonId == personId)
+            || await _context.Set<Property>().AnyAsync(p => p.OwnerPersonId == personId)
+            || await _context.Set<Asset>().AnyAsync(a => a.OwnerPersonId == personId);
     }
 }

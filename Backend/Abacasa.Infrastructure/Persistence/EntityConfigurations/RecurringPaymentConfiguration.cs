@@ -72,5 +72,12 @@ public class RecurringPaymentConfiguration : IEntityTypeConfiguration<RecurringP
             .WithMany()
             .HasForeignKey(x => x.OwnerPersonId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // İsteğe bağlı mülk
+        builder.HasIndex(x => x.PropertyId);
+        builder.HasOne(x => x.Property)
+            .WithMany()
+            .HasForeignKey(x => x.PropertyId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

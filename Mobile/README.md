@@ -133,6 +133,47 @@ eas update --channel production --environment production --message "…"
 - Beklenen API hataları (4xx, ağ kopması) gönderilmez.
 - Kişisel veri gönderilmez; kullanıcı yalnızca sayısal id ile işaretlenir.
 
+## Sesli harcama ve Siri
+
+**Uygulama içi (iOS + Android): `/expenses/voice`.** Harcamalar listesindeki mikrofon düğmesi (Expenses.Create)
+ya da Android'de uygulama simgesine uzun basınca çıkan **"Sesli harcama"** kısayolu (`abacasa://expenses/voice`)
+açar. Ekran açılınca cihazın konuşma tanıyıcısıyla dinler (`expo-speech-recognition`, uygulama diline göre
+tr-TR / en-US), cümleyi `POST /api/Expenses/voice-parse` ile çözümletir; eksik yoksa hemen `POST /api/Expenses`
+ile kaydeder, varsa tutar alanı / kategori ve ödeme aracı çipleriyle sorar. Sonuç kartında Düzenle
+(Expenses.Update), Geri al (Expenses.Delete), Yeni sesli kayıt. İzin yoksa ya da tanıyıcı yoksa klavyeyle
+yazılır. Girişsiz açılan kısayol girişten (ve zorunlu adımlardan) sonra ekrana döner
+(`src/lib/navigation/pendingLink.ts`, `src/app/+native-intent.tsx`).
+
+- Native paket olduğu için **development build** gerekir: `npm run android` (Expo Go'da çalışmaz).
+- Android'de tanıyıcı Google uygulamasıdır; emulator'de yoksa ekran klavyeye düşer.
+- Kısayol `plugins/withAndroidVoiceShortcut.js` ile üretilir (`res/xml/abacasa_shortcuts.xml` + manifest meta-data).
+  Launcher kısayolları uygulama yeniden kurulunca görünür.
+
+**Siri (yalnızca iOS): `modules/abacasa-siri`.**
+
+- `intents/*.swift`: App Intent "Harcama ekle", ödeme aracı / kategori `AppEntity`'leri (seçenekler API'den),
+  `AppShortcutsProvider` (ifadeler: "Abacasa'ya harcama ekle", "Abacasa harcama ekle", "Abacasa'ya gider ekle").
+  Config plugin (`app.plugin.js`) bunları prebuild'de **uygulama hedefine** ekler ve İngilizce ifadeler için
+  `en.lproj/AppShortcuts.strings` yazar.
+- `ios/AbacasaSiriModule.swift`: JS köprüsü. Kök layout açılışta API adresini ve dili UserDefaults'a yazar
+  (`src/lib/siri.ts` → `configure`). Bu yüzden kurulumdan sonra uygulama **bir kez açılmalıdır**.
+- Kimlik: intent, `expo-secure-store`'un Keychain kayıtlarını (`service "app:no-auth"`, account = anahtar) okur;
+  401'de `/api/Auth/refresh-token` ile yeniler ve yeni çifti aynı yere yazar. JS istemcisi bir sonraki refresh'te
+  saklı çifti benimser (`refreshInterceptor.ts → currentTokens`). Aktif hane token'daki hanedir.
+- Kullanım: "Hey Siri, Abacasa'ya harcama ekle" → Siri "Ne harcadın?" → "dün markete 845 lira" → eksik varsa
+  "Hangi ödeme aracıyla?" / "Hangi kategori?" / "Tutar ne kadar?" → "… harcaması … ile eklendi." Kısayol
+  Kısayollar uygulamasında da hazır görünür. Cihaz kilitliyse Siri önce kilidi açtırır.
+- Windows'ta iOS derlenmez; **EAS Build** kullanılır:
+
+  ```bash
+  eas build --profile development --platform ios   # dev client (cihaz UDID'i: eas device:create)
+  eas build --profile preview --platform ios
+  ```
+
+  App Shortcuts kurulumdan sonra birkaç dakika içinde Siri'ye kaydolur. Görünmezse uygulamayı bir kez açıp
+  Kısayollar → Uygulama Kısayolları'nı kontrol et. iOS dağıtım hedefi SDK 58 şablonunda 16.4'tür (App Intents
+  için yeterli).
+
 ## Yapı
 
 ```
@@ -160,6 +201,7 @@ src/
 │   └── storage/              # secureStorage (token + kullanıcı)
 └── stores/                   # authStore (oturumun tek doğruluk kaynağı), preferencesStore, toastStore
 plugins/                      # Expo config plugin'leri (native ayar — android/ ios/ elle düzenlenmez)
+modules/abacasa-siri/          # yerel Expo modülü: Siri App Intent (iOS) + JS köprüsü
 ```
 
 ## UI kiti

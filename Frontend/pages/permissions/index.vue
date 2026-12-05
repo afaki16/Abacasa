@@ -14,7 +14,7 @@
       :show-advanced-filters="true"
       :show-actions="false"
       :show-pagination="true"
-      :items-per-page="10"
+      :items-per-page="25"
       @search="handleSearch"
     >
       <!-- Custom cell renderers -->

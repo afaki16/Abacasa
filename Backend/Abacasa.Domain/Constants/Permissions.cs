@@ -188,6 +188,33 @@ namespace Abacasa.Domain.Constants
         public const string Delete = "Vehicles.Delete";
     }
 
+    // Property (mülk) permissions; işlem ekleme/düzenleme/silme Properties.Update ister
+    public static class Properties
+    {
+        public const string Read = "Properties.Read";
+        public const string Create = "Properties.Create";
+        public const string Update = "Properties.Update";
+        public const string Delete = "Properties.Delete";
+    }
+
+    // Mal varlığı (Asset) permissions
+    public static class Assets
+    {
+        public const string Read = "Assets.Read";
+        public const string Create = "Assets.Create";
+        public const string Update = "Assets.Update";
+        public const string Delete = "Assets.Delete";
+    }
+
+    // Varlık fiyat listesi (AssetPrice) permissions
+    public static class AssetPrices
+    {
+        public const string Read = "AssetPrices.Read";
+        public const string Create = "AssetPrices.Create";
+        public const string Update = "AssetPrices.Update";
+        public const string Delete = "AssetPrices.Delete";
+    }
+
     // Exchange rate permissions
     public static class ExchangeRates
     {

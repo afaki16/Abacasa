@@ -24,4 +24,8 @@ public class Expense : BaseAuditableEntity, ITenantScoped
     public int? RecurringPaymentId { get; set; }
     public RecurringPayment? RecurringPayment { get; set; }
     public DateOnly? RecurringPaymentMonth { get; set; }
+
+    // İsteğe bağlı mülk (mülk sayfası ve mülk yıllık özeti)
+    public int? PropertyId { get; set; }
+    public Property? Property { get; set; }
 }

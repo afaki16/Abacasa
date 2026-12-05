@@ -28,6 +28,10 @@ public abstract class RecurringPaymentFieldsValidator<T> : AbstractValidator<T> 
             .GreaterThan(0).WithMessage(localizer["validation.required", localizer["validation.fields.personId"]])
             .When(x => x.OwnerPersonId.HasValue);
 
+        RuleFor(x => x.PropertyId)
+            .GreaterThan(0).WithMessage(localizer["validation.required", localizer["validation.fields.propertyId"]])
+            .When(x => x.PropertyId.HasValue);
+
         RuleFor(x => x.ExpectedAmount)
             .GreaterThan(0).WithMessage(localizer["validation.greaterThan", localizer["validation.fields.expectedAmount"], 0])
             .When(x => x.ExpectedAmount.HasValue);

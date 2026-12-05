@@ -23,6 +23,10 @@ public class DebtListDto
     public decimal? RemainingInTry { get; set; } // USD'de kur yoksa null
     public int PaymentCount { get; set; }
     public bool HasPayments { get; set; }
+    public DateOnly? LastPaymentDate { get; set; }   // Son ödemenin tarihi; ödeme yoksa null
+    // Yabancı birimde borç tarihindeki kur ve tutarın o kurla TL karşılığı; TL borçta ya da kur kayıtlı değilse null
+    public decimal? RateAtDate { get; set; }
+    public decimal? AmountInTryAtDate { get; set; }
 
     public DateTime CreatedDate { get; set; }
 }

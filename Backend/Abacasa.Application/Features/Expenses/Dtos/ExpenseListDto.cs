@@ -17,5 +17,7 @@ public class ExpenseListDto
     public PaymentMethodType PaymentMethodType { get; set; }
     public int? OwnerPersonId { get; set; }
     public string? OwnerPersonName { get; set; }     // Boşsa harcama hanenindir
+    public int? PropertyId { get; set; }
+    public string? PropertyName { get; set; }
     public DateTime CreatedDate { get; set; }
 }

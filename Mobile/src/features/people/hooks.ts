@@ -21,7 +21,7 @@ export const personKeys = {
 /**
  * Kişi adı birçok kayıtta düz alan olarak döner; ad değişince bunları gösteren önbellekler tazelenir:
  * harcama sahibi (['expenses']), özetin kişi kırılımı (['dashboard']), ödeme aracı sahibi (['paymentMethods']),
- * sabit ödeme / bağış / borç / yıllık tablo / araç / bağış hedefi / emanet satırları ve
+ * sabit ödeme / bağış / borç / yıllık tablo / araç / mülk / bağış hedefi / emanet satırları ve
  * hane üyelerine bağlı kişi adı (['household']).
  */
 const RENAME_AFFECTED_ROOTS = [
@@ -35,6 +35,7 @@ const RENAME_AFFECTED_ROOTS = [
   ['debts'],
   ['ledger'],
   ['vehicles'],
+  ['properties'],
   ['household'],
 ] as const;
 

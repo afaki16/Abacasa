@@ -62,6 +62,17 @@ public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand,
                     _localizer["expenses.ownerNotFound"]));
         }
 
+        // Mülk repository ile yüklenir (tenant filtresi uygulanır); başka hanenin mülkü bulunamaz
+        Property? property = null;
+        if (request.PropertyId.HasValue)
+        {
+            property = await _unitOfWork.Properties.GetByIdAsync(request.PropertyId.Value);
+            if (property == null)
+                return Result<ExpenseListDto>.Failure(Error.Failure(
+                    ErrorCode.ValidationFailed,
+                    _localizer["properties.notFound"]));
+        }
+
         expense.Date = request.Date;
         expense.Amount = request.Amount;
         expense.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
@@ -71,6 +82,8 @@ public class UpdateExpenseCommandHandler : IRequestHandler<UpdateExpenseCommand,
         expense.PaymentMethod = paymentMethod;
         expense.OwnerPersonId = owner?.Id;
         expense.OwnerPerson = owner;
+        expense.PropertyId = property?.Id;
+        expense.Property = property;
 
         _unitOfWork.Expenses.Update(expense);
         await _unitOfWork.SaveChangesAsync();

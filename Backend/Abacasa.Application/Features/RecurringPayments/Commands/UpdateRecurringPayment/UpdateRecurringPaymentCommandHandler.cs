@@ -84,6 +84,17 @@ public class UpdateRecurringPaymentCommandHandler : IRequestHandler<UpdateRecurr
                     _localizer["recurringPayments.ownerNotFound"]));
         }
 
+        // Mülk repository ile yüklenir (tenant filtresi uygulanır); başka hanenin mülkü bulunamaz
+        Property? property = null;
+        if (request.PropertyId.HasValue)
+        {
+            property = await _unitOfWork.Properties.GetByIdAsync(request.PropertyId.Value);
+            if (property == null)
+                return Result<RecurringPaymentListDto>.Failure(Error.Failure(
+                    ErrorCode.ValidationFailed,
+                    _localizer["properties.notFound"]));
+        }
+
         var (dueDay, startMonth, expectedAmount) = RecurringPaymentSchedule.Derive(request);
 
         plan.Name = name;
@@ -103,6 +114,8 @@ public class UpdateRecurringPaymentCommandHandler : IRequestHandler<UpdateRecurr
         plan.TotalAmount = request.TotalAmount;
         plan.InstallmentCount = request.InstallmentCount;
         plan.FirstDueDate = request.FirstDueDate;
+        plan.PropertyId = property?.Id;
+        plan.Property = property;
 
         _unitOfWork.RecurringPayments.Update(plan);
         await _unitOfWork.SaveChangesAsync();

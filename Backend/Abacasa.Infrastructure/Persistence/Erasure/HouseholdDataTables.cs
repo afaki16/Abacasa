@@ -13,18 +13,22 @@ public static class HouseholdDataTables
     public static readonly Type[] DeleteOrder =
     {
         typeof(VehicleObligation),   // → Vehicles, Expenses
+        typeof(PropertyObligation),  // → Properties, Expenses
         typeof(FundMovement),        // → DonationFunds
         typeof(MonthlyAmount),       // → LedgerItems
         typeof(DebtPayment),         // → Debts
-        typeof(Expense),             // → Categories, PaymentMethods, RecurringPayments, People
+        typeof(Expense),             // → Categories, PaymentMethods, RecurringPayments, People, Properties
         typeof(Donation),            // → DonationFunds, PaymentMethods, RecurringPayments, People
-        typeof(RecurringPayment),    // → Categories, PaymentMethods, People
+        typeof(RecurringPayment),    // → Categories, PaymentMethods, People, Properties
         typeof(Debt),                // → People
         typeof(DonationFund),        // → People
         typeof(DonationTarget),      // → People
         typeof(Budget),              // → People, Categories
-        typeof(LedgerItem),          // → People
+        typeof(LedgerItem),          // → People, Properties
         typeof(Vehicle),             // → People
+        typeof(Property),            // → People
+        typeof(Asset),               // → People, AssetPrices
+        typeof(AssetPrice),
         typeof(ExchangeRate),
         typeof(Category),
         typeof(PaymentMethod),       // → People

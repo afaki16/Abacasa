@@ -22,6 +22,11 @@ jest.mock('@/features/budgets/hooks', () => ({
   useBudgetReport: () => ({ data: undefined, isPending: false, isError: false }),
 }));
 
+// Açılış dönemi için kart listesi; kart yoksa takvim ayı.
+jest.mock('@/features/paymentMethods/hooks', () => ({
+  usePaymentMethodOptions: () => ({ data: [], isPending: false, isError: false }),
+}));
+
 let mockDashboard: Dashboard;
 jest.mock('@/features/dashboard/hooks', () => ({
   useDashboard: () => ({

@@ -10,6 +10,8 @@ public class LedgerItemListDto
     public LedgerDirection Direction { get; set; }
     public int? OwnerPersonId { get; set; }
     public string? OwnerName { get; set; }       // Boşsa kalem hanenindir
+    public int? PropertyId { get; set; }
+    public string? PropertyName { get; set; }
     public bool IsActive { get; set; }
     /// Tutarı varsa yön değiştirilemez ve kalem silinemez (handler'da doldurulur)
     public bool HasAmounts { get; set; }

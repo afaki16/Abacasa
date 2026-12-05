@@ -28,6 +28,7 @@ export function ExpenseRow({ expense, onEdit, onDelete }: ExpenseRowProps) {
   const meta = [
     expense.description ? expense.categoryName : null,
     expense.ownerPersonName,
+    expense.propertyName,
     isMealCard ? null : expense.paymentMethodName,
   ]
     .filter(Boolean)

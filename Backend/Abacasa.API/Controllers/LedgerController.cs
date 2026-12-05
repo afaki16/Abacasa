@@ -7,6 +7,7 @@ using Abacasa.Application.Features.Ledger.Queries.GetAllLedgerItems;
 using Abacasa.Application.Features.Ledger.Queries.GetLedgerItemById;
 using Abacasa.Application.Features.Ledger.Queries.GetLedgerYear;
 using Abacasa.Domain.Common.Enums;
+using Abacasa.Domain.Models;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -83,7 +84,8 @@ public class LedgerController : BaseController
         {
             Name = dto.Name,
             Direction = dto.Direction,
-            OwnerPersonId = dto.OwnerPersonId
+            OwnerPersonId = dto.OwnerPersonId,
+            PropertyId = dto.PropertyId
         });
 
         if (result.IsSuccess)
@@ -114,6 +116,7 @@ public class LedgerController : BaseController
             Name = dto.Name,
             Direction = dto.Direction,
             OwnerPersonId = dto.OwnerPersonId,
+            PropertyId = dto.PropertyId,
             IsActive = dto.IsActive
         });
         return HandleResult(result);
@@ -173,9 +176,18 @@ public class LedgerController : BaseController
     [ProducesResponseType(400)]
     [ProducesResponseType(401)]
     [ProducesResponseType(403)]
-    public async Task<IActionResult> GetLedgerYear(int year)
+    public async Task<IActionResult> GetLedgerYear(int year, [FromQuery] string? owner = null)
     {
-        var result = await _mediator.Send(new GetLedgerYearQuery { Year = year });
+        // owner: boş = hanenin tamamı, "shared" = kişiye bağlı olmayanlar, sayı = o kişi
+        OwnerScope? scope = null;
+        if (owner == "shared")
+            scope = new OwnerScope(null);
+        else if (int.TryParse(owner, out var personId) && personId > 0)
+            scope = new OwnerScope(personId);
+        else if (!string.IsNullOrEmpty(owner))
+            return BadRequest();
+
+        var result = await _mediator.Send(new GetLedgerYearQuery { Year = year, Owner = scope });
         return HandleResult(result);
     }
 }

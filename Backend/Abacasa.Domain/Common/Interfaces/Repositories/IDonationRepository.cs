@@ -28,10 +28,10 @@ public interface IDonationRepository : IRepository<Donation, int>
     Task<List<SpendingTotal>> GetTotalsByPaymentMethodAndPersonAsync(DonationFilter filter);
 
     // Yıllık tablo; yemek kartı hariç (kaydın gerçek aracı). Plana bağlı kayıtlar vade ayına (RecurringPaymentMonth) göre.
-    Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year);
+    Task<List<(int RecurringPaymentId, int Month, decimal Total)>> GetPlanMonthTotalsAsync(int year, OwnerScope? owner = null);
 
     // Yıllık tablo; yemek kartı hariç, plana bağlı ve emanetten dağıtılan olmayanlar, kayıt ayına göre
-    Task<List<(int Month, decimal Total)>> GetUnplannedMonthTotalsAsync(int year);
+    Task<List<(int Month, decimal Total)>> GetUnplannedMonthTotalsAsync(int year, OwnerScope? owner = null);
 
     // Emanetten dağıtılan bağışlar (FundId dolu), listeyle aynı filtrelerle
     Task<(decimal Total, int Count)> GetFundDistributedTotalsAsync(DonationFilter filter);

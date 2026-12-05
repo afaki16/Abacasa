@@ -15,6 +15,9 @@ export interface Expense {
   /** Boşsa harcama hanenindir */
   ownerPersonId?: number
   ownerPersonName?: string
+  /** Bağlı mülk; boşsa mülke bağlı değil */
+  propertyId?: number | null
+  propertyName?: string | null
   createdDate: string
 }
 
@@ -25,6 +28,7 @@ export interface CreateExpenseRequest {
   categoryId: number
   paymentMethodId: number
   ownerPersonId?: number
+  propertyId?: number | null
 }
 
 export interface UpdateExpenseRequest extends CreateExpenseRequest {
@@ -37,6 +41,7 @@ export interface ExpenseFilters {
   categoryId?: number
   paymentMethodId?: number
   ownerPersonId?: number
+  propertyId?: number
 }
 
 export interface ExpenseSummary {

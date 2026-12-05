@@ -52,6 +52,7 @@ public class RecurringPaymentRepository : RepositoryBase<RecurringPayment, int>,
             .Include(rp => rp.PaymentMethod)
             .Include(rp => rp.Category)
             .Include(rp => rp.OwnerPerson)
+            .Include(rp => rp.Property)
             .OrderBy(rp => rp.Name)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -66,6 +67,7 @@ public class RecurringPaymentRepository : RepositoryBase<RecurringPayment, int>,
             .Include(rp => rp.PaymentMethod)
             .Include(rp => rp.Category)
             .Include(rp => rp.OwnerPerson)
+            .Include(rp => rp.Property)
             .FirstOrDefaultAsync(rp => rp.Id == id);
     }
 
@@ -76,6 +78,7 @@ public class RecurringPaymentRepository : RepositoryBase<RecurringPayment, int>,
             .Include(rp => rp.PaymentMethod)
             .Include(rp => rp.Category)
             .Include(rp => rp.OwnerPerson)
+            .Include(rp => rp.Property)
             .FirstOrDefaultAsync(rp => rp.Id == id);
     }
 

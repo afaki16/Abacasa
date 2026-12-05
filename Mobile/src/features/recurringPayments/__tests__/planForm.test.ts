@@ -138,11 +138,12 @@ describe('form ↔ istek', () => {
 
   it('bağışta kategori null, alıcı kırpılır', () => {
     const r = planFormToRequest(
-      base({ group: 'donation', recipient: '  Elif ', donationKind: 'Scholarship' }),
+      base({ group: 'donation', recipient: '  Elif ', donationKind: 'Scholarship', propertyId: 7 }),
     );
     expect(r).toMatchObject({
       kind: 'Donation',
       categoryId: null,
+      propertyId: null,
       recipient: 'Elif',
       donationKind: 'Scholarship',
     });
@@ -165,7 +166,10 @@ describe('form ↔ istek', () => {
       installmentCount: '12',
       dueDay: null,
     });
+    expect(planToForm(plan({ propertyId: 7 }), '2026-11-08').propertyId).toBe(7);
+    expect(planFormToRequest(planToForm(plan({ propertyId: 7 }), '2026-11-08')).propertyId).toBe(7);
     expect(planToForm(plan({}), '2026-11-08')).toMatchObject({
+      propertyId: null,
       startYear: 2026,
       startMonth: 11,
       expectedAmount: '22000,00',

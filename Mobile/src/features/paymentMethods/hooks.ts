@@ -46,11 +46,12 @@ export function usePaymentMethodsInfinite(params: PaymentMethodListParams) {
 }
 
 /** Ödeme aracı seçicileri ve kart dönemi seçimi (pasifler dahil). */
-export function usePaymentMethodOptions() {
+export function usePaymentMethodOptions(enabled = true) {
   return useQuery<PaymentMethod[], ApiError>({
     queryKey: paymentMethodKeys.options(),
     queryFn: paymentMethodsApi.options,
     staleTime: 5 * 60 * 1000,
+    enabled,
   });
 }
 

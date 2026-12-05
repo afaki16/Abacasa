@@ -44,6 +44,7 @@ public class LedgerItemRepository : RepositoryBase<LedgerItem, int>, ILedgerItem
 
         var ledgerItems = await query
             .Include(li => li.OwnerPerson)
+            .Include(li => li.Property)
             .OrderBy(li => li.Name)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -56,6 +57,7 @@ public class LedgerItemRepository : RepositoryBase<LedgerItem, int>, ILedgerItem
     {
         return await _context.Set<LedgerItem>()
             .Include(li => li.OwnerPerson)
+            .Include(li => li.Property)
             .FirstOrDefaultAsync(li => li.Id == id);
     }
 
@@ -64,6 +66,7 @@ public class LedgerItemRepository : RepositoryBase<LedgerItem, int>, ILedgerItem
         return await _context.Set<LedgerItem>()
             .AsNoTracking()
             .Include(li => li.OwnerPerson)
+            .Include(li => li.Property)
             .FirstOrDefaultAsync(li => li.Id == id);
     }
 

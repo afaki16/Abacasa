@@ -21,6 +21,10 @@ jest.mock('@/features/paymentMethods/hooks', () => ({
 jest.mock('@/features/people/hooks', () => ({
   usePersonOptions: () => ({ data: [{ id: 2, name: 'Ayşe', relation: null, createdDate: '' }], isError: false }),
 }));
+// Mülk seçici Properties.Read ister; testte kullanıcı yok, seçici görünmez.
+jest.mock('@/features/properties/hooks', () => ({
+  usePropertyOptions: () => ({ data: [], isError: false }),
+}));
 
 describe('ExpenseForm (hızlı giriş)', () => {
   it('boş gönderimde alan hataları; istek gönderilmez', async () => {

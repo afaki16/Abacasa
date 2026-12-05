@@ -18,6 +18,7 @@ export const OBLIGATION_TYPES: readonly VehicleObligationType[] = [
   'Kasko',
   'Mtv',
   'Maintenance',
+  'Other',
 ];
 
 export const OBLIGATION_ICONS: Record<VehicleObligationType, IconName> = {
@@ -26,6 +27,7 @@ export const OBLIGATION_ICONS: Record<VehicleObligationType, IconName> = {
   Kasko: 'verified-user',
   Mtv: 'receipt-long',
   Maintenance: 'build',
+  Other: 'receipt-long',
 };
 
 export type DueTone = 'overdue' | 'pending' | 'neutral';
@@ -62,10 +64,11 @@ export function vehicleBadge(
   return { kind: 'next', type: nearest.type, validUntil: nearest.validUntil };
 }
 
-/** Her tür için güncel işlem (geçerlilik sonu en geç olan; eşitse tarihi/id'si yeni olan). */
+/** Her tür için güncel işlem (geçerlilik sonu en geç olan; eşitse tarihi/id'si yeni olan). Diğer gider geçerliliği olmadığından dahil değil. */
 export function currentObligationIds(obligations: readonly VehicleObligation[]): Set<number> {
   const best = new Map<VehicleObligationType, VehicleObligation>();
   for (const o of obligations) {
+    if (o.type === 'Other') continue;
     const prev = best.get(o.type);
     const newer =
       !prev ||

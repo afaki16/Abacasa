@@ -224,7 +224,7 @@ const {
   deleteItem: deleteRole,
   itemName: () => t('roles.itemName'),
   serverSidePagination: true,
-  initialPageSize: 10,
+  initialPageSize: 25,
   initialData: rolesData
 })
 

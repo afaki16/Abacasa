@@ -23,5 +23,6 @@ public class UpdateRecurringPaymentCommand : IRequest<Result<RecurringPaymentLis
     public decimal? TotalAmount { get; set; }
     public int? InstallmentCount { get; set; }
     public DateOnly? FirstDueDate { get; set; }
+    public int? PropertyId { get; set; }
     public bool IsActive { get; set; }
 }

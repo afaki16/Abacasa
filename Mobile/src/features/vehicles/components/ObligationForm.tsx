@@ -32,7 +32,7 @@ import type { VehicleObligation, VehicleObligationFormValues } from '../types';
 
 const schema = z
   .object({
-    type: z.enum(['TrafficInsurance', 'Kasko', 'Inspection', 'Mtv', 'Maintenance']),
+    type: z.enum(['TrafficInsurance', 'Kasko', 'Inspection', 'Mtv', 'Maintenance', 'Other']),
     date: z.string().min(1, 'validation.required'),
     validUntil: z.string().min(1, 'validation.required'),
     amount: z.string(),
@@ -42,7 +42,8 @@ const schema = z
     paymentMethodId: z.number().nullable(),
   })
   .superRefine((v, ctx) => {
-    if (v.date && v.validUntil && v.validUntil <= v.date) {
+    // Diğer giderde geçerlilik sonu yok (işlem tarihiyle aynı gönderilir)
+    if (v.type !== 'Other' && v.date && v.validUntil && v.validUntil <= v.date) {
       ctx.addIssue({
         code: 'custom',
         path: ['validUntil'],
@@ -105,10 +106,11 @@ export function ObligationForm({
       paymentMethodId: null,
     },
   });
-  const [date, validUntil, createExpense, categoryId, paymentMethodId] = useWatch({
+  const [type, date, validUntil, createExpense, categoryId, paymentMethodId] = useWatch({
     control,
-    name: ['date', 'validUntil', 'createExpense', 'categoryId', 'paymentMethodId'],
+    name: ['type', 'date', 'validUntil', 'createExpense', 'categoryId', 'paymentMethodId'],
   });
+  const isOther = type === 'Other';
   const linkedExpense = !!obligation?.hasExpense;
   const activeMethods = (paymentMethods.data ?? []).filter((m) => m.isActive);
 
@@ -117,7 +119,7 @@ export function ObligationForm({
       onSubmit({
         type: v.type,
         date: v.date,
-        validUntil: v.validUntil,
+        validUntil: v.type === 'Other' ? v.date : v.validUntil,
         amount: parseAmountInput(v.amount),
         note: toNullable(v.note),
         createExpense: !linkedExpense && v.createExpense,
@@ -168,6 +170,7 @@ export function ObligationForm({
             </View>
           )}
         />
+        {isOther ? null : (
         <Controller
           control={control}
           name="validUntil"
@@ -183,6 +186,7 @@ export function ObligationForm({
             </View>
           )}
         />
+        )}
       </View>
 
       <View style={styles.field}>

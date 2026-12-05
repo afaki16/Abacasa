@@ -20,6 +20,9 @@ export interface Expense {
   /** Boşsa harcama hanenindir. */
   ownerPersonId: number | null;
   ownerPersonName: string | null;
+  /** Bağlı mülk (isteğe bağlı); mülkün yıl özetinde gider olarak görünür. */
+  propertyId?: number | null;
+  propertyName?: string | null;
   createdDate: string;
 }
 
@@ -75,9 +78,31 @@ export interface CreateExpenseRequest {
   paymentMethodId: number;
   /** Boşsa harcama hanenindir. */
   ownerPersonId: number | null;
+  /** Bağlı mülk; boşsa mülke bağlı değil. */
+  propertyId: number | null;
 }
 
 /** id yalnızca route için; gövdede backend yok sayar. */
 export interface UpdateExpenseRequest extends CreateExpenseRequest {
   id: number;
+}
+
+/** Sesli kayıtta eksik kalabilecek alanlar; sunucu bu sırayla döner. */
+export type VoiceMissingField = 'amount' | 'category' | 'paymentMethod';
+
+/** POST /api/Expenses/voice-parse: cümlenin çözümü (kayıt oluşturmaz). */
+export interface VoiceParseResult {
+  text: string;
+  /** 'YYYY-MM-DD'; cümlede tarih yoksa bugün (İstanbul). */
+  date: string;
+  /** Cümlede tarih geçti mi. */
+  dateSpoken: boolean;
+  amount: number | null;
+  categoryId: number | null;
+  categoryName: string | null;
+  paymentMethodId: number | null;
+  paymentMethodName: string | null;
+  description: string | null;
+  /** Eksik alanlar (amount → category → paymentMethod sırasıyla); tamamsa boş. */
+  missing: VoiceMissingField[];
 }

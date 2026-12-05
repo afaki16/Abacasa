@@ -12,6 +12,11 @@ const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:5166';
 // Web uygulaması: yasal metinler (Kullanım koşulları, Aydınlatma metni) buradan açılır.
 const webBaseUrl = process.env.EXPO_PUBLIC_WEB_URL || 'http://localhost:3010';
 
+// Sesli harcama: mikrofon ve konuşma tanıma izin metinleri (iOS). Android'de RECORD_AUDIO eklenir.
+const microphonePermission = 'Sesli harcama eklerken söylediklerini duymak için mikrofona erişim gerekir.';
+const speechRecognitionPermission =
+  'Söylediğin harcama cümlesini yazıya çevirmek için konuşma tanıma kullanılır.';
+
 // Opsiyonel servisler — değer verilmezse kapalıdır, hesap bağlamadan build alınabilir.
 // EAS Update (OTA): `eas init` sonrası proje ID'si (expo.dev → proje → ID).
 const easProjectId = process.env.EAS_PROJECT_ID || '';
@@ -75,15 +80,22 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // configureAndroidBackup (varsayılan true): şifreli değerler Android yedeğine girmez.
     'expo-secure-store',
     'expo-sharing',
-    // Yalnızca galeri (sistem seçicisi); kamera ve mikrofon izni istenmez.
+    // Yalnızca galeri (sistem seçicisi); kamera izni istenmez. Mikrofon burada `false` OLMAMALI: false
+    // RECORD_AUDIO'yu engeller ve iOS mikrofon metnini siler — sesli harcama (expo-speech-recognition) kullanır.
     [
       'expo-image-picker',
       {
         photosPermission: 'Profil fotoğrafı seçmek için fotoğraflarına erişim gerekir.',
         cameraPermission: false,
-        microphonePermission: false,
+        microphonePermission,
       },
     ],
+    // Sesli harcama (/expenses/voice): cihazın konuşma tanıyıcısı.
+    ['expo-speech-recognition', { microphonePermission, speechRecognitionPermission }],
+    // Android ana ekran kısayolu: simgeye uzun bas → "Sesli harcama" (abacasa://expenses/voice).
+    './plugins/withAndroidVoiceShortcut',
+    // iOS Siri: "Abacasa'ya harcama ekle" App Intent'i (README.md → "Sesli harcama ve Siri").
+    './modules/abacasa-siri/app.plugin.js',
     // Windows'ta uzun C++ yolları için yeni CMake/ninja (LongPathsEnabled=1 gerekir).
     './plugins/withAndroidCmakeVersion',
     [

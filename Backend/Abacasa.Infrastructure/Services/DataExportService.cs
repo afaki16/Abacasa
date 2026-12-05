@@ -1,5 +1,6 @@
 using Abacasa.Application.Interfaces;
 using Abacasa.Domain.Common.Enums;
+using Abacasa.Domain.Constants;
 using Abacasa.Domain.Entities;
 using Abacasa.Infrastructure.Persistence;
 using ClosedXML.Excel;
@@ -36,7 +37,7 @@ public class DataExportService : IDataExportService
         var tenant = await _context.Tenants.AsNoTracking().FirstAsync(t => t.Id == tenantId, cancellationToken);
 
         var expenses = await _context.Expenses.AsNoTracking()
-            .Include(e => e.Category).Include(e => e.PaymentMethod).Include(e => e.OwnerPerson).Include(e => e.RecurringPayment)
+            .Include(e => e.Category).Include(e => e.PaymentMethod).Include(e => e.OwnerPerson).Include(e => e.RecurringPayment).Include(e => e.Property)
             .OrderBy(e => e.Date).ThenBy(e => e.Id).ToListAsync(cancellationToken);
         var funds = await _context.DonationFunds.AsNoTracking().Include(f => f.FromPerson)
             .OrderBy(f => f.Date).ThenBy(f => f.Id).ToListAsync(cancellationToken);
@@ -44,7 +45,7 @@ public class DataExportService : IDataExportService
             .Include(d => d.GiverPerson).Include(d => d.PaymentMethod).Include(d => d.RecurringPayment)
             .OrderBy(d => d.Date).ThenBy(d => d.Id).ToListAsync(cancellationToken);
         var plans = await _context.RecurringPayments.AsNoTracking()
-            .Include(p => p.PaymentMethod).Include(p => p.Category).Include(p => p.OwnerPerson)
+            .Include(p => p.PaymentMethod).Include(p => p.Category).Include(p => p.OwnerPerson).Include(p => p.Property)
             .OrderBy(p => p.Name).ThenBy(p => p.Id).ToListAsync(cancellationToken);
         var debts = await _context.Debts.AsNoTracking().Include(d => d.CreditorPerson).Include(d => d.DebtorPerson)
             .OrderBy(d => d.Date).ThenBy(d => d.Id).ToListAsync(cancellationToken);
@@ -57,7 +58,7 @@ public class DataExportService : IDataExportService
             .OrderBy(b => b.StartYear).ThenBy(b => b.StartMonth).ThenBy(b => b.Id).ToListAsync(cancellationToken);
         var movements = await _context.FundMovements.AsNoTracking().Include(m => m.Fund).ThenInclude(f => f.FromPerson)
             .OrderBy(m => m.Date).ThenBy(m => m.Id).ToListAsync(cancellationToken);
-        var ledgerItems = await _context.LedgerItems.AsNoTracking().Include(i => i.OwnerPerson)
+        var ledgerItems = await _context.LedgerItems.AsNoTracking().Include(i => i.OwnerPerson).Include(i => i.Property)
             .OrderBy(i => i.Direction).ThenBy(i => i.Name).ToListAsync(cancellationToken);
         var monthlyAmounts = await _context.MonthlyAmounts.AsNoTracking().Include(m => m.LedgerItem)
             .OrderBy(m => m.Year).ThenBy(m => m.Month).ThenBy(m => m.LedgerItemId).ToListAsync(cancellationToken);
@@ -65,6 +66,15 @@ public class DataExportService : IDataExportService
             .OrderBy(v => v.Name).ThenBy(v => v.Id).ToListAsync(cancellationToken);
         var obligations = await _context.VehicleObligations.AsNoTracking().Include(o => o.Vehicle)
             .OrderBy(o => o.Date).ThenBy(o => o.Id).ToListAsync(cancellationToken);
+        var properties = await _context.Properties.AsNoTracking().Include(p => p.OwnerPerson)
+            .OrderBy(p => p.Name).ThenBy(p => p.Id).ToListAsync(cancellationToken);
+        var propertyObligations = await _context.PropertyObligations.AsNoTracking().Include(o => o.Property)
+            .OrderBy(o => o.Date).ThenBy(o => o.Id).ToListAsync(cancellationToken);
+        var assets = await _context.Assets.AsNoTracking().Include(a => a.OwnerPerson).Include(a => a.AssetPrice)
+            .OrderBy(a => a.OwnerPersonId == null).ThenBy(a => a.OwnerPerson != null ? a.OwnerPerson.Name : null)
+            .ThenBy(a => a.Kind).ThenBy(a => a.Name).ThenBy(a => a.Id).ToListAsync(cancellationToken);
+        var assetPrices = await _context.AssetPrices.AsNoTracking()
+            .OrderBy(p => p.Name).ThenBy(p => p.Id).ToListAsync(cancellationToken);
         var categories = await _context.Categories.AsNoTracking().OrderBy(c => c.Name).ToListAsync(cancellationToken);
         var people = await _context.People.AsNoTracking().OrderBy(p => p.Name).ToListAsync(cancellationToken);
         var paymentMethods = await _context.PaymentMethods.AsNoTracking().Include(p => p.OwnerPerson)
@@ -84,7 +94,8 @@ public class DataExportService : IDataExportService
             new Column<Expense>("Kişi", e => e.OwnerPerson?.Name),
             new Column<Expense>("Açıklama", e => e.Description),
             new Column<Expense>("Sabit ödeme", e => e.RecurringPayment?.Name),
-            new Column<Expense>("Sabit ödeme ayı", e => e.RecurringPaymentMonth, DateFormat));
+            new Column<Expense>("Sabit ödeme ayı", e => e.RecurringPaymentMonth, DateFormat),
+            new Column<Expense>("Mülk", e => e.Property?.Name));
 
         AddSheet(workbook, "Bağışlar", donations,
             new Column<Donation>("Tarih", d => d.Date, DateFormat),
@@ -114,7 +125,8 @@ public class DataExportService : IDataExportService
             new Column<RecurringPayment>("Bağış türü", p => p.DonationKind is DonationKind k ? DonationKindLabel(k) : null),
             new Column<RecurringPayment>("Toplam tutar", p => p.TotalAmount, MoneyFormat),
             new Column<RecurringPayment>("Taksit sayısı", p => p.InstallmentCount),
-            new Column<RecurringPayment>("İlk vade", p => p.FirstDueDate, DateFormat));
+            new Column<RecurringPayment>("İlk vade", p => p.FirstDueDate, DateFormat),
+            new Column<RecurringPayment>("Mülk", p => p.Property?.Name));
 
         AddSheet(workbook, "Borçlar", debts,
             new Column<Debt>("Tarih", d => d.Date, DateFormat),
@@ -170,6 +182,7 @@ public class DataExportService : IDataExportService
             new Column<LedgerItem>("Ad", i => i.Name),
             new Column<LedgerItem>("Yön", i => i.Direction == LedgerDirection.Income ? "Gelir" : "Gider"),
             new Column<LedgerItem>("Kişi", i => i.OwnerPerson?.Name),
+            new Column<LedgerItem>("Mülk", i => i.Property?.Name),
             new Column<LedgerItem>("Aktif", i => i.IsActive));
 
         AddSheet(workbook, "Yıllık tablo tutarları", monthlyAmounts,
@@ -194,6 +207,43 @@ public class DataExportService : IDataExportService
             new Column<VehicleObligation>("Tutar", o => o.Amount, MoneyFormat),
             new Column<VehicleObligation>("Harcamaya bağlı", o => o.ExpenseId != null),
             new Column<VehicleObligation>("Not", o => o.Note));
+
+        AddSheet(workbook, "Mülkler", properties,
+            new Column<Property>("Ad", p => p.Name),
+            new Column<Property>("Tür", p => PropertyTypeLabel(p.Type)),
+            new Column<Property>("Sahibi", p => p.OwnerPerson?.Name),
+            new Column<Property>("Adres", p => p.Address),
+            new Column<Property>("Aktif", p => p.IsActive),
+            new Column<Property>("Not", p => p.Note));
+
+        AddSheet(workbook, "Mülk işlemleri", propertyObligations,
+            new Column<PropertyObligation>("Mülk", o => o.Property?.Name),
+            new Column<PropertyObligation>("Tür", o => PropertyObligationTypeLabel(o.Type)),
+            new Column<PropertyObligation>("Tarih", o => o.Date, DateFormat),
+            new Column<PropertyObligation>("Geçerlilik sonu", o => o.ValidUntil, DateFormat),
+            new Column<PropertyObligation>("Tutar", o => o.Amount, MoneyFormat),
+            new Column<PropertyObligation>("Harcamaya bağlı", o => o.ExpenseId != null),
+            new Column<PropertyObligation>("Not", o => o.Note));
+
+        // TL karşılığı saklanmadığı için girilen alanlar yazılır
+        AddSheet(workbook, "Mal varlığı", assets,
+            new Column<Asset>("Ad", a => a.Name),
+            new Column<Asset>("Tür", a => AssetKindLabel(a.Kind)),
+            new Column<Asset>("Sahibi", a => a.OwnerPerson?.Name),
+            new Column<Asset>("Değerleme", a => AssetValuationLabel(a.Valuation)),
+            new Column<Asset>("Para birimi", a => a.Currency.HasValue ? CurrencyLabel(a.Currency.Value) : null),
+            new Column<Asset>("Fiyat kaydı", a => a.AssetPrice?.Name),
+            new Column<Asset>("Miktar", a => a.Quantity, RateFormat),
+            new Column<Asset>("Birim", a => a.Unit.HasValue ? AssetUnitLabel(a.Unit.Value) : a.AssetPrice != null ? AssetUnitLabel(a.AssetPrice.Unit) : null),
+            new Column<Asset>("Elle değer", a => a.ManualValue, MoneyFormat),
+            new Column<Asset>("Not", a => a.Note));
+
+        AddSheet(workbook, "Varlık fiyatları", assetPrices,
+            new Column<AssetPrice>("Ad", p => p.Name),
+            new Column<AssetPrice>("Kaynak", p => MarketPriceSources.Find(p.MarketSource)?.NameTr ?? "Elle"),
+            new Column<AssetPrice>("Birim", p => AssetUnitLabel(p.Unit)),
+            new Column<AssetPrice>("Fiyat", p => p.Price, RateFormat),
+            new Column<AssetPrice>("Fiyat tarihi", p => p.PriceDate, DateFormat));
 
         AddSheet(workbook, "Kategoriler", categories,
             new Column<Category>("Ad", c => c.Name));
@@ -401,7 +451,53 @@ public class DataExportService : IDataExportService
         VehicleObligationType.Inspection => "Muayene",
         VehicleObligationType.Mtv => "MTV",
         VehicleObligationType.Maintenance => "Bakım",
+        VehicleObligationType.Other => "Diğer gider",
         _ => type.ToString()
+    };
+
+    private static string PropertyTypeLabel(PropertyType type) => type switch
+    {
+        PropertyType.Residence => "Konut",
+        PropertyType.Commercial => "İşyeri",
+        PropertyType.Land => "Arsa",
+        PropertyType.SummerHouse => "Yazlık",
+        PropertyType.Other => "Diğer",
+        _ => type.ToString()
+    };
+
+    private static string PropertyObligationTypeLabel(PropertyObligationType type) => type switch
+    {
+        PropertyObligationType.Dask => "DASK",
+        PropertyObligationType.HomeInsurance => "Konut sigortası",
+        PropertyObligationType.LeaseContract => "Kira sözleşmesi",
+        PropertyObligationType.Other => "Diğer gider",
+        _ => type.ToString()
+    };
+
+    private static string AssetKindLabel(AssetKind kind) => kind switch
+    {
+        AssetKind.Cash => "Nakit / döviz",
+        AssetKind.Gold => "Altın",
+        AssetKind.Silver => "Gümüş",
+        AssetKind.Jewelry => "Mücevher",
+        AssetKind.Other => "Diğer",
+        _ => kind.ToString()
+    };
+
+    private static string AssetValuationLabel(AssetValuation valuation) => valuation switch
+    {
+        AssetValuation.Currency => "Kur",
+        AssetValuation.Price => "Fiyat listesi",
+        AssetValuation.Manual => "Elle değer",
+        _ => valuation.ToString()
+    };
+
+    private static string AssetUnitLabel(AssetUnit unit) => unit switch
+    {
+        AssetUnit.Piece => "adet",
+        AssetUnit.Gram => "gr",
+        AssetUnit.Unit => "birim",
+        _ => unit.ToString()
     };
 
     private static string HouseholdRoleLabel(HouseholdRole role) => role == HouseholdRole.Admin ? "Yönetici" : "Üye";

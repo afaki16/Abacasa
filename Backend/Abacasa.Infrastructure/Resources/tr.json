@@ -227,7 +227,36 @@
     "kasko": "Kasko",
     "inspection": "Muayene",
     "mtv": "MTV",
-    "maintenance": "Bakım"
+    "maintenance": "Bakım",
+    "other": "Diğer gider"
+  },
+  "properties": {
+    "notFound": "Mülk bulunamadı",
+    "ownerNotFound": "Kişi bulunamadı",
+    "hasObligations": "Kaydı olan mülk silinemez, pasife alın.",
+    "inUse": "Bu mülk kullanımda; harcama, yıllık tablo kalemi ya da sabit ödeme bağlı. Silmek yerine pasif yapabilirsiniz.",
+    "obligationNotFound": "İşlem bulunamadı",
+    "validUntilAfterDate": "Geçerlilik sonu tarihten sonra olmalıdır",
+    "expenseFieldsRequired": "Harcama için tutar, kategori ve ödeme aracı zorunludur",
+    "amountRequiredWithExpense": "Harcaması olan işlemin tutarı boş bırakılamaz"
+  },
+  "propertyObligationTypes": {
+    "dask": "DASK",
+    "homeInsurance": "Konut sigortası",
+    "leaseContract": "Kira sözleşmesi",
+    "other": "Diğer gider"
+  },
+  "assets": {
+    "notFound": "Varlık bulunamadı",
+    "ownerNotFound": "Kişi bulunamadı",
+    "assetPriceNotFound": "Fiyat kaydı bulunamadı",
+    "quarterGoldWhole": "Çeyrek altın adedi tam sayı olmalıdır"
+  },
+  "assetPrices": {
+    "notFound": "Fiyat kaydı bulunamadı",
+    "priceDateRequired": "Fiyat girildiğinde fiyat tarihi zorunludur",
+    "marketSourceInvalid": "Geçersiz otomatik fiyat kaynağı",
+    "inUse": "Bu fiyat kaydı kullanımda; bağlı varlıklar var."
   },
   "password": {
     "generationFailed": "Şifre oluşturulamadı",
@@ -323,7 +352,22 @@
       "vehicleName": "Araç adı",
       "plate": "Plaka",
       "vehicleType": "Araç türü",
-      "obligationType": "İşlem türü"
+      "obligationType": "İşlem türü",
+      "propertyId": "Mülk",
+      "propertyName": "Mülk adı",
+      "propertyType": "Mülk türü",
+      "address": "Adres",
+      "assetId": "Varlık kimliği",
+      "assetName": "Varlık adı",
+      "assetKind": "Varlık türü",
+      "valuation": "Değerleme",
+      "quantity": "Miktar",
+      "unit": "Birim",
+      "manualValue": "Elle değer",
+      "assetPriceId": "Fiyat kaydı",
+      "assetPriceName": "Fiyat adı",
+      "price": "Fiyat",
+      "voiceText": "Cümle"
     },
     "required": "{0} alanı zorunludur",
     "maxLength": "{0} en fazla {1} karakter olabilir",

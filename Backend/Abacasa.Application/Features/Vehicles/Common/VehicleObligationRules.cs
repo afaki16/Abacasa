@@ -17,8 +17,10 @@ public static class VehicleObligationRules
     public const int ReminderDaysAhead = 30;
 
     /// Araç ve tür için güncel kayıt: en büyük ValidUntil, eşitlikte en büyük Date, sonra en büyük Id
+    /// "Diğer gider" geçerliliği olmadığı için güncel kayda ve hatırlatmaya girmez.
     public static IEnumerable<VehicleObligation> PickCurrent(IEnumerable<VehicleObligation> obligations) =>
         obligations
+            .Where(o => o.Type != VehicleObligationType.Other)
             .GroupBy(o => (o.VehicleId, o.Type))
             .Select(g => g
                 .OrderByDescending(o => o.ValidUntil)
@@ -32,8 +34,13 @@ public static class VehicleObligationRules
         VehicleObligationType.Kasko => "vehicleObligationTypes.kasko",
         VehicleObligationType.Inspection => "vehicleObligationTypes.inspection",
         VehicleObligationType.Maintenance => "vehicleObligationTypes.maintenance",
+        VehicleObligationType.Other => "vehicleObligationTypes.other",
         _ => "vehicleObligationTypes.mtv"
     };
+
+    /// Diğer giderde geçerlilik sonu tutulmaz; işlem tarihiyle aynı yazılır
+    public static DateOnly ValidUntilFor(VehicleObligationType type, DateOnly date, DateOnly validUntil) =>
+        type == VehicleObligationType.Other ? date : validUntil;
 
     // İstek dilinde etiket (Özet'teki satır adı)
     public static string TypeLabel(VehicleObligationType type, IJsonStringLocalizer localizer) => localizer[TypeKey(type)];
@@ -70,7 +77,8 @@ public static class VehicleObligationRules
     /// "Harcama olarak da kaydet": tutar, kategori ve aktif ödeme aracı gerekir. Harcama işlemin tarih ve tutarıyla,
     /// aracın sahibiyle ve "{Araç adı} · {Tür etiketi}" açıklamasıyla oluşur. Hata yoksa Error null.
     public static async Task<(Expense? Expense, string? Error)> BuildExpenseAsync(IUnitOfWork unitOfWork, IJsonStringLocalizer localizer,
-        Vehicle vehicle, VehicleObligationType type, DateOnly date, decimal? amount, int? categoryId, int? paymentMethodId)
+        Vehicle vehicle, VehicleObligationType type, DateOnly date, decimal? amount, int? categoryId, int? paymentMethodId,
+        string? note = null)
     {
         if (!amount.HasValue || !categoryId.HasValue || !paymentMethodId.HasValue)
             return (null, localizer["vehicles.expenseFieldsRequired"]);
@@ -92,7 +100,10 @@ public static class VehicleObligationRules
         {
             Date = date,
             Amount = amount.Value,
-            Description = $"{vehicle.Name} · {TypeLabelTr(type, localizer)}",
+            // Diğer giderde açıklama nottan gelir (ör. "Tekne · Liman"); not yoksa tür etiketi
+            Description = type == VehicleObligationType.Other && !string.IsNullOrWhiteSpace(note)
+                ? $"{vehicle.Name} · {note.Trim()}"
+                : $"{vehicle.Name} · {TypeLabelTr(type, localizer)}",
             CategoryId = category.Id,
             Category = category,
             PaymentMethodId = paymentMethod.Id,

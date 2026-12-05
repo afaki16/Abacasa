@@ -15,4 +15,5 @@ public class GetAllExpensesQuery : IRequest<PagedResult<ExpenseListDto>>
     public int? CategoryId { get; set; }
     public int? PaymentMethodId { get; set; }
     public int? OwnerPersonId { get; set; }
+    public int? PropertyId { get; set; }
 }

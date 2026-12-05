@@ -54,11 +54,14 @@
             <span />
           </div>
           <div v-for="o in obligationRows" :key="o.id" class="ab-table__row">
-            <span class="ab-cell-icon ab-cell-strong"><AbIcon :name="obligationIcon(o.type)" color="var(--ab-pri)" />{{ getTypeLabel(o.type) }}</span>
+            <span class="ab-cell-icon ab-cell-strong"><AbIcon :name="obligationIcon(o.type)" color="var(--ab-pri)" />{{ o.type === VehicleObligationType.Other && o.note ? o.note : getTypeLabel(o.type) }}</span>
             <span class="ab-cell-muted ab-num">{{ formatDisplayDate(o.date) }}</span>
-            <span class="ab-num">{{ formatDisplayDate(o.validUntil) }}</span>
+            <span class="ab-num">{{ o.type === VehicleObligationType.Other ? '—' : formatDisplayDate(o.validUntil) }}</span>
             <span class="ab-r ab-cell-strong ab-num">{{ o.amount == null ? '—' : formatMoney(o.amount) }}</span>
-            <span class="ab-cell-actions"><span v-if="o.badge" class="ab-badge" :class="o.badge.cls">{{ o.badge.text }}</span></span>
+            <span class="ab-cell-actions">
+              <span v-if="o.badge" class="ab-badge" :class="o.badge.cls">{{ o.badge.text }}</span>
+              <button v-if="canUpdate" type="button" class="ab-icon-btn ab-icon-btn--row" :title="t('common.edit')" @click="openObligations(selected, o.id)"><AbIcon name="edit" /></button>
+            </span>
           </div>
           <div v-if="!obligationRows.length" class="veh-empty">{{ obligationsLoading ? t('common.loading') : t('vehicles.noOperations') }}</div>
         </div>
@@ -88,6 +91,7 @@
   <VehicleObligationsDialog
     v-model="obligationsDialog"
     :vehicle="activeVehicle"
+    :edit-id="editObligationId"
     :categories="categories"
     :payment-methods="paymentMethods"
     @changed="refreshAll"
@@ -145,6 +149,7 @@ const OBLIGATION_ICONS: Record<VehicleObligationType, string> = {
   [VehicleObligationType.Inspection]: "fact_check",
   [VehicleObligationType.Mtv]: "receipt",
   [VehicleObligationType.Maintenance]: "build",
+  [VehicleObligationType.Other]: "receipt_long",
 };
 const vehicleIcon = (type: VehicleType) => VEHICLE_ICONS[type] ?? "directions_car";
 const obligationIcon = (type: VehicleObligationType) => OBLIGATION_ICONS[type] ?? "build";
@@ -292,8 +297,11 @@ const obligationRows = computed(() => {
 const obligationsDialog = ref(false);
 const activeVehicle = ref<Vehicle | null>(null);
 
-const openObligations = (vehicle: Vehicle) => {
+// editId verilirse pencere o işlem düzenlenir halde açılır
+const editObligationId = ref<number | null>(null);
+const openObligations = (vehicle: Vehicle, editId: number | null = null) => {
   activeVehicle.value = vehicle;
+  editObligationId.value = editId;
   obligationsDialog.value = true;
 };
 //#endregion
@@ -355,8 +363,8 @@ onMounted(async () => {
 .veh-panel__name { font: 700 19px Inter, sans-serif; }
 .veh-panel__actions { display: flex; align-items: center; gap: 4px; }
 .veh-table {
-  --ab-cols: minmax(140px, 1.4fr) 110px 130px 120px 140px;
-  --ab-table-min: 620px;
+  --ab-cols: minmax(130px, 1.4fr) 96px 112px 104px 136px;
+  --ab-table-min: 600px;
 }
 .veh-table .ab-table__head, .veh-table .ab-table__row { padding: 0 20px; }
 .veh-empty { padding: 32px 20px; text-align: center; font: 500 14px Inter, sans-serif; color: var(--ab-ink2); border-top: 1px solid var(--ab-bd); }
