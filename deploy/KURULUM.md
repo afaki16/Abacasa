@@ -20,7 +20,7 @@ Caddy sitesi: `/opt/platform/caddy/sites/abacasa-prod.caddy`.
 ## Güncelleme
 - **API:** `main`'e push → imaj derlenir → VPS: `cd /opt/apps/abacasa/prod && docker compose pull api && docker compose up -d api`
   (migration açılışta otomatik). Önce yedek: `docker exec postgres pg_dump -U postgres -Fc -d abacasa_prod > /opt/backups/predeploy/abacasa_prod-$(date -u +%F_%H%M).dump`
-- **Web:** LOKAL `cd Frontend && API_BASE_URL=https://api.abacasa.app npm run build`, `.output` içeriği VPS `web/`'e
+- **Web:** önce yereldeki `nuxi dev` süreçlerini kapat (açıkken derleme geliştirme dosyalarına bakan bir sayfa üretir, sitede /_nuxt/@vite/client 404 verir). LOKAL `cd Frontend && rm -rf .nuxt .output && API_BASE_URL=https://api.abacasa.app npm run build`, çıktıda `@vite/client` geçmemeli, `.output` içeriği VPS `web/`'e
   (`tar -czf - -C .output . | ssh contabo "cd /opt/apps/abacasa/prod/web && tar -xzf - --no-same-owner"`), sonra
   `docker compose restart web`.
 - **Landing:** `Landing/` içeriği (README hariç) VPS `landing/`'e; yeniden başlatma gerekmez.
