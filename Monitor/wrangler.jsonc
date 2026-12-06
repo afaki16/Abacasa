@@ -1,0 +1,22 @@
+// abacasa-monitor — API, web uygulaması ve tanıtım sitesi için kesinti izlemesi (cron + KV + Telegram).
+// Telegram bot'u ve sohbeti CanSayNo ile ortak; mesajlar [ABACASA …] önekiyle ayrılır.
+// Yayın: `npm run deploy`. Secret'lar: `npx wrangler@4.151.3 secret put TELEGRAM_BOT_TOKEN` (ve TELEGRAM_CHAT_ID).
+// Canlı log: `npm run tail`.
+{
+  "name": "abacasa-monitor",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-19",
+  // Her 5 dakikada bir (UTC). Ücretsiz planda hesap başına 5 cron hakkı var; cansayno-monitor ile birlikte 2'si kullanılır.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "kv_namespaces": [
+    { "binding": "STATE", "id": "f82deaaea60d44658e78aa83487913ee" }
+  ],
+  "vars": {
+    "API_HEALTH_URL": "https://api.abacasa.app/health",
+    "WEB_URL": "https://app.abacasa.app/",
+    "SITE_URL": "https://abacasa.app/"
+  },
+  // HTTP ucu yok (yalnızca scheduled); workers.dev adresi kapalı.
+  "workers_dev": false,
+  "observability": { "enabled": true }
+}

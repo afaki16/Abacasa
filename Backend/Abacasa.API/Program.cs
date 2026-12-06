@@ -51,6 +51,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse("172.16.0.0"), 12));   // Docker default bridge
     options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse("10.0.0.0"), 8));      // Common private range
     options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse("192.168.0.0"), 16));  // Common private range
+    // IPv6 unique local (Docker networks with IPv6 enabled, e.g. the shared edge network fd00:ed9e::/64).
+    // Without this, a proxy reaching us over IPv6 would be untrusted and every client would share its IP.
+    options.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(IPAddress.Parse("fc00::"), 7));
 
     // Limit forwarded header processing to the immediate proxy hop.
     options.ForwardLimit = 2;

@@ -1,0 +1,5 @@
+# abacasa-alert: Abacasa prod API hata uyarısı (Telegram, CanSayNo bot'u). Eşik betikte: fail+crit>=1.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root /opt/platform/bin/abacasa-alert.sh >> /var/log/abacasa-alert.log 2>&1
+0 6 * * 1 root /opt/platform/bin/abacasa-alert.sh --heartbeat >> /var/log/abacasa-alert.log 2>&1

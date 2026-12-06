@@ -1,0 +1,9 @@
+{
+  "name": "abacasa-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "npx wrangler@4.151.3 deploy",
+    "tail": "npx wrangler@4.151.3 tail abacasa-monitor"
+  }
+}

@@ -18,13 +18,16 @@ Caddy sitesi: `/opt/platform/caddy/sites/abacasa-prod.caddy`.
 `@`, `app`, `api` → A `167.86.89.232`, **DNS only (gri bulut)**; sertifika HTTP-01 ile alınır.
 
 ## Güncelleme
-- **API:** `main`'e push → imaj derlenir → VPS: `cd /opt/apps/abacasa/prod && docker compose pull api && docker compose up -d api`
-  (migration açılışta otomatik). Önce yedek: `docker exec postgres pg_dump -U postgres -Fc -d abacasa_prod > /opt/backups/predeploy/abacasa_prod-$(date -u +%F_%H%M).dump`
+- **API (otomatik):** `main`'e push → imaj `sha-<commit>` + `latest` → GitHub, kısıtlı `deploy` kullanıcısıyla `abacasa prod sha-<commit>` çağırır (infra › platform/deploy). deploy-app önce pg_dump alır (`/opt/backups/predeploy`, son 10), imajı çeker, `https://api.abacasa.app/health`'i bekler; sağlıksızsa önceki sürüme döner. Migration açılışta otomatik. Log: `/var/log/deploy.log`. Repo secret'ları: `DEPLOY_SSH_KEY` (Abacasa'ya özel anahtar), `DEPLOY_KNOWN_HOSTS`. Elle: `sudo /usr/local/bin/deploy-app abacasa prod sha-<40 hex>`.
 - **Web:** önce yereldeki `nuxi dev` süreçlerini kapat (açıkken derleme geliştirme dosyalarına bakan bir sayfa üretir, sitede /_nuxt/@vite/client 404 verir). LOKAL `cd Frontend && rm -rf .nuxt .output && API_BASE_URL=https://api.abacasa.app npm run build`, çıktıda `@vite/client` geçmemeli, `.output` içeriği VPS `web/`'e
   (`tar -czf - -C .output . | ssh contabo "cd /opt/apps/abacasa/prod/web && tar -xzf - --no-same-owner"`), sonra
   `docker compose restart web`.
 - **Landing:** `Landing/` içeriği (README hariç) VPS `landing/`'e; yeniden başlatma gerekmez.
 - **Caddy:** site dosyası değişince `docker exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+
+## İzleme
+- **Kesinti:** Cloudflare Worker `Monitor/` (abacasa-monitor) → API, web ve site 5 dk'da bir; Telegram (CanSayNo bot'u, `[ABACASA …]` önekli).
+- **Hata uyarısı:** `/opt/platform/bin/abacasa-alert.sh` + `/etc/cron.d/abacasa-alert` (kaynak: `deploy/alert/`). 5 dk'da bir son 5 dakikadaki `fail`+`crit` ≥ 1, API yeniden başladı/kapalı → `[ABACASA API]` mesajı, yalnızca sayı ve saat; en fazla 30 dk'da bir. Pazartesi 09:00 TR "çalışıyor". Gizli değerler `/root/.cansayno-alert` (ortak). Log `/var/log/abacasa-alert.log`. Deneme: `FAIL_MIN=0 STATE_DIR=$(mktemp -d) /opt/platform/bin/abacasa-alert.sh`.
 
 ## İlk kurulum (2026-12-05)
 1. `create-app-db.sh abacasa_prod`, `.env` sunucuda üretildi (SMTP değerleri CanSayNo prod'dan).
