@@ -19,10 +19,7 @@ Caddy sitesi: `/opt/platform/caddy/sites/abacasa-prod.caddy`.
 
 ## Güncelleme
 - **API (otomatik):** `main`'e push → imaj `sha-<commit>` + `latest` → GitHub, kısıtlı `deploy` kullanıcısıyla `abacasa prod sha-<commit>` çağırır (infra › platform/deploy). deploy-app önce pg_dump alır (`/opt/backups/predeploy`, son 10), imajı çeker, `https://api.abacasa.app/health`'i bekler; sağlıksızsa önceki sürüme döner. Migration açılışta otomatik. Log: `/var/log/deploy.log`. Repo secret'ları: `DEPLOY_SSH_KEY` (Abacasa'ya özel anahtar), `DEPLOY_KNOWN_HOSTS`. Elle: `sudo /usr/local/bin/deploy-app abacasa prod sha-<40 hex>`.
-- **Web:** önce yereldeki `nuxi dev` süreçlerini kapat (açıkken derleme geliştirme dosyalarına bakan bir sayfa üretir, sitede /_nuxt/@vite/client 404 verir). LOKAL `cd Frontend && rm -rf .nuxt .output && API_BASE_URL=https://api.abacasa.app npm run build`, çıktıda `@vite/client` geçmemeli, `.output` içeriği VPS `web/`'e
-  (`tar -czf - -C .output . | ssh contabo "cd /opt/apps/abacasa/prod/web && tar -xzf - --no-same-owner"`), sonra
-  `docker compose restart web`.
-- **Landing:** `Landing/` içeriği (README hariç) VPS `landing/`'e; yeniden başlatma gerekmez.
+- **Web ve landing (otomatik):** API ile aynı akış. `Frontend/` ve `Landing/` değişikliği de push’ta derlenir; üç imaj (`abacasa-api`, `abacasa-web`, `abacasa-landing`) aynı `sha-<commit>` etiketini taşır, sunucudaki tek `IMAGE_TAG` üçünü birlikte günceller. Web imajı `API_BASE_URL=https://api.abacasa.app` ile derlenir (Frontend/Dockerfile; çıktıda `@vite/client` varsa derleme düşer). deploy-app API `/health`’ten sonra `app.abacasa.app` ve `abacasa.app`’in 200 vermesini de bekler; biri bozuksa üçü birlikte önceki sürüme döner.
 - **Caddy:** site dosyası değişince `docker exec caddy caddy reload --config /etc/caddy/Caddyfile`.
 
 ## İzleme

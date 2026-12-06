@@ -32,32 +32,20 @@ services:
     networks: [edge, data]
     mem_limit: 512m
 
-  # Web (Nuxt SPA): Nitro sunucusu güvenlik başlıklarını (CSP vb.) da verir.
-  # ./web = yerelde API_BASE_URL=https://api.abacasa.app ile alınan `npm run build` çıktısı (.output).
+  # Web (Nuxt SPA): Nitro sunucusu güvenlik başlıklarını (CSP vb.) da verir. İmaj CI'da
+  # API_BASE_URL=https://api.abacasa.app ile derlenir (Frontend/Dockerfile); API ile aynı IMAGE_TAG.
   web:
-    image: node:24-alpine
+    image: ghcr.io/afaki16/abacasa-web:${IMAGE_TAG}
     container_name: abacasa-${APP_ENV}-web
     restart: unless-stopped
-    user: "1000:1000"
-    working_dir: /app
-    command: ["node", "server/index.mjs"]
-    environment:
-      NODE_ENV: production
-      PORT: "3000"
-      HOST: "0.0.0.0"
-    volumes:
-      - ./web:/app:ro
     networks: [edge]
     mem_limit: 256m
 
-  # Tanıtım sayfası (abacasa.app): ./landing klasörü olduğu gibi sunulur.
+  # Tanıtım sayfası (abacasa.app): Landing/ dosyaları imajın içinde (Landing/Dockerfile).
   landing:
-    image: caddy:2.10-alpine
+    image: ghcr.io/afaki16/abacasa-landing:${IMAGE_TAG}
     container_name: abacasa-${APP_ENV}-landing
     restart: unless-stopped
-    command: ["caddy", "file-server", "--root", "/srv", "--listen", ":8080"]
-    volumes:
-      - ./landing:/srv:ro
     networks: [edge]
     mem_limit: 64m
 
