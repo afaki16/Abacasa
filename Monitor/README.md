@@ -7,8 +7,10 @@ Cloudflare Worker: 5 dakikada bir Abacasa'yı kontrol eder, Telegram'a yazar (Ca
 | `[ABACASA API]` | https://api.abacasa.app/health | 200 + `Healthy` |
 | `[ABACASA WEB]` | https://app.abacasa.app/ | 200 + `<title>Abacasa` |
 | `[ABACASA SİTE]` | https://abacasa.app/ | 200 + `Abacasa` |
+| `[ABACASA TEST API]` | https://api-test.abacasa.app/health | 200 + `Healthy` (sessiz, 3 hata) |
+| `[ABACASA TEST WEB]` | https://app-test.abacasa.app/ | 200 + `<title>Abacasa` (sessiz, 3 hata) |
 
-- **DOWN:** art arda 2 başarısız kontrolde sesli bildirim (HTTP ≠ 200, beklenen metin yok, 10 sn zaman aşımı, TLS/bağlantı hatası). Kesinti boyunca tekrar yazmaz.
+- **DOWN:** prod'da art arda 2, test'te 3 başarısız kontrolde (test sessiz) bildirim (HTTP ≠ 200, beklenen metin yok, 10 sn zaman aşımı, TLS/bağlantı hatası). Kesinti boyunca tekrar yazmaz.
 - **RECOVERED:** düzelince bir kez, kesinti süresiyle.
 - **İzleme çalışıyor:** haftada bir (ilk çalıştırmada da). Gelmezse izleyici bozuktur.
 - Durum KV'de (`STATE`, tek anahtar `state`), yalnızca değişince yazılır.

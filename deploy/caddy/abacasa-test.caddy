@@ -1,0 +1,13 @@
+# Abacasa test (develop dalı). Cloudflare'de api-test ve app-test "DNS only" (gri bulut) olmalı.
+# Arama motorları test ortamını dizine almasın.
+api-test.abacasa.app {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy abacasa-test-api:8080
+}
+
+app-test.abacasa.app {
+	encode zstd gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy abacasa-test-web:3000
+}

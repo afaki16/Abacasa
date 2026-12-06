@@ -1,0 +1,18 @@
+// abacasa.app — tanıtım sitesi, Cloudflare Workers statik site (CanSayNo/Web ile aynı düzen).
+// Yayın: `npx wrangler@4.151.3 deploy` (bu klasörde). main'e Landing/ değişikliği push'lanınca
+// .github/workflows/landing.yml aynı komutu çalıştırır. Alan adı Worker'a otomatik bağlanır.
+{
+  "name": "abacasa-landing",
+  "account_id": "0090b27ead86002ca708b6ebb891f3b8",
+  "compatibility_date": "2026-10-19",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "none",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "abacasa.app", "custom_domain": true }
+  ],
+  // Önizleme adresi (*.workers.dev) kapalı: site yalnızca abacasa.app'te
+  "workers_dev": false
+}

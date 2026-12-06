@@ -1,9 +1,10 @@
-# Abacasa — prod. Ortak platform (Caddy + Postgres) /opt/platform'da.
-# Sunucuda: /opt/apps/abacasa/prod/compose.yml + .env
-#   docker compose pull && docker compose up -d
+# Abacasa — prod ve test aynı dosya. Ortak platform (Caddy + Postgres) /opt/platform'da.
+# Sunucuda: /opt/apps/abacasa/<prod|test>/compose.yml + .env (APP_ENV=prod|test)
+# Güncelleme CI'dan (deploy-app IMAGE_TAG'i değiştirir); elle: docker compose pull && docker compose up -d
 # Dışarıya port AÇMAZ: Caddy edge ağından, API Postgres'e data ağından ulaşır.
+# Tanıtım sitesi (abacasa.app) burada değil: Cloudflare Workers (Landing/wrangler.jsonc).
 
-name: abacasa-${APP_ENV:?APP_ENV gerekli (prod)}
+name: abacasa-${APP_ENV:?APP_ENV gerekli (prod|test)}
 
 services:
   api:
@@ -22,8 +23,12 @@ services:
       NotificationService__Mail__Username: ${SMTP_USER:-}
       NotificationService__Mail__Password: ${SMTP_PASSWORD:-}
       NotificationService__Mail__FromAddress: ${SMTP_FROM:-noreply@factech.app}
-      NotificationService__Mail__FromName: Abacasa
+      NotificationService__Mail__FromName: ${SMTP_FROM_NAME:-Abacasa}
       NotificationService__Mail__EnableSsl: "true"
+      # Yalnızca BOŞ veritabanında superadmin/admin oluşturmak için (ilk girişte değiştirilmesi zorunlu).
+      # Prod'da boş; test'te sunucuda üretilir (/opt/apps/abacasa/test/initial-passwords.txt).
+      INITIAL_SUPERADMIN_PASSWORD: ${INITIAL_SUPERADMIN_PASSWORD:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
     volumes:
       # ASP.NET Data Protection anahtarları container yeniden oluşunca kaybolmasın (sahibi 1654).
       - ./data-protection:/home/app/.aspnet/DataProtection-Keys
@@ -32,22 +37,14 @@ services:
     networks: [edge, data]
     mem_limit: 512m
 
-  # Web (Nuxt SPA): Nitro sunucusu güvenlik başlıklarını (CSP vb.) da verir. İmaj CI'da
-  # API_BASE_URL=https://api.abacasa.app ile derlenir (Frontend/Dockerfile); API ile aynı IMAGE_TAG.
+  # Web (Nuxt SPA): Nitro sunucusu güvenlik başlıklarını (CSP vb.) da verir. API adresi derlemeye
+  # gömülü olduğundan imaj ortama özel (abacasa-web-prod / abacasa-web-test); API ile aynı IMAGE_TAG.
   web:
-    image: ghcr.io/afaki16/abacasa-web:${IMAGE_TAG}
+    image: ghcr.io/afaki16/abacasa-web-${APP_ENV}:${IMAGE_TAG}
     container_name: abacasa-${APP_ENV}-web
     restart: unless-stopped
     networks: [edge]
     mem_limit: 256m
-
-  # Tanıtım sayfası (abacasa.app): Landing/ dosyaları imajın içinde (Landing/Dockerfile).
-  landing:
-    image: ghcr.io/afaki16/abacasa-landing:${IMAGE_TAG}
-    container_name: abacasa-${APP_ENV}-landing
-    restart: unless-stopped
-    networks: [edge]
-    mem_limit: 64m
 
 networks:
   edge:

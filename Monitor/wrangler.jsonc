@@ -14,7 +14,9 @@
   "vars": {
     "API_HEALTH_URL": "https://api.abacasa.app/health",
     "WEB_URL": "https://app.abacasa.app/",
-    "SITE_URL": "https://abacasa.app/"
+    "SITE_URL": "https://abacasa.app/",
+    "TEST_API_HEALTH_URL": "https://api-test.abacasa.app/health",
+    "TEST_WEB_URL": "https://app-test.abacasa.app/"
   },
   // HTTP ucu yok (yalnızca scheduled); workers.dev adresi kapalı.
   "workers_dev": false,

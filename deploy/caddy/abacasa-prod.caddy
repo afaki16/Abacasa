@@ -1,4 +1,5 @@
-# Abacasa prod. Cloudflare'de abacasa.app, app.abacasa.app ve api.abacasa.app "DNS only" (gri bulut) olmalı.
+# Abacasa prod. Cloudflare'de app.abacasa.app ve api.abacasa.app "DNS only" (gri bulut) olmalı.
+# abacasa.app (tanıtım sitesi) burada değil: Cloudflare Workers (Landing/wrangler.jsonc).
 api.abacasa.app {
 	encode zstd gzip
 	reverse_proxy abacasa-prod-api:8080
@@ -8,10 +9,4 @@ api.abacasa.app {
 app.abacasa.app {
 	encode zstd gzip
 	reverse_proxy abacasa-prod-web:3000
-}
-
-# Tanıtım sayfası (statik)
-abacasa.app {
-	encode zstd gzip
-	reverse_proxy abacasa-prod-landing:8080
 }

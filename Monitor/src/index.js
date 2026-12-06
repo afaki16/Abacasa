@@ -7,11 +7,14 @@ const HEARTBEAT_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Hedefler wrangler.jsonc `vars`'tan; test sırasında URL geçici olarak bozulabilir.
 function targets(env) {
-  // Hepsi 2 ardışık hatada sesli bildirim. `expect`: 200 yanıtının gövdesinde bulunması gereken metin.
+  // Prod: 2 ardışık hatada sesli bildirim. `expect`: 200 yanıtının gövdesinde bulunması gereken metin.
   return [
     { key: 'api', label: '[ABACASA API]', url: env.API_HEALTH_URL, expect: 'Healthy', failsBeforeAlert: 2, silent: false },
     { key: 'web', label: '[ABACASA WEB]', url: env.WEB_URL, expect: '<title>Abacasa', failsBeforeAlert: 2, silent: false },
     { key: 'site', label: '[ABACASA SİTE]', url: env.SITE_URL, expect: 'Abacasa', failsBeforeAlert: 2, silent: false },
+    // Test ortamı (develop): 3 ardışık hatada sessiz bildirim.
+    { key: 'api-test', label: '[ABACASA TEST API]', url: env.TEST_API_HEALTH_URL, expect: 'Healthy', failsBeforeAlert: 3, silent: true },
+    { key: 'web-test', label: '[ABACASA TEST WEB]', url: env.TEST_WEB_URL, expect: '<title>Abacasa', failsBeforeAlert: 3, silent: true },
   ].filter((t) => t.url);
 }
 

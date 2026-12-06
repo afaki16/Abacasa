@@ -15,4 +15,4 @@ Yerelde bakmak için: `npx serve Landing` ya da herhangi bir statik sunucu.
 
 - **SEO/AEO:** başlık, açıklama, canonical/hreflang, Open Graph ve Twitter kartı; JSON-LD (FacTech Organization, WebSite, SoftwareApplication, FAQPage). FAQPage metni görünen SSS ile aynı olmalı: SSS değişince JSON-LD'yi de güncelle. `robots.txt`, `sitemap.xml` ve yapay zekâ motorları için `llms.txt`.
 - **Kimlik:** Abacasa bir FacTech ürünüdür; iletişim adresi info@factech.app.
-- **Yayın:** sunucuda /opt/apps/abacasa/prod/landing klasörüne kopyalanır (abacasa.app).
+- **Yayın:** Cloudflare Workers statik site (`wrangler.jsonc`, Worker `abacasa-landing`). `main`'e `Landing/` değişikliği push'lanınca GitHub (`.github/workflows/landing.yml`) yayınlar; elle: bu klasörde `npx wrangler@4.151.3 deploy`. `_headers` güvenlik başlıklarını verir; `.assetsignore` yayına girmeyen dosyalar.
