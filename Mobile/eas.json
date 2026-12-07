@@ -13,13 +13,21 @@
       "distribution": "internal",
       "channel": "preview",
       "environment": "preview",
-      "env": { "EXPO_PUBLIC_APP_ENV": "staging" }
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_API_URL": "https://api-test.abacasa.app",
+        "EXPO_PUBLIC_WEB_URL": "https://app-test.abacasa.app"
+      }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "environment": "production",
-      "env": { "EXPO_PUBLIC_APP_ENV": "production" }
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_API_URL": "https://api.abacasa.app",
+        "EXPO_PUBLIC_WEB_URL": "https://app.abacasa.app"
+      }
     }
   },
   "submit": {

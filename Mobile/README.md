@@ -100,7 +100,9 @@ Notlar:
 ## Yayın (EAS Build / Update)
 
 İlk kurulum yapıldı (2026-12-08): EAS projesi `@afaki16/abacasa` (ID `app.config.ts`'te varsayılan).
-EAS ortam değişkenleri (plaintext):
+Adresler `eas.json` profillerinin `env`'inde: `eas build` config'i yerelde, EAS ortam değişkenleri yüklenmeden
+okur; adres orada olmazsa HTTPS kontrolü build'i başlamadan durdurur. Aynı değerler `eas update` için
+EAS ortam değişkenlerinde de var (plaintext):
 
 | Ortam | `EXPO_PUBLIC_API_URL` | `EXPO_PUBLIC_WEB_URL` |
 |---|---|---|
