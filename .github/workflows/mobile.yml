@@ -24,6 +24,9 @@ jobs:
     defaults:
       run:
         working-directory: Mobile
+    # Testler cihaz dilini Türkçe varsayar (uygulamanın asıl dili); runner'ın varsayılanı en-US.
+    env:
+      LANG: tr_TR.UTF-8
     steps:
       - uses: actions/checkout@v4
 
