@@ -18,8 +18,9 @@ const speechRecognitionPermission =
   'Söylediğin harcama cümlesini yazıya çevirmek için konuşma tanıma kullanılır.';
 
 // Opsiyonel servisler — değer verilmezse kapalıdır, hesap bağlamadan build alınabilir.
-// EAS Update (OTA): `eas init` sonrası proje ID'si (expo.dev → proje → ID).
-const easProjectId = process.env.EAS_PROJECT_ID || '';
+// EAS projesi (expo.dev → afaki16/abacasa, 2026-12-08 `eas init`). ID gizli değildir; EAS Build/Update
+// komutları ve OTA güncellemeleri bunu kullanır. EAS_PROJECT_ID ile başka projeye çevrilebilir.
+const easProjectId = process.env.EAS_PROJECT_ID || 'e33d32dc-dd73-455b-9d77-59b81d2575a5';
 // Sentry: DSN public'tir (pakete gömülür). Auth token ASLA buraya girmez — yalnızca build ortamında
 // SENTRY_AUTH_TOKEN olarak durur; yoksa kaynak harita yüklemesi atlanır.
 const sentryDsn = process.env.EXPO_PUBLIC_SENTRY_DSN || '';

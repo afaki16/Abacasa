@@ -69,7 +69,7 @@ okur.
 
 | Değişken | Ne işe yarar | Nerede durur |
 |---|---|---|
-| `EAS_PROJECT_ID` | OTA güncellemeleri açar (`eas init` sonrası proje ID'si) | eas.json `env` veya EAS ortam değişkeni |
+| `EAS_PROJECT_ID` | Başka bir EAS projesine çevirir (varsayılan ID `app.config.ts`'te) | eas.json `env` veya EAS ortam değişkeni |
 | `EXPO_PUBLIC_SENTRY_DSN` | Hata raporlamayı açar (DSN public'tir) | EAS ortam değişkeni (plaintext) |
 | `SENTRY_ORG`, `SENTRY_PROJECT` | Kaynak harita yüklemesinin hedefi | EAS ortam değişkeni |
 | `SENTRY_AUTH_TOKEN` | Kaynak harita yüklemesi; yoksa yükleme atlanır, build düşmez | **EAS secret** (asla repoya/pakete değil) |
@@ -99,14 +99,15 @@ Notlar:
 
 ## Yayın (EAS Build / Update)
 
-İlk kurulum, proje başına bir kez:
+İlk kurulum yapıldı (2026-12-08): EAS projesi `@afaki16/abacasa` (ID `app.config.ts`'te varsayılan).
+EAS ortam değişkenleri (plaintext):
 
-```bash
-npm i -g eas-cli && eas login
-eas init                                  # Expo projesi oluşturur → çıkan proje ID'sini EAS_PROJECT_ID yap
-eas env:set --name EXPO_PUBLIC_API_URL --value https://api.ornek.com --environment production --visibility plaintext
-eas env:set --name EXPO_PUBLIC_API_URL --value https://staging-api.ornek.com --environment preview --visibility plaintext
-```
+| Ortam | `EXPO_PUBLIC_API_URL` | `EXPO_PUBLIC_WEB_URL` |
+|---|---|---|
+| `production` | https://api.abacasa.app | https://app.abacasa.app |
+| `preview` | https://api-test.abacasa.app (test ortamı, `develop`) | https://app-test.abacasa.app |
+
+Değiştirmek: `eas env:create --name … --value … --environment … --visibility plaintext --force`.
 
 | Profil (`eas.json`) | Ne için | Komut |
 |---|---|---|
@@ -280,9 +281,9 @@ Adım adım rehber: **[MODULE_CREATION_GUIDE.md](MODULE_CREATION_GUIDE.md)** (we
 
 - [ ] `app.config.ts`: `name`, `bundleIdentifier`, `package` (mağazaya çıktıktan sonra
       değiştirilemez), ikonlar, splash
-- [ ] Production `EXPO_PUBLIC_API_URL` HTTPS (EAS ortam değişkeni)
+- [x] Production `EXPO_PUBLIC_API_URL` HTTPS (EAS ortam değişkeni)
 - [ ] Backend'de mobil için refresh süresi (`JwtSettings:RefreshTokenExpiryInDaysRememberMe`)
-- [ ] `eas init` yapıldı, `EAS_PROJECT_ID` verildi (OTA istiyorsan)
+- [x] `eas init` yapıldı (proje ID `app.config.ts`'te)
 - [ ] Sentry DSN + `SENTRY_AUTH_TOKEN` (secret) tanımlı (hata raporu istiyorsan)
 - [ ] `preview` build'i gerçek cihazda denendi: giriş, refresh, çıkış, OTA güncellemesi
 - [ ] Örnek Kullanıcılar modülü ihtiyaç değilse kaldırıldı (`MODULE_CREATION_GUIDE.md` başı)
