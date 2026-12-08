@@ -111,6 +111,20 @@ EAS ortam değişkenlerinde de var (plaintext):
 
 Değiştirmek: `eas env:create --name … --value … --environment … --visibility plaintext --force`.
 
+**Apple girişi:** EAS'in Apple ID girişi (eas-cli 27/28) "Received undefined" hatasıyla düşüyor; Apple ID yerine
+App Store Connect API anahtarı kullanılır (Team Key `EAS`, Admin; `.p8` yalnızca bu bilgisayarda,
+`C:\Users\Hp\.app-store\AuthKey_8SKZX5PGQ2.p8` — repoya girmez). App Store Connect uygulaması: Apple ID
+`6844613800`, SKU `abacasa-ios`, Team `3RYL5R59LG`. `eas submit` anahtarı `eas.json`'dan alır; `eas build`
+için PowerShell'de önce:
+
+```powershell
+$env:EXPO_ASC_API_KEY_PATH = "C:\Users\Hp\.app-store\AuthKey_8SKZX5PGQ2.p8"
+$env:EXPO_ASC_KEY_ID = "8SKZX5PGQ2"
+$env:EXPO_ASC_ISSUER_ID = "68dac635-b0dc-4f43-8974-aacc053fdef3"
+$env:EXPO_APPLE_TEAM_ID = "3RYL5R59LG"
+$env:EXPO_APPLE_TEAM_TYPE = "INDIVIDUAL"
+```
+
 | Profil (`eas.json`) | Ne için | Komut |
 |---|---|---|
 | `development` | Geliştirme build'i (dev client), ekipte paylaşılır | `eas build --profile development --platform android` |
