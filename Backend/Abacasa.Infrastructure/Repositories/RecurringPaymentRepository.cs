@@ -1,3 +1,4 @@
+using Abacasa.Domain.Common.Enums;
 using Abacasa.Domain.Common.Interfaces.Repositories;
 using Abacasa.Domain.Entities;
 using Abacasa.Domain.Models;
@@ -34,6 +35,8 @@ public class RecurringPaymentRepository : RepositoryBase<RecurringPayment, int>,
 
         if (filter.Kind.HasValue)
             query = query.Where(rp => rp.Kind == filter.Kind.Value);
+        if (filter.ExcludeDonations)
+            query = query.Where(rp => rp.Kind != RecurringPaymentKind.Donation);
 
         if (filter.IsActive.HasValue)
             query = query.Where(rp => rp.IsActive == filter.IsActive.Value);

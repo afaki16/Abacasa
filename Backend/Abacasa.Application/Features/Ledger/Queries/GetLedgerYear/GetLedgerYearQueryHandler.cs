@@ -1,3 +1,5 @@
+using Abacasa.Application.Interfaces;
+using Abacasa.Application.Features.Households.Common;
 using Abacasa.Application.Common.Results;
 using Abacasa.Application.Features.Ledger.Common;
 using Abacasa.Application.Features.Ledger.Dtos;
@@ -22,10 +24,12 @@ public class GetLedgerYearQueryHandler : IRequestHandler<GetLedgerYearQuery, Res
     private static readonly StringComparer NameComparer = StringComparer.Create(new CultureInfo("tr-TR"), ignoreCase: true);
 
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICurrentUserService _currentUserService;
 
-    public GetLedgerYearQueryHandler(IUnitOfWork unitOfWork)
+    public GetLedgerYearQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
     {
         _unitOfWork = unitOfWork;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<LedgerYearDto>> Handle(GetLedgerYearQuery request, CancellationToken cancellationToken)
@@ -39,9 +43,11 @@ public class GetLedgerYearQueryHandler : IRequestHandler<GetLedgerYearQuery, Res
             .ToList();
         var amounts = await _unitOfWork.MonthlyAmounts.GetByYearReadOnlyAsync(year);
         var planExpenseTotals = await _unitOfWork.Expenses.GetPlanMonthTotalsAsync(year, owner);
-        var planDonationTotals = await _unitOfWork.Donations.GetPlanMonthTotalsAsync(year, owner);
+        // Bağışlar modülü kapalıysa bağış satırları yokmuş gibi
+        var donationsOn = await HouseholdModules.IsEnabledAsync(_unitOfWork, _currentUserService, HouseholdModule.Donations);
+        var planDonationTotals = donationsOn ? await _unitOfWork.Donations.GetPlanMonthTotalsAsync(year, owner) : new();
         var categoryTotals = await _unitOfWork.Expenses.GetUnplannedCategoryMonthTotalsAsync(year, owner);
-        var donationTotals = await _unitOfWork.Donations.GetUnplannedMonthTotalsAsync(year, owner);
+        var donationTotals = donationsOn ? await _unitOfWork.Donations.GetUnplannedMonthTotalsAsync(year, owner) : new();
 
         var amountsByItem = amounts
             .GroupBy(a => a.LedgerItemId)

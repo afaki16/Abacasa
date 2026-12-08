@@ -1,5 +1,6 @@
 using Abacasa.Application.Common.Localization;
 using Abacasa.Application.Common.Results;
+using Abacasa.Application.Features.Households.Common;
 using Abacasa.Application.Features.Users.Dtos;
 using Abacasa.Application.Interfaces;
 using Abacasa.Domain.Common.Enums;
@@ -28,10 +29,20 @@ public class UpdateHouseholdModulesCommandHandler : IRequestHandler<UpdateHouseh
         if (tenant == null)
             return Result<HouseholdModulesDto>.Failure(Error.Failure(ErrorCode.NotFound, _localizer["households.notFound"]));
 
-        tenant.DonationExtrasEnabled = request.DonationExtras;
+        tenant.DebtsEnabled = request.Debts ?? tenant.DebtsEnabled;
+        tenant.DonationsEnabled = request.Donations ?? tenant.DonationsEnabled;
+        tenant.DonationExtrasEnabled = request.DonationExtras ?? tenant.DonationExtrasEnabled;
+        // Alt modül üstü olmadan açılamaz; açılırken Bağışlar da açılır
+        if (request.DonationExtras == true)
+            tenant.DonationsEnabled = true;
+        tenant.BudgetsEnabled = request.Budgets ?? tenant.BudgetsEnabled;
+        tenant.LedgerEnabled = request.Ledger ?? tenant.LedgerEnabled;
+        tenant.VehiclesEnabled = request.Vehicles ?? tenant.VehiclesEnabled;
+        tenant.PropertiesEnabled = request.Properties ?? tenant.PropertiesEnabled;
+        tenant.AssetsEnabled = request.Assets ?? tenant.AssetsEnabled;
         _unitOfWork.Tenants.Update(tenant);
         await _unitOfWork.SaveChangesAsync();
 
-        return Result<HouseholdModulesDto>.Success(new HouseholdModulesDto { DonationExtras = tenant.DonationExtrasEnabled });
+        return Result<HouseholdModulesDto>.Success(HouseholdModules.ToDto(tenant));
     }
 }

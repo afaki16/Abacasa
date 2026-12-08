@@ -1,3 +1,4 @@
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.Debts.Commands.CreateDebt;
 using Abacasa.Application.Features.Debts.Commands.UpdateDebt;
 using Abacasa.Application.Features.Debts.Commands.DeleteDebt;
@@ -17,6 +18,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Abacasa.API.Controllers;
 
 [Authorize]
+[RequireModule(HouseholdModule.Debts)]
 public class DebtsController : BaseController
 {
     private readonly IMediator _mediator;

@@ -1,3 +1,5 @@
+using Abacasa.Application.Interfaces;
+using Abacasa.Application.Features.Households.Common;
 using Abacasa.Application.Common.Localization;
 using Abacasa.Application.Common.Results;
 using Abacasa.Application.Features.RecurringPayments.Common;
@@ -16,11 +18,13 @@ public class PayRecurringPaymentCommandHandler : IRequestHandler<PayRecurringPay
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IJsonStringLocalizer _localizer;
+    private readonly ICurrentUserService _currentUserService;
 
-    public PayRecurringPaymentCommandHandler(IUnitOfWork unitOfWork, IJsonStringLocalizer localizer)
+    public PayRecurringPaymentCommandHandler(IUnitOfWork unitOfWork, IJsonStringLocalizer localizer, ICurrentUserService currentUserService)
     {
         _unitOfWork = unitOfWork;
         _localizer = localizer;
+        _currentUserService = currentUserService;
     }
 
     private Result<RecurringPaymentPayResultDto> Invalid(string key) =>
@@ -35,6 +39,11 @@ public class PayRecurringPaymentCommandHandler : IRequestHandler<PayRecurringPay
             return Result<RecurringPaymentPayResultDto>.Failure(Error.Failure(
                 ErrorCode.NotFound,
                 _localizer["recurringPayments.notFound"]));
+
+        // Bağış planının ödemesi bağış kaydıdır: Bağışlar modülü gerekir
+        if (plan.Kind == RecurringPaymentKind.Donation &&
+            !await HouseholdModules.IsEnabledAsync(_unitOfWork, _currentUserService, HouseholdModule.Donations))
+            return Result<RecurringPaymentPayResultDto>.Failure(HouseholdModules.DisabledError(_localizer));
 
         if (!request.Month.HasValue || request.Month.Value.Day != 1)
             return Invalid("recurringPayments.monthNotFirstDay");

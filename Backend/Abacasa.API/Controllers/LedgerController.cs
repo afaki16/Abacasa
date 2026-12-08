@@ -1,3 +1,4 @@
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.Ledger.Commands.CreateLedgerItem;
 using Abacasa.Application.Features.Ledger.Commands.DeleteLedgerItem;
 using Abacasa.Application.Features.Ledger.Commands.SetMonthlyAmount;
@@ -15,6 +16,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Abacasa.API.Controllers;
 
 [Authorize]
+[RequireModule(HouseholdModule.Ledger)]
 public class LedgerController : BaseController
 {
     private readonly IMediator _mediator;

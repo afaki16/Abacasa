@@ -87,14 +87,24 @@ public class HouseholdController : BaseController
     }
 
     /// <summary>
-    /// Turn household modules on or off (donation targets and funds). Turning off keeps the data.
+    /// Turn household modules on or off. Only the fields sent change; turning a module off keeps its data.
     /// </summary>
     [HttpPut("modules")]
     [Authorize(Policy = "household.update")]
     [ProducesResponseType(typeof(HouseholdModulesDto), 200)]
-    public async Task<IActionResult> UpdateModules([FromBody] HouseholdModulesDto dto)
+    public async Task<IActionResult> UpdateModules([FromBody] UpdateHouseholdModulesDto dto)
     {
-        return HandleResult(await _mediator.Send(new UpdateHouseholdModulesCommand { DonationExtras = dto.DonationExtras }));
+        return HandleResult(await _mediator.Send(new UpdateHouseholdModulesCommand
+        {
+            Debts = dto.Debts,
+            Donations = dto.Donations,
+            DonationExtras = dto.DonationExtras,
+            Budgets = dto.Budgets,
+            Ledger = dto.Ledger,
+            Vehicles = dto.Vehicles,
+            Properties = dto.Properties,
+            Assets = dto.Assets
+        }));
     }
 
     /// <summary>

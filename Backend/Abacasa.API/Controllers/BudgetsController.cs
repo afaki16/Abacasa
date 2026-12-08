@@ -1,3 +1,5 @@
+using Abacasa.Domain.Common.Enums;
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.Budgets.Commands.CreateBudget;
 using Abacasa.Application.Features.Budgets.Commands.DeleteBudget;
 using Abacasa.Application.Features.Budgets.Commands.UpdateBudget;
@@ -12,6 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Abacasa.API.Controllers;
 
 [Authorize]
+[RequireModule(HouseholdModule.Budgets)]
 public class BudgetsController : BaseController
 {
     private readonly IMediator _mediator;

@@ -23,12 +23,16 @@ public class RecurringPaymentOccurrenceCalculation
 public static class RecurringPaymentOccurrenceCalculator
 {
     /// start ≤ vade ≤ end olan vadeler, vadeye ve ada göre sıralı. Tarihler dahil.
-    public static async Task<RecurringPaymentOccurrenceCalculation> CalculateAsync(IUnitOfWork unitOfWork, DateOnly start, DateOnly end)
+    /// includeDonationPlans false: bağış planları yokmuş gibi (hanede Bağışlar modülü kapalı).
+    public static async Task<RecurringPaymentOccurrenceCalculation> CalculateAsync(IUnitOfWork unitOfWork, DateOnly start, DateOnly end,
+        bool includeDonationPlans = true)
     {
         var fromMonth = RecurringPaymentSchedule.MonthStart(start);
         var toMonth = RecurringPaymentSchedule.MonthStart(end);
 
-        var plans = await unitOfWork.RecurringPayments.GetAllWithRelationsReadOnlyAsync();
+        var plans = (await unitOfWork.RecurringPayments.GetAllWithRelationsReadOnlyAsync())
+            .Where(p => includeDonationPlans || p.Kind != RecurringPaymentKind.Donation)
+            .ToList();
         var records = await unitOfWork.RecurringPayments.GetPaymentRecordsAsync(fromMonth, toMonth);
         var lastPaidAmounts = await unitOfWork.RecurringPayments.GetLastPaidAmountsAsync();
 

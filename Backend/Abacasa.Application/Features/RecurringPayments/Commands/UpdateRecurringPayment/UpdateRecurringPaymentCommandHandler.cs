@@ -1,3 +1,5 @@
+using Abacasa.Application.Interfaces;
+using Abacasa.Application.Features.Households.Common;
 using AutoMapper;
 using Abacasa.Application.Common.Localization;
 using Abacasa.Application.Common.Results;
@@ -16,12 +18,14 @@ public class UpdateRecurringPaymentCommandHandler : IRequestHandler<UpdateRecurr
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IJsonStringLocalizer _localizer;
+    private readonly ICurrentUserService _currentUserService;
 
-    public UpdateRecurringPaymentCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, IJsonStringLocalizer localizer)
+    public UpdateRecurringPaymentCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, IJsonStringLocalizer localizer, ICurrentUserService currentUserService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _localizer = localizer;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<RecurringPaymentListDto>> Handle(UpdateRecurringPaymentCommand request, CancellationToken cancellationToken)
@@ -33,6 +37,11 @@ public class UpdateRecurringPaymentCommandHandler : IRequestHandler<UpdateRecurr
             return Result<RecurringPaymentListDto>.Failure(Error.Failure(
                 ErrorCode.NotFound,
                 _localizer["recurringPayments.notFound"]));
+
+        // Bağış planı Bağışlar modülüne aittir
+        if ((plan.Kind == RecurringPaymentKind.Donation || request.Kind == RecurringPaymentKind.Donation) &&
+            !await HouseholdModules.IsEnabledAsync(_unitOfWork, _currentUserService, HouseholdModule.Donations))
+            return Result<RecurringPaymentListDto>.Failure(HouseholdModules.DisabledError(_localizer));
 
         var name = request.Name.Trim();
 

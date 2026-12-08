@@ -1,3 +1,4 @@
+using Abacasa.Application.Features.Households.Common;
 using Abacasa.Application.Features.Auth.Common;
 using Abacasa.Application.Features.Permissions.Dtos;
 using Abacasa.Application.Features.Roles.Dtos;
@@ -78,7 +79,7 @@ public static class UserProfileBuilder
                 Id = active.TenantId,
                 Name = active.Tenant.Name,
                 Role = active.Role.ToString(),
-                Modules = new HouseholdModulesDto { DonationExtras = active.Tenant.DonationExtrasEnabled }
+                Modules = HouseholdModules.ToDto(active.Tenant)
             },
             Memberships = memberships
                 .Select(m => new UserMembershipDto { TenantId = m.TenantId, Name = m.Tenant.Name, Role = m.Role.ToString() })

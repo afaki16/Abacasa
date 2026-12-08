@@ -1,3 +1,5 @@
+using Abacasa.Domain.Common.Enums;
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.AssetPrices.Commands.CreateAssetPrice;
 using Abacasa.Application.Features.AssetPrices.Commands.DeleteAssetPrice;
 using Abacasa.Application.Features.AssetPrices.Commands.UpdateAssetPrice;
@@ -14,6 +16,7 @@ namespace Abacasa.API.Controllers;
 // Varlık fiyat listesi; yol sözleşmede /api/asset-prices (izin adı AssetPrices'ın kebab-case hali)
 [Authorize]
 [Route("api/asset-prices")]
+[RequireModule(HouseholdModule.Assets)]
 public class AssetPricesController : BaseController
 {
     private readonly IMediator _mediator;

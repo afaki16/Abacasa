@@ -1737,6 +1737,12 @@ namespace Abacasa.Infrastructure.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AssetsEnabled")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("BudgetsEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("ContactEmail")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1753,6 +1759,9 @@ namespace Abacasa.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("DebtsEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime?>("DeletedDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -1768,6 +1777,9 @@ namespace Abacasa.Infrastructure.Migrations
                     b.Property<bool>("DonationExtrasEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("DonationsEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -1778,16 +1790,25 @@ namespace Abacasa.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<bool>("LedgerEnabled")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("PropertiesEnabled")
+                        .HasColumnType("boolean");
 
                     b.Property<int?>("UpdatedBy")
                         .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdatedDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("VehiclesEnabled")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 

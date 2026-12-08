@@ -1,3 +1,4 @@
+using Abacasa.Domain.Common.Enums;
 using Abacasa.API.Filters;
 using Abacasa.Application.Features.DonationTargets.Commands.CreateDonationTarget;
 using Abacasa.Application.Features.DonationTargets.Commands.DeleteDonationTarget;
@@ -14,7 +15,7 @@ namespace Abacasa.API.Controllers;
 
 [Authorize]
 // Bağış hedefleri ve emanetler modülü kapalıysa bütün uçlar 403
-[RequireDonationExtras]
+[RequireModule(HouseholdModule.DonationExtras)]
 public class DonationTargetsController : BaseController
 {
     private readonly IMediator _mediator;

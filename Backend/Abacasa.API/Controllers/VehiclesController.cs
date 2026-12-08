@@ -1,3 +1,5 @@
+using Abacasa.Domain.Common.Enums;
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.Vehicles.Commands.CreateVehicle;
 using Abacasa.Application.Features.Vehicles.Commands.CreateVehicleObligation;
 using Abacasa.Application.Features.Vehicles.Commands.DeleteVehicle;
@@ -16,6 +18,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Abacasa.API.Controllers;
 
 [Authorize]
+[RequireModule(HouseholdModule.Vehicles)]
 public class VehiclesController : BaseController
 {
     private readonly IMediator _mediator;

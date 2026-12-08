@@ -1,3 +1,6 @@
+using Abacasa.Domain.Common.Enums;
+using Abacasa.Application.Interfaces;
+using Abacasa.Application.Features.Households.Common;
 using AutoMapper;
 using Abacasa.Application.Common.Results;
 using Abacasa.Application.Features.RecurringPayments.Dtos;
@@ -14,8 +17,11 @@ public class GetAllRecurringPaymentsQueryHandler : IRequestHandler<GetAllRecurri
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
-    public GetAllRecurringPaymentsQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
+    private readonly ICurrentUserService _currentUserService;
+
+    public GetAllRecurringPaymentsQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICurrentUserService currentUserService)
     {
+        _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -26,7 +32,9 @@ public class GetAllRecurringPaymentsQueryHandler : IRequestHandler<GetAllRecurri
         {
             Kind = request.Kind,
             IsActive = request.IsActive,
-            SearchTerm = request.SearchTerm
+            SearchTerm = request.SearchTerm,
+            // Bağışlar modülü kapalıysa bağış planları yokmuş gibi
+            ExcludeDonations = !await HouseholdModules.IsEnabledAsync(_unitOfWork, _currentUserService, HouseholdModule.Donations)
         };
 
         var (plans, totalCount) = await _unitOfWork.RecurringPayments.GetRecurringPaymentsPagedAsync(

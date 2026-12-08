@@ -1,3 +1,5 @@
+using Abacasa.Application.Interfaces;
+using Abacasa.Application.Features.Households.Common;
 using AutoMapper;
 using Abacasa.Application.Common.Localization;
 using Abacasa.Application.Common.Results;
@@ -16,16 +18,23 @@ public class CreateRecurringPaymentCommandHandler : IRequestHandler<CreateRecurr
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IJsonStringLocalizer _localizer;
+    private readonly ICurrentUserService _currentUserService;
 
-    public CreateRecurringPaymentCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, IJsonStringLocalizer localizer)
+    public CreateRecurringPaymentCommandHandler(IUnitOfWork unitOfWork, IMapper mapper, IJsonStringLocalizer localizer, ICurrentUserService currentUserService)
     {
         _unitOfWork = unitOfWork;
         _mapper = mapper;
         _localizer = localizer;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<RecurringPaymentListDto>> Handle(CreateRecurringPaymentCommand request, CancellationToken cancellationToken)
     {
+        // Bağış planı Bağışlar modülüne aittir
+        if (request.Kind == RecurringPaymentKind.Donation &&
+            !await HouseholdModules.IsEnabledAsync(_unitOfWork, _currentUserService, HouseholdModule.Donations))
+            return Result<RecurringPaymentListDto>.Failure(HouseholdModules.DisabledError(_localizer));
+
         var name = request.Name.Trim();
 
         // Tenant filtresi ApplicationDbContext'te: kontrol sadece kullanıcının hanesinde yapılır

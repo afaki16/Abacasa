@@ -1,3 +1,5 @@
+using Abacasa.Domain.Common.Enums;
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.Properties.Commands.CreateProperty;
 using Abacasa.Application.Features.Properties.Commands.CreatePropertyObligation;
 using Abacasa.Application.Features.Properties.Commands.DeleteProperty;
@@ -18,6 +20,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Abacasa.API.Controllers;
 
 [Authorize]
+[RequireModule(HouseholdModule.Properties)]
 public class PropertiesController : BaseController
 {
     private readonly IMediator _mediator;

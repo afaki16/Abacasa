@@ -45,10 +45,33 @@ namespace Abacasa.Application.Features.Users.Dtos
         public HouseholdModulesDto Modules { get; set; } = new HouseholdModulesDto();
     }
 
+    /// Aktif hanenin isteğe bağlı modülleri (etkin durum; DonationExtras yalnızca Donations açıkken true)
     public class HouseholdModulesDto
     {
+        public bool Debts { get; set; }
+        public bool Donations { get; set; }
         /// Bağış hedefleri ve emanetler
         public bool DonationExtras { get; set; }
+        public bool Budgets { get; set; }
+        /// Yıllık tablo
+        public bool Ledger { get; set; }
+        public bool Vehicles { get; set; }
+        public bool Properties { get; set; }
+        /// Mal varlığı
+        public bool Assets { get; set; }
+    }
+
+    /// Modül güncelleme isteği: yalnızca gönderilen alanlar değişir
+    public class UpdateHouseholdModulesDto
+    {
+        public bool? Debts { get; set; }
+        public bool? Donations { get; set; }
+        public bool? DonationExtras { get; set; }
+        public bool? Budgets { get; set; }
+        public bool? Ledger { get; set; }
+        public bool? Vehicles { get; set; }
+        public bool? Properties { get; set; }
+        public bool? Assets { get; set; }
     }
 
     public class UserMembershipDto

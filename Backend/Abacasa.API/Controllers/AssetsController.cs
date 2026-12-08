@@ -1,3 +1,4 @@
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.Assets.Commands.CreateAsset;
 using Abacasa.Application.Features.Assets.Commands.DeleteAsset;
 using Abacasa.Application.Features.Assets.Commands.UpdateAsset;
@@ -13,6 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Abacasa.API.Controllers;
 
 [Authorize]
+[RequireModule(HouseholdModule.Assets)]
 public class AssetsController : BaseController
 {
     private readonly IMediator _mediator;

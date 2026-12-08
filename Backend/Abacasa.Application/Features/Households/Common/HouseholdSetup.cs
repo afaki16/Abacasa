@@ -31,7 +31,8 @@ public static class HouseholdSetup
             ContactEmail = string.Empty,
             ContactPhone = string.Empty,
             IsActive = true,
-            // Bağış hedefleri ve emanetler modülü yeni hanede kapalı
+            // İsteğe bağlı modüller (borç, bağış, bütçe, yıllık tablo, araç, mülk, mal varlığı) yeni hanede kapalı;
+            // hane temel bölümlerle başlar, yönetici hane ayarlarından açar
             DonationExtrasEnabled = false
         };
         await unitOfWork.Tenants.AddAsync(tenant);

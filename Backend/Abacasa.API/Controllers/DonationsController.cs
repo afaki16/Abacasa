@@ -1,3 +1,4 @@
+using Abacasa.API.Filters;
 using Abacasa.Application.Features.Donations.Commands.CreateDonation;
 using Abacasa.Application.Features.Donations.Commands.UpdateDonation;
 using Abacasa.Application.Features.Donations.Commands.DeleteDonation;
@@ -13,6 +14,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Abacasa.API.Controllers;
 
 [Authorize]
+[RequireModule(HouseholdModule.Donations)]
 public class DonationsController : BaseController
 {
     private readonly IMediator _mediator;

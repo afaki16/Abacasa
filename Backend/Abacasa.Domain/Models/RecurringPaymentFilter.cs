@@ -8,4 +8,6 @@ public class RecurringPaymentFilter
     public RecurringPaymentKind? Kind { get; set; }
     public bool? IsActive { get; set; }
     public string? SearchTerm { get; set; }
+    // Bağış planlarını dışarıda bırak (hanede Bağışlar modülü kapalı)
+    public bool ExcludeDonations { get; set; }
 }

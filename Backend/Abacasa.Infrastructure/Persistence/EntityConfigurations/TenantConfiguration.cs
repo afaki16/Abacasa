@@ -35,6 +35,15 @@ namespace Abacasa.Infrastructure.Persistence.EntityConfigurations
         builder.Property(x => x.DonationExtrasEnabled)
             .IsRequired();
 
+        // Modüller: varsayılan değer yok (entity'de false); mevcut hanelerde verisi olanlar migration'da açıldı
+        builder.Property(x => x.DebtsEnabled).IsRequired();
+        builder.Property(x => x.DonationsEnabled).IsRequired();
+        builder.Property(x => x.BudgetsEnabled).IsRequired();
+        builder.Property(x => x.LedgerEnabled).IsRequired();
+        builder.Property(x => x.VehiclesEnabled).IsRequired();
+        builder.Property(x => x.PropertiesEnabled).IsRequired();
+        builder.Property(x => x.AssetsEnabled).IsRequired();
+
         builder.Property(x => x.ContactEmail)
             .HasMaxLength(100);
 

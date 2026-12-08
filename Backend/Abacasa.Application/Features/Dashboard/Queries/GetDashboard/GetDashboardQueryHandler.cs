@@ -2,6 +2,9 @@ using Abacasa.Application.Common.Localization;
 using Abacasa.Application.Common.Results;
 using Abacasa.Application.Features.Dashboard.Dtos;
 using Abacasa.Application.Features.Debts.Common;
+using Abacasa.Application.Features.Debts.Dtos;
+using Abacasa.Application.Features.Households.Common;
+using Abacasa.Application.Interfaces;
 using Abacasa.Application.Features.RecurringPayments.Common;
 using Abacasa.Application.Features.Properties.Common;
 using Abacasa.Application.Features.Vehicles.Common;
@@ -23,11 +26,13 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Resul
     private const int UpcomingDaysAhead = 30;
 
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICurrentUserService _currentUserService;
     private readonly IJsonStringLocalizer _localizer;
 
-    public GetDashboardQueryHandler(IUnitOfWork unitOfWork, IJsonStringLocalizer localizer)
+    public GetDashboardQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService, IJsonStringLocalizer localizer)
     {
         _unitOfWork = unitOfWork;
+        _currentUserService = currentUserService;
         _localizer = localizer;
     }
 
@@ -37,14 +42,22 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Resul
         var end = request.EndDate!.Value;
         var today = request.Today!.Value;
 
+        // Kapalı modül yokmuş gibi: bağış kayıtları ve bağış planları, borç özeti, araç ve mülk hatırlatmaları girmez
+        var tenant = await HouseholdModules.GetActiveTenantAsync(_unitOfWork, _currentUserService);
+        var donationsOn = tenant?.IsModuleEnabled(HouseholdModule.Donations) == true;
+        var debtsOn = tenant?.IsModuleEnabled(HouseholdModule.Debts) == true;
+        var vehiclesOn = tenant?.IsModuleEnabled(HouseholdModule.Vehicles) == true;
+        var propertiesOn = tenant?.IsModuleEnabled(HouseholdModule.Properties) == true;
+
         // Gerçekleşen: kaydın tarihine göre, araç ve kişi kırılımında (yemek kartı dahil)
         var expenseTotals = await _unitOfWork.Expenses.GetTotalsByPaymentMethodAndPersonAsync(
             new ExpenseFilter { StartDate = start, EndDate = end });
-        var donationTotals = await _unitOfWork.Donations.GetTotalsByPaymentMethodAndPersonAsync(
-            new DonationFilter { StartDate = start, EndDate = end });
+        var donationTotals = donationsOn
+            ? await _unitOfWork.Donations.GetTotalsByPaymentMethodAndPersonAsync(new DonationFilter { StartDate = start, EndDate = end })
+            : new();
 
         // Vadeler: ödenmiş vade zaten harcama/bağış kaydıdır; bekleyene yalnızca ödenmemişler girer
-        var period = await RecurringPaymentOccurrenceCalculator.CalculateAsync(_unitOfWork, start, end);
+        var period = await RecurringPaymentOccurrenceCalculator.CalculateAsync(_unitOfWork, start, end, donationsOn);
         bool IsMealCard(int paymentMethodId) => period.MethodTypes[paymentMethodId] == PaymentMethodType.MealCard;
 
         var spentRows = expenseTotals.Concat(donationTotals).ToList();
@@ -132,7 +145,7 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Resul
 
         // Yaklaşan: ödenmemiş vadeler, yemek kartı dahil
         var upcomingRange = await RecurringPaymentOccurrenceCalculator.CalculateAsync(
-            _unitOfWork, today.AddDays(-UpcomingDaysBack), today.AddDays(UpcomingDaysAhead));
+            _unitOfWork, today.AddDays(-UpcomingDaysBack), today.AddDays(UpcomingDaysAhead), donationsOn);
         var upcoming = upcomingRange.Items
             .Where(i => !i.IsPaid)
             .Select(i => new DashboardUpcomingDto
@@ -151,9 +164,9 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Resul
 
         // Araç hatırlatmaları Araçlar sayfasıyla aynı koddan; yalnızca listede, hiçbir toplama girmez.
         // Sıralama kararlıdır: sabit ödeme satırlarının kendi sırası değişmez
-        var vehicleReminders = await VehicleObligationRules.GetRemindersAsync(_unitOfWork, today);
+        var vehicleReminders = vehiclesOn ? await VehicleObligationRules.GetRemindersAsync(_unitOfWork, today) : new();
         // Mülk hatırlatmaları da aynı şekilde: Mülkler sayfasıyla aynı koddan, yalnızca listede
-        var propertyReminders = await PropertyObligationRules.GetRemindersAsync(_unitOfWork, today);
+        var propertyReminders = propertiesOn ? await PropertyObligationRules.GetRemindersAsync(_unitOfWork, today) : new();
         upcoming = upcoming
             .Concat(vehicleReminders.Select(r => new DashboardUpcomingDto
             {
@@ -192,7 +205,8 @@ public class GetDashboardQueryHandler : IRequestHandler<GetDashboardQuery, Resul
             Recurring = recurring,
             ByPaymentMethod = byPaymentMethod,
             ByPerson = byPerson,
-            Debts = await DebtSummaryCalculator.CalculateAsync(_unitOfWork),
+            // Borçlar kapalıysa boş özet (alan her zaman dolu; istemci modüle bakarak gizler)
+            Debts = debtsOn ? await DebtSummaryCalculator.CalculateAsync(_unitOfWork) : new DebtSummaryDto(),
             Upcoming = upcoming
         };
 

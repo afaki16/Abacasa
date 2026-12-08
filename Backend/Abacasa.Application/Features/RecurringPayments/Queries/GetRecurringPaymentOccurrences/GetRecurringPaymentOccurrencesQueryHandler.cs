@@ -1,3 +1,6 @@
+using Abacasa.Domain.Common.Enums;
+using Abacasa.Application.Interfaces;
+using Abacasa.Application.Features.Households.Common;
 using Abacasa.Application.Common.Results;
 using Abacasa.Application.Features.RecurringPayments.Common;
 using Abacasa.Application.Features.RecurringPayments.Dtos;
@@ -11,16 +14,20 @@ namespace Abacasa.Application.Features.RecurringPayments.Queries.GetRecurringPay
 public class GetRecurringPaymentOccurrencesQueryHandler : IRequestHandler<GetRecurringPaymentOccurrencesQuery, Result<RecurringPaymentOccurrencesDto>>
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICurrentUserService _currentUserService;
 
-    public GetRecurringPaymentOccurrencesQueryHandler(IUnitOfWork unitOfWork)
+    public GetRecurringPaymentOccurrencesQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
     {
         _unitOfWork = unitOfWork;
+        _currentUserService = currentUserService;
     }
 
     public async Task<Result<RecurringPaymentOccurrencesDto>> Handle(GetRecurringPaymentOccurrencesQuery request, CancellationToken cancellationToken)
     {
+        // Bağışlar modülü kapalıysa bağış planlarının vadeleri yokmuş gibi
+        var donationsOn = await HouseholdModules.IsEnabledAsync(_unitOfWork, _currentUserService, HouseholdModule.Donations);
         var calculation = await RecurringPaymentOccurrenceCalculator.CalculateAsync(
-            _unitOfWork, request.StartDate!.Value, request.EndDate!.Value);
+            _unitOfWork, request.StartDate!.Value, request.EndDate!.Value, donationsOn);
         var items = calculation.Items;
 
         var byPaymentMethod = items
