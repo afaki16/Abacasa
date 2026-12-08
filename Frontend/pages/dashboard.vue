@@ -31,7 +31,7 @@
         <div class="ab-hero__sep" />
         <div class="ab-hero__parts">
           <div class="ab-hero__part"><span>{{ t('dashboard.cards.expenses') }}</span><span>{{ formatMoney(data?.spent.expenses ?? 0) }}</span></div>
-          <div class="ab-hero__part"><span>{{ t('dashboard.cards.donations') }}</span><span>{{ formatMoney(data?.spent.donations ?? 0) }}</span></div>
+          <div v-if="hasDonations" class="ab-hero__part"><span>{{ t('dashboard.cards.donations') }}</span><span>{{ formatMoney(data?.spent.donations ?? 0) }}</span></div>
           <div class="ab-hero__part"><span>{{ t('dashboard.cards.pending') }}</span><span>{{ formatMoney(data?.pending.total ?? 0) }}</span></div>
         </div>
     </div>
@@ -48,8 +48,8 @@
         </div>
       </NuxtLink>
 
-      <!-- Açık borç (Borçlar sayfasındaki kurallar) -->
-      <NuxtLink to="/debts" class="ab-card ab-card--lg ab-card--link dash-card">
+      <!-- Açık borç (Borçlar sayfasındaki kurallar); Borçlar modülü kapalıysa yok -->
+      <NuxtLink v-if="hasDebts" to="/debts" class="ab-card ab-card--lg ab-card--link dash-card">
         <span class="ab-card__icon-title"><AbIcon name="account_balance_wallet" :size="22" color="var(--ab-pri)" />{{ t('dashboard.cards.openDebt') }}</span>
         <span class="ab-card__value">{{ formatMoney(data?.debts.openTotalInTry) }}</span>
         <span class="ab-card__label">{{ formatOpenLine(data?.debts.openTry ?? 0, data?.debts.foreign ?? []) }}</span>
@@ -66,7 +66,7 @@
     </div>
 
     <!-- Dönemin adlandırıldığı ayın bütçesi -->
-    <BudgetOverview v-if="budgetReport" :report="budgetReport" link />
+    <BudgetOverview v-if="hasBudgets && budgetReport" :report="budgetReport" link />
 
     <div class="ab-grid ab-grid--two">
       <!-- Kırılımlar -->
@@ -122,7 +122,7 @@
         </section>
 
         <!-- Araç hatırlatmaları -->
-        <section v-if="vehicleReminders.length" class="ab-card ab-card--lg dash-section dash-section--list">
+        <section v-if="hasVehicles && vehicleReminders.length" class="ab-card ab-card--lg dash-section dash-section--list">
           <div class="ab-card__head">
             <h2 class="ab-card__title">{{ t('dashboard.vehicleReminders') }}</h2>
             <NuxtLink to="/vehicles" class="ab-btn ab-btn--text">{{ t('sidebar.menu.vehicles') }}</NuxtLink>
@@ -140,7 +140,7 @@
         </section>
 
         <!-- Mülk hatırlatmaları -->
-        <section v-if="propertyReminders.length" class="ab-card ab-card--lg dash-section dash-section--list">
+        <section v-if="hasProperties && propertyReminders.length" class="ab-card ab-card--lg dash-section dash-section--list">
           <div class="ab-card__head">
             <h2 class="ab-card__title">{{ t('dashboard.propertyReminders') }}</h2>
             <NuxtLink to="/properties" class="ab-btn ab-btn--text">{{ t('sidebar.menu.properties') }}</NuxtLink>
@@ -197,6 +197,12 @@ const { getBudgetReport } = useBudgets();
 const hasHousehold = computed(() => !!authStore.user?.activeTenant);
 const createDialog = ref(false);
 const canRead = computed(() => hasPermission("Dashboard.Read"));
+// Kapalı modülün bölümü hiç görünmez, uç noktası çağrılmaz (403 döner)
+const hasDonations = computed(() => authStore.hasModule("donations"));
+const hasDebts = computed(() => authStore.hasModule("debts"));
+const hasBudgets = computed(() => authStore.hasModule("budgets"));
+const hasVehicles = computed(() => authStore.hasModule("vehicles"));
+const hasProperties = computed(() => authStore.hasModule("properties"));
 const greeting = computed(() => (authStore.userFullName ? t("dashboard.helloName", { name: authStore.userFullName }) : t("dashboard.hello")));
 
 //#region Dönem ve veri
@@ -210,7 +216,10 @@ const budgetReport = ref<BudgetReport | null>(null);
 
 // Bütçe takvim ayıyla çalışır; kart döneminde dönemin adlandırıldığı ay
 const loadBudget = async () => {
-  if (!hasPermission("Budgets.Read")) return;
+  if (!hasBudgets.value || !hasPermission("Budgets.Read")) {
+    budgetReport.value = null;
+    return;
+  }
   try {
     budgetReport.value = await getBudgetReport(period.value.year, period.value.month, today);
   } catch {

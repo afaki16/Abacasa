@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import type { User, LoginResponse, AuthState } from "~/types";
+import type { User, LoginResponse, AuthState, HouseholdModuleName } from "~/types";
 import { jwtDecode } from "jwt-decode";
 
 /**
@@ -81,7 +81,7 @@ export const useAuthStore = defineStore("auth", {
     },
 
     // Aktif hanede modül açık mı (hanesiz kullanıcıda false)
-    hasModule: (state) => (module: 'donationExtras') => {
+    hasModule: (state) => (module: HouseholdModuleName) => {
       return state.user?.activeTenant?.modules?.[module] === true;
     },
 

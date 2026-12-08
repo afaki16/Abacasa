@@ -12,11 +12,13 @@ import { PropertyObligationType, PropertyType } from '~/types'
 import { API_ENDPOINTS, getPaginatedEndpoint } from '~/utils/apiEndpoints'
 import { daysInMonth } from '~/utils/period'
 import { useApi } from './useApi'
+import { useAuthStore } from '~/stores/auth'
 
 export const useProperties = () => {
   const api = useApi()
   const { t } = useI18n()
   const { hasPermission } = useAuth()
+  const authStore = useAuthStore()
 
   // İşlem türü etiketleri (i18n)
   const typeLabelKeys: Record<PropertyObligationType, string> = {
@@ -78,7 +80,8 @@ export const useProperties = () => {
    * Properties.Read izni yoksa istek atılmaz, boş liste döner.
    */
   const getPropertyOptions = async (): Promise<{ id: number; name: string; isActive: boolean }[]> => {
-    if (!hasPermission('Properties.Read')) return []
+    // Mülkler modülü kapalıysa da istek atılmaz (403 döner); mülk seçicileri gizlenir
+    if (!hasPermission('Properties.Read') || !authStore.hasModule('properties')) return []
     try {
       const response = await getProperties(1, 1000, '')
       return (response?.data?.items ?? []).map((p) => ({ id: p.id, name: p.name, isActive: p.isActive }))

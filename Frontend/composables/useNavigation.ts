@@ -1,4 +1,4 @@
-import type { NavigationItem } from '~/types'
+import type { HouseholdModuleName, NavigationItem } from '~/types'
 
 /**
  * Yan menü (Abacasa web tasarımı). İkon adları Material Symbols (AbIcon) adlarıdır.
@@ -13,18 +13,19 @@ export const mainNavigation: NavigationItem[] = [
   {
     title: 'sidebar.menu.donations',
     icon: 'volunteer_activism',
+    module: 'donations',
     children: [
-      { title: 'sidebar.menu.donations', icon: 'volunteer_activism', to: '/donations', permission: 'Donations.Read' },
+      { title: 'sidebar.menu.donations', icon: 'volunteer_activism', to: '/donations', permission: 'Donations.Read', module: 'donations' },
       { title: 'sidebar.menu.donationTargets', icon: 'volunteer_activism', to: '/donation-targets', permission: 'DonationTargets.Read', module: 'donationExtras' },
       { title: 'sidebar.menu.donationFunds', icon: 'volunteer_activism', to: '/donation-funds', permission: 'DonationFunds.Read', module: 'donationExtras' }
     ]
   },
-  { title: 'sidebar.menu.debts', icon: 'account_balance_wallet', to: '/debts', permission: 'Debts.Read' },
-  { title: 'sidebar.menu.budgets', icon: 'savings', to: '/budgets', permission: 'Budgets.Read' },
-  { title: 'sidebar.menu.ledger', icon: 'table_chart', to: '/ledger', permission: 'Ledger.Read' },
-  { title: 'sidebar.menu.vehicles', icon: 'directions_car', to: '/vehicles', permission: 'Vehicles.Read' },
-  { title: 'sidebar.menu.properties', icon: 'home_work', to: '/properties', permission: 'Properties.Read' },
-  { title: 'sidebar.menu.assets', icon: 'monetization_on', to: '/assets', permission: 'Assets.Read' },
+  { title: 'sidebar.menu.debts', icon: 'account_balance_wallet', to: '/debts', permission: 'Debts.Read', module: 'debts' },
+  { title: 'sidebar.menu.budgets', icon: 'savings', to: '/budgets', permission: 'Budgets.Read', module: 'budgets' },
+  { title: 'sidebar.menu.ledger', icon: 'table_chart', to: '/ledger', permission: 'Ledger.Read', module: 'ledger' },
+  { title: 'sidebar.menu.vehicles', icon: 'directions_car', to: '/vehicles', permission: 'Vehicles.Read', module: 'vehicles' },
+  { title: 'sidebar.menu.properties', icon: 'home_work', to: '/properties', permission: 'Properties.Read', module: 'properties' },
+  { title: 'sidebar.menu.assets', icon: 'monetization_on', to: '/assets', permission: 'Assets.Read', module: 'assets' },
   {
     title: 'sidebar.menu.definitions',
     icon: 'tune',
@@ -32,7 +33,7 @@ export const mainNavigation: NavigationItem[] = [
       { title: 'sidebar.menu.categories', icon: 'tune', to: '/categories', permission: 'Categories.Read' },
       { title: 'sidebar.menu.people', icon: 'tune', to: '/people', permission: 'People.Read' },
       { title: 'sidebar.menu.paymentMethods', icon: 'tune', to: '/payment-methods', permission: 'PaymentMethods.Read' },
-      { title: 'sidebar.menu.exchangeRates', icon: 'tune', to: '/exchange-rates', permission: 'ExchangeRates.Read' }
+      { title: 'sidebar.menu.exchangeRates', icon: 'tune', to: '/exchange-rates', permission: 'ExchangeRates.Read', anyModule: ['debts', 'assets'] }
     ]
   }
 ]
@@ -57,13 +58,14 @@ export const filterNavigationByPermissions = (
   items: NavigationItem[],
   hasPermission: (permission: string) => boolean,
   hasRole: (role: string) => boolean,
-  hasModule: (module: 'donationExtras') => boolean = () => true
+  hasModule: (module: HouseholdModuleName) => boolean = () => true
 ): NavigationItem[] => {
   return items
     .map((item): NavigationItem | null => {
       if (item.permission && !hasPermission(item.permission)) return null
       // Kapalı modülün öğesi gizlenir
       if (item.module && !hasModule(item.module)) return null
+      if (item.anyModule && !item.anyModule.some((m) => hasModule(m))) return null
       if (item.roles && !item.roles.some((role) => hasRole(role))) return null
       if (item.children) {
         const filteredChildren = filterNavigationByPermissions(item.children, hasPermission, hasRole, hasModule)

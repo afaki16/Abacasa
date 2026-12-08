@@ -110,6 +110,8 @@ definePageMeta({
   requiresAuth: true,
   middleware: ["permission"],
   permissions: ["Budgets.Read"],
+  // Modül kapalıysa /dashboard'a
+  module: "budgets",
 });
 
 const { t } = useI18n();

@@ -206,6 +206,8 @@ definePageMeta({
   requiresAuth: true,
   middleware: ["permission"],
   permissions: ["Donations.Read"],
+  // Modül kapalıysa /dashboard'a
+  module: "donations",
 });
 
 const { t, locale } = useI18n();

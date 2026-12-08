@@ -119,10 +119,15 @@ export const useHousehold = () => {
     reloadToDashboard()
   }
 
-  // Modül aç/kapat; ardından /me yenilenir (menü ve sayfalar store'dan güncellenir, tam yenileme gerekmez)
-  const updateModules = async (modules: HouseholdModules) => {
+  // Modül aç/kapat (kısmi: yalnızca gönderilen alanlar değişir); yanıttaki etkin değerler store'a yazılır
+  // (menü ve sayfalar store'dan güncellenir, tam yenileme gerekmez)
+  const updateModules = async (modules: Partial<HouseholdModules>) => {
     const response = await api.put<HouseholdModules>(API_ENDPOINTS.HOUSEHOLD.MODULES, modules)
-    await authStore.fetchUserFromApi(false)
+    if (authStore.user?.activeTenant && response.data) {
+      authStore.user.activeTenant.modules = { ...response.data }
+    } else {
+      await authStore.fetchUserFromApi(false)
+    }
     return response.data
   }
 

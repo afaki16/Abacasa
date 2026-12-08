@@ -1613,10 +1613,25 @@
     },
     "modules": {
       "title": "Modules",
+      "hint": "Expenses, recurring payments and definitions are always on. Turn on what you need; turning a module off keeps its records, they come back when you turn it on again.",
+      "debts": "Debts",
+      "debtsHint": "Track money you lent and borrowed, and repayments.",
+      "donations": "Donations",
+      "donationsHint": "Record your donations and donation-type recurring payments.",
       "donationExtras": "Donation targets and funds",
-      "donationExtrasHint": "Annual donation and zakat targets, and tracking of funds entrusted by others.",
-      "donationExtrasOn": "Donation targets and funds turned on",
-      "donationExtrasOff": "Donation targets and funds turned off"
+      "donationExtrasHint": "Annual donation and zakat targets, and tracking of funds entrusted by others. Works while donations are on.",
+      "budgets": "Budgets",
+      "budgetsHint": "Set monthly limits per category and see what is left.",
+      "ledger": "Yearly table",
+      "ledgerHint": "Enter your income and compare the year's income and expenses month by month.",
+      "vehicles": "Vehicles",
+      "vehiclesHint": "Maintenance, insurance and inspection records and reminders for your vehicles.",
+      "properties": "Properties",
+      "propertiesHint": "Your home and other properties, costs like rent and fees, and reminders.",
+      "assets": "Assets",
+      "assetsHint": "Gold, foreign currency and other savings at their current value.",
+      "turnedOn": "{name} turned on",
+      "turnedOff": "{name} turned off. Your records are kept and come back when you turn it on again."
     },
     "invitations": {
       "title": "Invitations",

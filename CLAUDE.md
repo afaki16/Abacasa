@@ -29,6 +29,7 @@
 - İstekle gelen her referans (ör. OwnerPersonId) handler'da repository ile yüklenerek doğrulanır; bulunamazsa doğrulama hatası döner. Böylece başka hanenin kaydına bağlanılamaz.
 - Başka kayıtların bağlı olduğu bir tanım silinemez; 409 ve "kullanımda" mesajı döner. Ödeme aracı silinmek yerine pasif yapılabilir.
 - Bağışlar harcama özetine girmez; birleşik toplam Özet sayfasında.
+- Hane modülleri (HouseholdModule): temel (Özet, Harcamalar, Sabit ödemeler, tanımlar) her zaman açık; Borçlar, Bağışlar (alt modül: Bağış hedefleri ve emanetler), Bütçeler, Yıllık tablo, Araçlar, Mülkler, Mal varlığı isteğe bağlı. Yeni hanede hepsi kapalı, hane yöneticisi açar. Kapalı modül yokmuş gibidir: uçları 403 (`[RequireModule]`), menüde/Özet'te/formlarda görünmez, Özet ve toplamlara girmez; veri silinmez. Yeni isteğe bağlı özellik eklerken modülünü belirle.
 - Sabit ödemede ödenme durumu saklanmaz; (RecurringPaymentId, RecurringPaymentMonth) ile bağlı canlı harcama/bağış kaydından hesaplanır.
 - Kayıt ve güncellemelerde Kullanım koşulları ve Aydınlatma metni onayı ConsentRecord'a yazılır; metin değişince Legal sürümünü artır, kullanıcılar bir sonraki girişte yeniden onaylar.
 - Davet 7 gün geçerli, tek kullanımlık; davetle kayıt e-postayı doğrulanmış sayar ve hane açmaz. Hanede her zaman en az bir yönetici kalır.

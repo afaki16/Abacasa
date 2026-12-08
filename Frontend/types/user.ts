@@ -39,8 +39,17 @@ export type HouseholdRole = 'Admin' | 'Member'
 
 /** Hane modülleri (açık/kapalı) */
 export interface HouseholdModules {
-  /** Bağış hedefleri ve emanetler */
+  debts: boolean
+  donations: boolean
+  /** Bağış hedefleri ve emanetler (yalnızca bağışlar açıkken etkin) */
   donationExtras: boolean
+  budgets: boolean
+  /** Yıllık tablo */
+  ledger: boolean
+  vehicles: boolean
+  properties: boolean
+  /** Mal varlığı (varlık fiyatları dahil) */
+  assets: boolean
 }
 
 export type HouseholdModuleName = keyof HouseholdModules

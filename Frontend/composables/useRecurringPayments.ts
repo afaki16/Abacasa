@@ -10,6 +10,7 @@ import type {
 import { RecurringPaymentKind } from '~/types'
 import { API_ENDPOINTS, getPaginatedEndpoint } from '~/utils/apiEndpoints'
 import { useApi } from './useApi'
+import { useAuthStore } from '~/stores/auth'
 
 // Boş olmayan filtreleri query string'e ekler
 const appendFilters = (endpoint: string, filters: Record<string, unknown> = {}) => {
@@ -25,6 +26,7 @@ const appendFilters = (endpoint: string, filters: Record<string, unknown> = {}) 
 export const useRecurringPayments = () => {
   const api = useApi()
   const { t } = useI18n()
+  const authStore = useAuthStore()
 
   // Tür etiketleri (i18n)
   const kindLabelKeys: Record<RecurringPaymentKind, string> = {
@@ -36,11 +38,14 @@ export const useRecurringPayments = () => {
 
   const getKindLabel = (kind: RecurringPaymentKind) => (kindLabelKeys[kind] ? t(kindLabelKeys[kind]) : String(kind))
 
+  // Bağışlar modülü kapalıysa "Bağış" türü seçilemez (plan formu ve filtre)
   const kindOptions = computed(() =>
-    (Object.keys(kindLabelKeys) as RecurringPaymentKind[]).map((key) => ({
-      value: key,
-      title: getKindLabel(key),
-    }))
+    (Object.keys(kindLabelKeys) as RecurringPaymentKind[])
+      .filter((key) => key !== RecurringPaymentKind.Donation || authStore.hasModule('donations'))
+      .map((key) => ({
+        value: key,
+        title: getKindLabel(key),
+      }))
   )
 
   const getRecurringPayments = async (page = 1, pageSize = 10, searchTerm = '', filters: RecurringPaymentFilters = {}) => {

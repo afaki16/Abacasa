@@ -142,6 +142,8 @@ definePageMeta({
   requiresAuth: true,
   middleware: ["permission"],
   permissions: ["Assets.Read"],
+  // Modül kapalıysa /dashboard'a
+  module: "assets",
 });
 
 const { t } = useI18n();

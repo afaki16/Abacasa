@@ -1,3 +1,5 @@
+import type { HouseholdModuleName } from './user'
+
 export interface NavigationItem {
   title: string
   icon: string
@@ -6,7 +8,9 @@ export interface NavigationItem {
   permission?: string
   roles?: string[]
   /** Aktif hanede açık olması gereken modül */
-  module?: 'donationExtras'
+  module?: HouseholdModuleName
+  /** Bu modüllerden en az biri açıksa görünür */
+  anyModule?: HouseholdModuleName[]
 }
 
 export interface BreadcrumbItem {

@@ -1613,10 +1613,25 @@
     },
     "modules": {
       "title": "Modüller",
+      "hint": "Harcamalar, sabit ödemeler ve tanımlar her zaman açık. İhtiyacın olanları aç; kapatınca kayıtlar silinmez, tekrar açınca geri gelir.",
+      "debts": "Borçlar",
+      "debtsHint": "Verdiğin ve aldığın borçları, geri ödemeleri takip et.",
+      "donations": "Bağışlar",
+      "donationsHint": "Bağışlarını ve bağış türündeki sabit ödemeleri kaydet.",
       "donationExtras": "Bağış hedefleri ve emanetler",
-      "donationExtrasHint": "Yıllık bağış ve zekat hedefleri, başkasının verdiği emanetlerin takibi.",
-      "donationExtrasOn": "Bağış hedefleri ve emanetler açıldı",
-      "donationExtrasOff": "Bağış hedefleri ve emanetler kapatıldı"
+      "donationExtrasHint": "Yıllık bağış ve zekat hedefleri, başkasının verdiği emanetlerin takibi. Bağışlar açıkken kullanılır.",
+      "budgets": "Bütçeler",
+      "budgetsHint": "Kategorilere aylık sınır koy, ne kadar kaldığını gör.",
+      "ledger": "Yıllık tablo",
+      "ledgerHint": "Gelirlerini gir, yılın gelir ve giderini ay ay karşılaştır.",
+      "vehicles": "Araçlar",
+      "vehiclesHint": "Araçlarının bakım, sigorta ve muayene işlemleri, hatırlatmaları.",
+      "properties": "Mülkler",
+      "propertiesHint": "Ev ve diğer mülklerin, kira ve aidat gibi giderleri, hatırlatmaları.",
+      "assets": "Mal varlığı",
+      "assetsHint": "Altın, döviz ve diğer birikimlerin güncel değeriyle.",
+      "turnedOn": "{name} açıldı",
+      "turnedOff": "{name} kapatıldı. Kayıtların duruyor, tekrar açınca geri gelir."
     },
     "invitations": {
       "title": "Davetler",

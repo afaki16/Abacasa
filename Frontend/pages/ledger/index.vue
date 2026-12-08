@@ -75,6 +75,8 @@ definePageMeta({
   requiresAuth: true,
   middleware: ["permission"],
   permissions: ["Ledger.Read"],
+  // Modül kapalıysa /dashboard'a
+  module: "ledger",
 });
 
 const { t } = useI18n();

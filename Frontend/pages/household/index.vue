@@ -63,15 +63,27 @@
     </div>
 
     <div class="hh-side">
-      <!-- Ek modüller (yalnızca yönetici: Household.Update) -->
+      <!-- Modüller (yalnızca yönetici: Household.Update); kapalı modül hiç görünmez, kayıtları silinmez -->
       <section v-if="canUpdateHousehold" class="ab-card">
-        <div class="ab-card__head ab-card__head--pad hh-side__head"><h2 class="ab-card__title">{{ $t('household.modules.title') }}</h2></div>
-        <button type="button" class="hh-module" :disabled="savingModules" :aria-pressed="donationExtras" @click="toggleDonationExtras(!donationExtras)">
+        <div class="ab-card__head ab-card__head--pad hh-side__head">
+          <h2 class="ab-card__title">{{ $t('household.modules.title') }}</h2>
+        </div>
+        <p class="hh-modules__hint">{{ $t('household.modules.hint') }}</p>
+        <button
+          v-for="m in moduleRows"
+          :key="m.key"
+          type="button"
+          class="hh-module"
+          :class="{ 'hh-module--sub': m.sub }"
+          :disabled="savingModules || m.disabled"
+          :aria-pressed="m.on"
+          @click="toggleModule(m.key, !m.on)"
+        >
           <span class="ab-list__main">
-            <span class="ab-list__title">{{ $t('household.modules.donationExtras') }}</span>
-            <span class="hh-module__desc">{{ $t('household.modules.donationExtrasHint') }}</span>
+            <span class="ab-list__title">{{ $t(`household.modules.${m.key}`) }}</span>
+            <span class="hh-module__desc">{{ $t(`household.modules.${m.key}Hint`) }}</span>
           </span>
-          <span class="ab-toggle" :class="{ 'ab-toggle--on': donationExtras }" />
+          <span class="ab-toggle" :class="{ 'ab-toggle--on': m.on }" />
         </button>
       </section>
 
@@ -259,7 +271,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import type { HouseholdDetail, HouseholdInvitation, HouseholdMember, InvitationStatus, Person } from '~/types'
+import type { HouseholdDetail, HouseholdInvitation, HouseholdMember, HouseholdModuleName, InvitationStatus, Person } from '~/types'
 import { HouseholdRoleValue } from '~/types'
 import ConfirmDialog from '~/components/UI/ConfirmDialog.vue'
 import { formatDisplayDate } from '~/utils/period'
@@ -497,13 +509,23 @@ const revokeSelected = async () => {
 
 //#region Modüller: değişince istek, ardından /me (menü ve sayfalar store'dan güncellenir)
 const authStore = useAuthStore()
-const donationExtras = computed(() => authStore.hasModule('donationExtras'))
+// Sıra ekrandaki sıradır; bağış hedefleri ve emanetler bağışların alt öğesidir (bağışlar kapalıyken kilitli)
+const MODULE_KEYS: HouseholdModuleName[] = ['debts', 'donations', 'donationExtras', 'budgets', 'ledger', 'vehicles', 'properties', 'assets']
+const moduleRows = computed(() =>
+  MODULE_KEYS.map((key) => ({
+    key,
+    on: authStore.hasModule(key),
+    sub: key === 'donationExtras',
+    disabled: key === 'donationExtras' && !authStore.hasModule('donations')
+  }))
+)
 const savingModules = ref(false)
-const toggleDonationExtras = async (value: boolean | null) => {
+// Yalnızca değişen alan gönderilir
+const toggleModule = async (key: HouseholdModuleName, value: boolean) => {
   savingModules.value = true
   try {
-    await updateModules({ donationExtras: !!value })
-    toast.success(value ? t('household.modules.donationExtrasOn') : t('household.modules.donationExtrasOff'))
+    await updateModules({ [key]: value })
+    toast.success(t(value ? 'household.modules.turnedOn' : 'household.modules.turnedOff', { name: t(`household.modules.${key}`) }))
   } catch {
     // hata toast'ı useApi'de; anahtar store'daki değere döner
   } finally {
@@ -589,7 +611,9 @@ onMounted(async () => {
   text-align: left;
   color: var(--ab-ink);
 }
-.hh-module:disabled { cursor: wait; opacity: 0.7; }
+.hh-module:disabled { cursor: not-allowed; opacity: 0.6; }
+.hh-module--sub { padding-left: 36px; }
+.hh-modules__hint { margin: 0; padding: 0 18px 12px; font: 400 13px/1.5 Inter, sans-serif; color: var(--ab-ink2); }
 .hh-module__desc { font: 400 13px Inter, sans-serif; color: var(--ab-ink2); }
 .hh-delete { padding: 14px 18px 18px; border-top: 1px solid var(--ab-bd); }
 .hh-delete__hint { margin: 0 0 12px; font: 400 13px/1.5 Inter, sans-serif; color: var(--ab-ink2); }
