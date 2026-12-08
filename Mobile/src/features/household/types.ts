@@ -20,11 +20,8 @@ export interface HouseholdRef {
   name: string;
 }
 
-/** Açılıp kapatılabilen modüller (kapatınca veri silinmez). */
-export interface HouseholdModules {
-  /** Bağış hedefleri ve emanetler. */
-  donationExtras: boolean;
-}
+/** Açılıp kapatılabilen modüller (kapatınca veri silinmez); anahtarlar modules.ts'te. */
+export type { HouseholdModules } from './modules';
 
 export interface HouseholdMember {
   membershipId: number;

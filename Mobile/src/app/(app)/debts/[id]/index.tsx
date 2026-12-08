@@ -27,6 +27,7 @@ import {
   ProgressBar,
   SectionHeader,
 } from '@/features/recurringPayments/components/form/Bits';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { plural } from '@/lib/i18n';
 import { formatAmount, formatMoney, formatNumber } from '@/lib/format/money';
 import { formatDisplayDate } from '@/lib/format/period';
@@ -38,9 +39,11 @@ export default function DebtDetailScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('debts.payments') }} />
-      <RequirePermission permission={DEBT_PERMISSIONS.READ}>
-        <DebtDetail />
-      </RequirePermission>
+      <RequireModule module="debts">
+        <RequirePermission permission={DEBT_PERMISSIONS.READ}>
+          <DebtDetail />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

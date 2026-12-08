@@ -8,6 +8,7 @@ import { Spacing } from '@/constants/theme';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { InUseDialog } from '@/features/categories/components/DefinitionKit';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { LedgerItemForm } from '@/features/ledger/components/LedgerItemForm';
 import { LEDGER_PERMISSIONS } from '@/features/ledger/constants';
 import {
@@ -26,9 +27,11 @@ import { toast } from '@/stores/toastStore';
 /** Elle kalem düzenle: /ledger/12?year=2026 — ad, yön, kişi, aktiflik ve yılın aylık tutarları. */
 export default function EditLedgerItemScreen() {
   return (
-    <RequirePermission permission={LEDGER_PERMISSIONS.UPDATE}>
-      <EditLedgerItem />
-    </RequirePermission>
+    <RequireModule module="ledger">
+      <RequirePermission permission={LEDGER_PERMISSIONS.UPDATE}>
+        <EditLedgerItem />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

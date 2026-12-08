@@ -8,6 +8,7 @@ import { useHasPermission } from '@/features/auth/permissions';
 import { DonationForm } from '@/features/donations/components/DonationForm';
 import { DONATION_PERMISSIONS } from '@/features/donations/constants';
 import { useDeleteDonation, useDonation, useUpdateDonation } from '@/features/donations/hooks';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { toast } from '@/stores/toastStore';
 
 /** Bağış düzenle (/donations/[id]) + sil. Düzenleme izni yoksa yalnızca silme düğmesi görünür. */
@@ -16,9 +17,11 @@ export default function EditDonationScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donations.editTitle') }} />
-      <RequirePermission permission={DONATION_PERMISSIONS.READ}>
-        <EditDonation />
-      </RequirePermission>
+      <RequireModule module="donations">
+        <RequirePermission permission={DONATION_PERMISSIONS.READ}>
+          <EditDonation />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

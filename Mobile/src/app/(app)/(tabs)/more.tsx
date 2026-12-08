@@ -19,6 +19,7 @@ import { DONATION_PERMISSIONS } from '@/features/donations/constants';
 import { EXCHANGE_RATE_PERMISSIONS } from '@/features/exchangeRates/constants';
 import { exchangeRateRoutes } from '@/features/exchangeRates/routes';
 import { HOUSEHOLD_PERMISSIONS } from '@/features/household/constants';
+import { useModules, type HouseholdModules, type ModuleKey } from '@/features/household/modules';
 import { LEDGER_PERMISSIONS } from '@/features/ledger/constants';
 import { ledgerRoutes } from '@/features/ledger/routes';
 import { PAYMENT_METHOD_PERMISSIONS } from '@/features/paymentMethods/constants';
@@ -39,8 +40,10 @@ interface MenuItem {
   href: Href;
   /** Satırı görmek için gereken okuma izni; yoksa herkes görür. */
   permission?: string;
-  /** Yalnızca hanede bağış ekleri modülü açıksa (Bağış hedefleri, Emanetler). */
-  donationExtras?: boolean;
+  /** Hanenin isteğe bağlı modülüne aitse: modül kapalıyken satır görünmez. */
+  module?: ModuleKey;
+  /** Ek görünürlük koşulu (ör. Döviz kurları yalnızca borç ya da mal varlığı açıkken). */
+  when?: (modules: HouseholdModules) => boolean;
 }
 
 interface MenuGroup {
@@ -57,56 +60,63 @@ const GROUPS: MenuGroup[] = [
         icon: 'savings',
         href: budgetRoutes.index,
         permission: BUDGET_PERMISSIONS.READ,
+        module: 'budgets',
       },
       {
         key: 'donations',
         icon: 'volunteer-activism',
         href: '/donations' as Href,
         permission: DONATION_PERMISSIONS.READ,
+        module: 'donations',
       },
       {
         key: 'donationTargets',
         icon: 'flag',
         href: '/donation-targets' as Href,
         permission: DONATION_TARGET_PERMISSIONS.READ,
-        donationExtras: true,
+        module: 'donationExtras',
       },
       {
         key: 'donationFunds',
         icon: 'savings',
         href: '/donation-funds' as Href,
         permission: DONATION_FUND_PERMISSIONS.READ,
-        donationExtras: true,
+        module: 'donationExtras',
       },
       {
         key: 'debts',
         icon: 'account-balance-wallet',
         href: '/debts' as Href,
         permission: DEBT_PERMISSIONS.READ,
+        module: 'debts',
       },
       {
         key: 'ledger',
         icon: 'table-chart',
         href: ledgerRoutes.index,
         permission: LEDGER_PERMISSIONS.READ,
+        module: 'ledger',
       },
       {
         key: 'vehicles',
         icon: 'directions-car',
         href: vehicleRoutes.index,
         permission: VEHICLE_PERMISSIONS.READ,
+        module: 'vehicles',
       },
       {
         key: 'properties',
         icon: 'home-work',
         href: propertyRoutes.index,
         permission: PROPERTY_PERMISSIONS.READ,
+        module: 'properties',
       },
       {
         key: 'assets',
         icon: 'account-balance',
         href: assetRoutes.index,
         permission: ASSET_PERMISSIONS.READ,
+        module: 'assets',
       },
     ],
   },
@@ -142,6 +152,8 @@ const GROUPS: MenuGroup[] = [
         icon: 'currency-exchange',
         href: exchangeRateRoutes.index,
         permission: EXCHANGE_RATE_PERMISSIONS.READ,
+        // Kurlar borç ve mal varlığında kullanılır; ikisi de kapalıyken menü kısa kalsın.
+        when: (m) => m.debts || m.assets,
       },
     ],
   },
@@ -161,8 +173,8 @@ const GROUPS: MenuGroup[] = [
 ];
 
 /**
- * Diğer sekmesi: kayıtlar, hane ve tanımlar, hesap. Okuma izni olmayan satır görünmez; Bağış hedefleri ve
- * Emanetler yalnızca hanede bağış ekleri modülü açıksa listelenir.
+ * Diğer sekmesi: kayıtlar, hane ve tanımlar, hesap. Okuma izni olmayan satır görünmez; isteğe bağlı modüllerin
+ * satırları (borç, bağış, bütçe, yıllık tablo, araç, mülk, mal varlığı) yalnızca modül hanede açıksa listelenir.
  */
 export default function MoreScreen() {
   const { t } = useTranslation();
@@ -170,11 +182,12 @@ export default function MoreScreen() {
   // Seçici yeni dizi döndürmesin (zustand sonsuz render); izin adları render'da çıkarılır.
   const user = useAuthStore((s) => s.user);
   const permissions = getPermissionNames(user);
-  const donationExtras = !!user?.activeTenant?.modules?.donationExtras;
+  const modules = useModules();
 
   const visible = (item: MenuItem) =>
     (!item.permission || permissions.includes(item.permission)) &&
-    (!item.donationExtras || donationExtras);
+    (!item.module || modules[item.module]) &&
+    (!item.when || item.when(modules));
 
   return (
     <TabScreen>

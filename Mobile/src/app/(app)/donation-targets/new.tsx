@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
-import { RequireDonationExtras } from '@/features/donationFunds/components/RequireDonationExtras';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { TargetForm } from '@/features/donationTargets/components/TargetForm';
 import { DONATION_TARGET_PERMISSIONS } from '@/features/donationTargets/constants';
 import { useCreateDonationTarget } from '@/features/donationTargets/hooks';
@@ -15,11 +15,11 @@ export default function NewDonationTargetScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donationTargets.newTitle') }} />
-      <RequireDonationExtras>
+      <RequireModule module="donationExtras">
         <RequirePermission permission={DONATION_TARGET_PERMISSIONS.CREATE}>
           <NewTarget />
         </RequirePermission>
-      </RequireDonationExtras>
+      </RequireModule>
     </>
   );
 }

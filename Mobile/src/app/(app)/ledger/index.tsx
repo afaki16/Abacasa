@@ -8,6 +8,7 @@ import { makeStyles, Radius, Spacing, useColors } from '@/constants/theme';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { HeaderTextAction } from '@/features/categories/components/DefinitionKit';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { LedgerCellSheet } from '@/features/ledger/components/LedgerCellSheet';
 import { LedgerYearView } from '@/features/ledger/components/LedgerYearView';
 import { YearStepper } from '@/features/ledger/components/YearStepper';
@@ -20,9 +21,11 @@ import { todayIso } from '@/lib/format/period';
 /** Yıllık tablo: gelirler elle; gider tarafı otomatik (plan vadeleri, plan dışı harcama ve bağış) + elle kalemler. */
 export default function LedgerScreen() {
   return (
-    <RequirePermission permission={LEDGER_PERMISSIONS.READ}>
-      <Ledger />
-    </RequirePermission>
+    <RequireModule module="ledger">
+      <RequirePermission permission={LEDGER_PERMISSIONS.READ}>
+        <Ledger />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

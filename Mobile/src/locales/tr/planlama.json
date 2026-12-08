@@ -297,10 +297,6 @@
       "delete": "Hareketi sil",
       "deleteTitle": "Hareket silinsin mi?"
     },
-    "moduleOff": {
-      "title": "Ek bağış modülleri kapalı",
-      "message": "Bağış hedefleri ve emanetler bu hanede açık değil. Hane yöneticisi Hane ayarlarından açabilir."
-    },
     "toast": {
       "created": "Emanet kaydedildi",
       "updated": "Emanet güncellendi",

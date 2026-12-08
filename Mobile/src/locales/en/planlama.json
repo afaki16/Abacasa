@@ -297,10 +297,6 @@
       "delete": "Delete movement",
       "deleteTitle": "Delete this movement?"
     },
-    "moduleOff": {
-      "title": "Extra donation modules are off",
-      "message": "Donation goals and funds aren't enabled for this household. A household admin can turn them on in household settings."
-    },
     "toast": {
       "created": "Fund saved",
       "updated": "Fund updated",

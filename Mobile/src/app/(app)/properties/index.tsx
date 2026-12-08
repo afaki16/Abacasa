@@ -8,6 +8,7 @@ import { makeStyles, Spacing, useColors } from '@/constants/theme';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { HeaderTextAction } from '@/features/categories/components/DefinitionKit';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { PropertyCard } from '@/features/properties/components/PropertyCard';
 import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
 import { usePropertiesInfinite } from '@/features/properties/hooks';
@@ -18,9 +19,11 @@ import { todayIso } from '@/lib/format/period';
 /** Mülkler: kart listesi, en yakın hatırlatma rozeti (hiçbir toplama girmez). */
 export default function PropertiesScreen() {
   return (
-    <RequirePermission permission={PROPERTY_PERMISSIONS.READ}>
-      <Properties />
-    </RequirePermission>
+    <RequireModule module="properties">
+      <RequirePermission permission={PROPERTY_PERMISSIONS.READ}>
+        <Properties />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

@@ -17,6 +17,7 @@ import { FontFamily, makeStyles, Radius, Spacing, useColors } from '@/constants/
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { HeaderTextAction } from '@/features/categories/components/DefinitionKit';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { PropertyObligationRow } from '@/features/properties/components/PropertyObligationRow';
 import { PropertyYearSummarySection } from '@/features/properties/components/PropertyYearSummarySection';
 import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
@@ -34,9 +35,11 @@ import { todayIso } from '@/lib/format/period';
 /** Mülk detayı: tür, sahip, adres; yıl özeti (gelir / gider / net); tür filtresi ve işlemler. */
 export default function PropertyDetailScreen() {
   return (
-    <RequirePermission permission={PROPERTY_PERMISSIONS.READ}>
-      <PropertyDetail />
-    </RequirePermission>
+    <RequireModule module="properties">
+      <RequirePermission permission={PROPERTY_PERMISSIONS.READ}>
+        <PropertyDetail />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

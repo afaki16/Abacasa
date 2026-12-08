@@ -10,6 +10,7 @@ import { useBudgetReport } from '@/features/budgets/hooks';
 import { DEBT_PERMISSIONS } from '@/features/debts/constants';
 import { EXCHANGE_RATE_PERMISSIONS } from '@/features/exchangeRates/constants';
 import { EXPENSE_PERMISSIONS } from '@/features/expenses/constants';
+import { useModules } from '@/features/household/modules';
 import { RECURRING_PAYMENT_PERMISSIONS } from '@/features/recurringPayments/constants';
 import { enumLabel } from '@/lib/domain/enums';
 import { formatMoney, formatOpenLine } from '@/lib/format/money';
@@ -45,8 +46,9 @@ export function isDashboardEmpty(d: Dashboard): boolean {
 }
 
 /**
- * Özet sekmesinin içeriği (Dashboard.Read): dönem seçici, dönem toplamı, sabit ödeme ve açık borç kartları,
- * yemek kartı, yaklaşan ödemeler, araç hatırlatmaları, kırılımlar. Aşağı çekince yenilenir.
+ * Özet sekmesinin içeriği (Dashboard.Read): dönem seçici, dönem toplamı, sabit ödeme kartı, yemek kartı,
+ * yaklaşan ödemeler, kırılımlar. Bütçe, açık borç, bağış tutarı, araç ve mülk hatırlatmaları yalnızca ilgili
+ * modül hanede açıksa görünür (kapalı modülün ucu çağrılmaz). Aşağı çekince yenilenir.
  */
 export function Overview() {
   const { t } = useTranslation();
@@ -106,7 +108,8 @@ function OverviewBody({ data, today, period }: { data: Dashboard; today: string;
   const canOpenRecurring = useHasPermission(RECURRING_PAYMENT_PERMISSIONS.READ);
   const canOpenDebts = useHasPermission(DEBT_PERMISSIONS.READ);
   const canOpenRates = useHasPermission(EXCHANGE_RATE_PERMISSIONS.READ);
-  const canReadBudget = useHasPermission(BUDGET_PERMISSIONS.READ);
+  const modules = useModules();
+  const canReadBudget = useHasPermission(BUDGET_PERMISSIONS.READ) && modules.budgets;
   // Bütçe takvim ayıyla çalışır; kart döneminde dönemin adlandırıldığı ay
   const budget = useBudgetReport(period.year, period.month, today, canReadBudget);
   const { recurring, vehicles, properties } = splitUpcoming(data.upcoming);
@@ -129,12 +132,12 @@ function OverviewBody({ data, today, period }: { data: Dashboard; today: string;
         caption={data.pending.unknownCount > 0 ? plural('summary.card.unknownAmounts', data.pending.unknownCount) : undefined}
         stats={[
           { label: t('summary.card.expenses'), value: formatMoney(data.spent.expenses) },
-          { label: t('summary.card.donations'), value: formatMoney(data.spent.donations) },
+          ...(modules.donations ? [{ label: t('summary.card.donations'), value: formatMoney(data.spent.donations) }] : []),
           { label: t('summary.card.pending'), value: formatMoney(data.pending.total) },
         ]}
       />
 
-      {budget.data ? <BudgetCard report={budget.data} onPress={() => go(ROUTES.budgets)} /> : null}
+      {canReadBudget && budget.data ? <BudgetCard report={budget.data} onPress={() => go(ROUTES.budgets)} /> : null}
 
       <View style={styles.pair}>
         <Pressable
@@ -164,39 +167,41 @@ function OverviewBody({ data, today, period }: { data: Dashboard; today: string;
           </StatCard>
         </Pressable>
 
-        <View style={styles.flex}>
-          <Pressable
-            accessibilityRole={canOpenDebts ? 'button' : undefined}
-            accessibilityLabel={[t('summary.debts.title'), debtValue, debtCaption].join(', ')}
-            disabled={!canOpenDebts}
-            onPress={() => go(ROUTES.debts)}
-            style={({ pressed }) => [styles.flex, pressed && styles.pressed]}
-          >
-            <StatCard
-              icon="account-balance-wallet"
-              accent="primary"
-              title={t('summary.debts.title')}
-              value={debtValue}
-              caption={debtCaption}
-              style={styles.fill}
+        {modules.debts ? (
+          <View style={styles.flex}>
+            <Pressable
+              accessibilityRole={canOpenDebts ? 'button' : undefined}
+              accessibilityLabel={[t('summary.debts.title'), debtValue, debtCaption].join(', ')}
+              disabled={!canOpenDebts}
+              onPress={() => go(ROUTES.debts)}
+              style={({ pressed }) => [styles.flex, pressed && styles.pressed]}
             >
-              {missingRates.length > 0 ? (
-                <Pressable
-                  accessibilityRole={canOpenRates ? 'link' : undefined}
-                  accessibilityLabel={t('summary.debts.missingRate', { currencies: missingRates.join(', ') })}
-                  disabled={!canOpenRates}
-                  onPress={() => go(ROUTES.exchangeRates)}
-                  style={styles.warning}
-                >
-                  <Icon name="warning" size={15} color={colors.badges.pending.fg} />
-                  <Text variant="caption" color={colors.badges.pending.fg} style={styles.flex}>
-                    {t('summary.debts.missingRate', { currencies: missingRates.join(', ') })}
-                  </Text>
-                </Pressable>
-              ) : null}
-            </StatCard>
-          </Pressable>
-        </View>
+              <StatCard
+                icon="account-balance-wallet"
+                accent="primary"
+                title={t('summary.debts.title')}
+                value={debtValue}
+                caption={debtCaption}
+                style={styles.fill}
+              >
+                {missingRates.length > 0 ? (
+                  <Pressable
+                    accessibilityRole={canOpenRates ? 'link' : undefined}
+                    accessibilityLabel={t('summary.debts.missingRate', { currencies: missingRates.join(', ') })}
+                    disabled={!canOpenRates}
+                    onPress={() => go(ROUTES.exchangeRates)}
+                    style={styles.warning}
+                  >
+                    <Icon name="warning" size={15} color={colors.badges.pending.fg} />
+                    <Text variant="caption" color={colors.badges.pending.fg} style={styles.flex}>
+                      {t('summary.debts.missingRate', { currencies: missingRates.join(', ') })}
+                    </Text>
+                  </Pressable>
+                ) : null}
+              </StatCard>
+            </Pressable>
+          </View>
+        ) : null}
       </View>
 
       {data.mealCard.total > 0 ? (
@@ -216,8 +221,8 @@ function OverviewBody({ data, today, period }: { data: Dashboard; today: string;
       ) : null}
 
       <UpcomingSection items={recurring} today={today} />
-      <VehicleSection items={vehicles} today={today} />
-      <PropertySection items={properties} today={today} />
+      {modules.vehicles ? <VehicleSection items={vehicles} today={today} /> : null}
+      {modules.properties ? <PropertySection items={properties} today={today} /> : null}
       <BreakdownSection data={data} period={period} />
     </>
   );

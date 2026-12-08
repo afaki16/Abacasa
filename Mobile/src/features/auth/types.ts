@@ -1,5 +1,7 @@
 // Backend auth sözleşmesi (Abacasa.Application/Features/Auth/Dtos, Users/Dtos/UserDto).
 
+import type { HouseholdModules } from '@/features/household/modules';
+
 export interface Permission {
   id: number;
   /** Kanonik yetki adı ("Users.Read", "Users.Export"). Yetki kontrolünde bu kullanılır. */
@@ -46,7 +48,8 @@ export interface ActiveHousehold {
   id: number;
   name: string;
   role: HouseholdRole;
-  modules: { donationExtras: boolean };
+  /** İsteğe bağlı modüllerin etkin değerleri (bkz. features/household/modules). */
+  modules: HouseholdModules;
 }
 
 export interface HouseholdMembership {

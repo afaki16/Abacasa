@@ -8,14 +8,17 @@ import { ASSET_PERMISSIONS } from '@/features/assets/constants';
 import { useAsset, useDeleteAsset, useUpdateAsset } from '@/features/assets/hooks';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { toast } from '@/stores/toastStore';
 
 /** Mal varlığı kalemini düzenle ve yetkiye göre sil. */
 export default function EditAssetScreen() {
   return (
-    <RequirePermission permission={ASSET_PERMISSIONS.UPDATE}>
-      <EditAsset />
-    </RequirePermission>
+    <RequireModule module="assets">
+      <RequirePermission permission={ASSET_PERMISSIONS.UPDATE}>
+        <EditAsset />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

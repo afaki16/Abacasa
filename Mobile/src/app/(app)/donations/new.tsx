@@ -7,6 +7,7 @@ import { useDonationFund } from '@/features/donationFunds/hooks';
 import { DonationForm } from '@/features/donations/components/DonationForm';
 import { DONATION_PERMISSIONS } from '@/features/donations/constants';
 import { useCreateDonation } from '@/features/donations/hooks';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { toast } from '@/stores/toastStore';
 
 /** Bağış ekle (/donations/new). ?fundId= ile emanet detayından gelinirse "Emanetten ver" seçili açılır. */
@@ -15,9 +16,11 @@ export default function NewDonationScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donations.newTitle') }} />
-      <RequirePermission permission={DONATION_PERMISSIONS.CREATE}>
-        <NewDonation />
-      </RequirePermission>
+      <RequireModule module="donations">
+        <RequirePermission permission={DONATION_PERMISSIONS.CREATE}>
+          <NewDonation />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

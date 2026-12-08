@@ -17,6 +17,7 @@ import { FontFamily, makeStyles, Radius, Spacing, useColors } from '@/constants/
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { HeaderTextAction } from '@/features/categories/components/DefinitionKit';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { ObligationRow } from '@/features/vehicles/components/ObligationRow';
 import { VEHICLE_PERMISSIONS } from '@/features/vehicles/constants';
 import { useVehicle, useVehicleObligations } from '@/features/vehicles/hooks';
@@ -35,9 +36,11 @@ import { todayIso } from '@/lib/format/period';
 /** Araç detayı: plaka, sahip, yıl gideri; tür filtresi ve işlemler (muayene, sigorta, kasko, MTV). */
 export default function VehicleDetailScreen() {
   return (
-    <RequirePermission permission={VEHICLE_PERMISSIONS.READ}>
-      <VehicleDetail />
-    </RequirePermission>
+    <RequireModule module="vehicles">
+      <RequirePermission permission={VEHICLE_PERMISSIONS.READ}>
+        <VehicleDetail />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

@@ -12,6 +12,7 @@ import { BUDGET_PERMISSIONS } from '@/features/budgets/constants';
 import { useBudgetReport, useBudgets } from '@/features/budgets/hooks';
 import { budgetRoutes } from '@/features/budgets/routes';
 import { categoryIcon } from '@/features/expenses/icons';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { SectionHeader } from '@/features/recurringPayments/components/form/Bits';
 import { formatMoney } from '@/lib/format/money';
 import { addMonths, monthName, todayIso } from '@/lib/format/period';
@@ -22,9 +23,11 @@ export default function BudgetsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('budgets.title') }} />
-      <RequirePermission permission={BUDGET_PERMISSIONS.READ}>
-        <Budgets />
-      </RequirePermission>
+      <RequireModule module="budgets">
+        <RequirePermission permission={BUDGET_PERMISSIONS.READ}>
+          <Budgets />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

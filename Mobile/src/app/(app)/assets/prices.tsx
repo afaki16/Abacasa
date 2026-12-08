@@ -20,6 +20,7 @@ import {
   HeaderTextAction,
   IconTile,
 } from '@/features/categories/components/DefinitionKit';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { enumLabel } from '@/lib/domain/enums';
 import { formatDisplayDate } from '@/lib/format/period';
 import { plural } from '@/lib/i18n';
@@ -31,9 +32,11 @@ import { toast } from '@/stores/toastStore';
  */
 export default function AssetPricesScreen() {
   return (
-    <RequirePermission permission={ASSET_PRICE_PERMISSIONS.READ}>
-      <AssetPrices />
-    </RequirePermission>
+    <RequireModule module="assets">
+      <RequirePermission permission={ASSET_PRICE_PERMISSIONS.READ}>
+        <AssetPrices />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

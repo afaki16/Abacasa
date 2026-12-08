@@ -6,6 +6,7 @@ import { RequirePermission } from '@/features/auth/components/RequirePermission'
 import { DebtForm } from '@/features/debts/components/DebtForm';
 import { DEBT_PERMISSIONS } from '@/features/debts/constants';
 import { useDebt, useUpdateDebt } from '@/features/debts/hooks';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { toast } from '@/stores/toastStore';
 
 /** Borç düzenle (/debts/[id]/edit). */
@@ -14,9 +15,11 @@ export default function EditDebtScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('debts.editTitle') }} />
-      <RequirePermission permission={DEBT_PERMISSIONS.UPDATE}>
-        <EditDebt />
-      </RequirePermission>
+      <RequireModule module="debts">
+        <RequirePermission permission={DEBT_PERMISSIONS.UPDATE}>
+          <EditDebt />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

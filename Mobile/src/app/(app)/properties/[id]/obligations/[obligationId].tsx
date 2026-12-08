@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, ConfirmDialog, ErrorState, Screen, StateView } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { PropertyObligationForm } from '@/features/properties/components/PropertyObligationForm';
 import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
 import {
@@ -21,9 +22,11 @@ import { toast } from '@/stores/toastStore';
  */
 export default function EditPropertyObligationScreen() {
   return (
-    <RequirePermission permission={PROPERTY_PERMISSIONS.UPDATE}>
-      <EditPropertyObligation />
-    </RequirePermission>
+    <RequireModule module="properties">
+      <RequirePermission permission={PROPERTY_PERMISSIONS.UPDATE}>
+        <EditPropertyObligation />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

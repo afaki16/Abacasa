@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { VehicleForm } from '@/features/vehicles/components/VehicleForm';
 import { VEHICLE_PERMISSIONS } from '@/features/vehicles/constants';
 import { useCreateVehicle } from '@/features/vehicles/hooks';
@@ -12,9 +13,11 @@ import { toast } from '@/stores/toastStore';
 /** Araç ekle; kayıttan sonra araç detayına geçilir (geri tuşu listeye döner). */
 export default function NewVehicleScreen() {
   return (
-    <RequirePermission permission={VEHICLE_PERMISSIONS.CREATE}>
-      <NewVehicle />
-    </RequirePermission>
+    <RequireModule module="vehicles">
+      <RequirePermission permission={VEHICLE_PERMISSIONS.CREATE}>
+        <NewVehicle />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

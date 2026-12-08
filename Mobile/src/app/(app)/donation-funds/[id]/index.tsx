@@ -16,7 +16,7 @@ import { makeStyles, Radius, Spacing, useColors } from '@/constants/theme';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { MovementSheet } from '@/features/donationFunds/components/MovementSheet';
-import { RequireDonationExtras } from '@/features/donationFunds/components/RequireDonationExtras';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { DONATION_FUND_PERMISSIONS } from '@/features/donationFunds/constants';
 import { fundProgress } from '@/features/donationFunds/fundForm';
 import {
@@ -45,11 +45,11 @@ export default function DonationFundDetailScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donationFunds.detailTitle') }} />
-      <RequireDonationExtras>
+      <RequireModule module="donationExtras">
         <RequirePermission permission={DONATION_FUND_PERMISSIONS.READ}>
           <FundDetail />
         </RequirePermission>
-      </RequireDonationExtras>
+      </RequireModule>
     </>
   );
 }

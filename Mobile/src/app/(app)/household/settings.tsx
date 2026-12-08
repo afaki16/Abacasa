@@ -6,7 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Badge, ConfirmDialog, Switch } from '@/components/ui';
 import { makeStyles, Spacing } from '@/constants/theme';
-import { SectionLabel, SettingsGroup, SettingsRow } from '@/features/account/components/SettingsKit';
+import {
+  InfoNote,
+  SectionLabel,
+  SettingsGroup,
+  SettingsRow,
+} from '@/features/account/components/SettingsKit';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { DeleteHouseholdDialog } from '@/features/household/components/DeleteHouseholdDialog';
@@ -18,13 +23,15 @@ import {
   useUpdateHouseholdModules,
 } from '@/features/household/hooks';
 import { leaveBlockReason } from '@/features/household/memberView';
+import { MODULE_KEYS, useModules, type ModuleKey } from '@/features/household/modules';
 import { HOUSEHOLD_ENDPOINTS } from '@/features/household/api';
 import { useFileDownload } from '@/lib/files/useFileDownload';
 import { useAuthStore } from '@/stores/authStore';
 import { toast } from '@/stores/toastStore';
 
 /**
- * Hane ayarları: ek modüller (bağış hedefleri ve emanetler), Excel dışa aktarım, haneden ayrıl, haneyi sil.
+ * Hane ayarları: isteğe bağlı modüller (borç, bağış, bütçe, yıllık tablo, araç, mülk, mal varlığı), Excel dışa
+ * aktarım, haneden ayrıl, haneyi sil.
  * Modül ve dışa aktarım Household.Update, silme Household.Delete ister (yönetici). Ayrılma izin istemez.
  */
 export default function HouseholdSettingsScreen() {
@@ -42,7 +49,7 @@ function HouseholdSettings() {
   const canUpdate = useHasPermission(HOUSEHOLD_PERMISSIONS.UPDATE);
   const download = useFileDownload();
   const canDelete = useHasPermission(HOUSEHOLD_PERMISSIONS.DELETE);
-  const donationExtras = useAuthStore((s) => s.user?.activeTenant?.modules.donationExtras ?? false);
+  const current = useModules();
   const activeName = useAuthStore((s) => s.user?.activeTenant?.name ?? '');
   const household = useHousehold();
   const members = useHouseholdMembers();
@@ -51,16 +58,29 @@ function HouseholdSettings() {
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  // Kayıt sürerken anahtar istenen değerde dursun (sunucu yanıtı /me'yi tazeleyince kalıcı olur).
-  const extrasValue = modules.isPending && modules.variables ? modules.variables.donationExtras : donationExtras;
-  const toggleExtras = (value: boolean) =>
+  // Kayıt sürerken anahtar istenen değerde dursun (sunucu yanıtı oturumdaki modülleri güncelleyince kalıcı olur).
+  const valueOf = (key: ModuleKey) => {
+    const pending = modules.isPending ? modules.variables?.[key] : undefined;
+    return pending ?? current[key];
+  };
+  // Bağış hedefleri ve emanetler bağışların alt modülüdür: bağışlar kapalıyken kapalı ve seçilemez.
+  const donationsValue = valueOf('donations');
+  // Yalnızca değişen modül gönderilir (kısmi gövde).
+  const toggle = (key: ModuleKey, value: boolean) => {
+    const name = t(`householdScreen.modules.names.${key}`);
     modules.mutate(
-      { donationExtras: value },
+      { [key]: value },
       {
-        onSuccess: () => toast.success(value ? t('householdScreen.modules.enabled') : t('householdScreen.modules.disabled')),
+        onSuccess: () =>
+          toast.success(
+            value
+              ? t('householdScreen.modules.enabled', { name })
+              : t('householdScreen.modules.disabled', { name }),
+          ),
         onError: (e) => toast.error(e.message),
       },
     );
+  };
 
   const block = members.data ? leaveBlockReason(members.data) : null;
   const leaveSubtitle =
@@ -93,20 +113,30 @@ function HouseholdSettings() {
           <>
             <SectionLabel label={t('householdScreen.modules.section')} first />
             <SettingsGroup>
-              <SettingsRow
-                first
-                title={t('householdScreen.modules.donationExtras')}
-                subtitle={t('householdScreen.modules.donationExtrasDescription')}
-                trailing={
-                  <Switch
-                    value={extrasValue}
-                    onValueChange={toggleExtras}
-                    disabled={modules.isPending}
-                    accessibilityLabel={t('householdScreen.modules.donationExtras')}
+              {MODULE_KEYS.map((key, index) => {
+                const sub = key === 'donationExtras';
+                const title = t(`householdScreen.modules.names.${key}`);
+                return (
+                  <SettingsRow
+                    key={key}
+                    first={index === 0}
+                    icon={sub ? 'subdirectory-arrow-right' : undefined}
+                    disabled={sub && !donationsValue}
+                    title={title}
+                    subtitle={t(`householdScreen.modules.descriptions.${key}`)}
+                    trailing={
+                      <Switch
+                        value={sub ? donationsValue && valueOf(key) : valueOf(key)}
+                        onValueChange={(value) => toggle(key, value)}
+                        disabled={modules.isPending || (sub && !donationsValue)}
+                        accessibilityLabel={title}
+                      />
+                    }
                   />
-                }
-              />
+                );
+              })}
             </SettingsGroup>
+            <InfoNote icon="info">{t('householdScreen.modules.keepsData')}</InfoNote>
 
             <SectionLabel label={t('householdScreen.data.section')} />
             <SettingsGroup>

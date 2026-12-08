@@ -6,6 +6,7 @@ import { RequirePermission } from '@/features/auth/components/RequirePermission'
 import { DebtForm } from '@/features/debts/components/DebtForm';
 import { DEBT_PERMISSIONS } from '@/features/debts/constants';
 import { useCreateDebt } from '@/features/debts/hooks';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { toast } from '@/stores/toastStore';
 
 /** Borç ekle (/debts/new). */
@@ -14,9 +15,11 @@ export default function NewDebtScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('debts.newTitle') }} />
-      <RequirePermission permission={DEBT_PERMISSIONS.CREATE}>
-        <NewDebt />
-      </RequirePermission>
+      <RequireModule module="debts">
+        <RequirePermission permission={DEBT_PERMISSIONS.CREATE}>
+          <NewDebt />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

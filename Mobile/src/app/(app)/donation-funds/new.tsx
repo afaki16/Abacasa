@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { FundForm } from '@/features/donationFunds/components/FundForm';
-import { RequireDonationExtras } from '@/features/donationFunds/components/RequireDonationExtras';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { DONATION_FUND_PERMISSIONS } from '@/features/donationFunds/constants';
 import { useCreateDonationFund } from '@/features/donationFunds/hooks';
 import { toast } from '@/stores/toastStore';
@@ -15,11 +15,11 @@ export default function NewDonationFundScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donationFunds.newTitle') }} />
-      <RequireDonationExtras>
+      <RequireModule module="donationExtras">
         <RequirePermission permission={DONATION_FUND_PERMISSIONS.CREATE}>
           <NewFund />
         </RequirePermission>
-      </RequireDonationExtras>
+      </RequireModule>
     </>
   );
 }

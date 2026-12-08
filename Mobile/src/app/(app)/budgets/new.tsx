@@ -6,6 +6,7 @@ import { RequirePermission } from '@/features/auth/components/RequirePermission'
 import { BudgetForm } from '@/features/budgets/components/BudgetForm';
 import { BUDGET_PERMISSIONS } from '@/features/budgets/constants';
 import { useBudgetReport, useCreateBudget } from '@/features/budgets/hooks';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { todayIso } from '@/lib/format/period';
 import { toast } from '@/stores/toastStore';
 
@@ -15,9 +16,11 @@ export default function NewBudgetScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('budgets.newTitle') }} />
-      <RequirePermission permission={BUDGET_PERMISSIONS.CREATE}>
-        <NewBudget />
-      </RequirePermission>
+      <RequireModule module="budgets">
+        <RequirePermission permission={BUDGET_PERMISSIONS.CREATE}>
+          <NewBudget />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

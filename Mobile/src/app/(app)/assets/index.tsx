@@ -15,6 +15,7 @@ import { assetRoutes } from '@/features/assets/routes';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { HeaderTextAction } from '@/features/categories/components/DefinitionKit';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { flattenPages } from '@/lib/api';
 import { formatMoney } from '@/lib/format/money';
 
@@ -24,9 +25,11 @@ import { formatMoney } from '@/lib/format/money';
  */
 export default function AssetsScreen() {
   return (
-    <RequirePermission permission={ASSET_PERMISSIONS.READ}>
-      <Assets />
-    </RequirePermission>
+    <RequireModule module="assets">
+      <RequirePermission permission={ASSET_PERMISSIONS.READ}>
+        <Assets />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

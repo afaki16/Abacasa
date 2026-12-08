@@ -8,6 +8,7 @@ import { useHasPermission } from '@/features/auth/permissions';
 import { BudgetForm } from '@/features/budgets/components/BudgetForm';
 import { BUDGET_PERMISSIONS } from '@/features/budgets/constants';
 import { useBudget, useBudgetReport, useDeleteBudget, useUpdateBudget } from '@/features/budgets/hooks';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { todayIso } from '@/lib/format/period';
 import { toast } from '@/stores/toastStore';
 
@@ -17,9 +18,11 @@ export default function EditBudgetScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('budgets.editTitle') }} />
-      <RequirePermission permission={BUDGET_PERMISSIONS.READ}>
-        <EditBudget />
-      </RequirePermission>
+      <RequireModule module="budgets">
+        <RequirePermission permission={BUDGET_PERMISSIONS.READ}>
+          <EditBudget />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

@@ -51,7 +51,8 @@ export const householdApi = {
     return apiSend('delete', HOUSEHOLD_ENDPOINTS.CURRENT, request);
   },
 
-  updateModules(modules: HouseholdModules): Promise<HouseholdModules> {
+  /** Kısmi gövde: yalnızca gönderilen modüller değişir; yanıt tüm modüllerin etkin değerleri. */
+  updateModules(modules: Partial<HouseholdModules>): Promise<HouseholdModules> {
     return apiPut<HouseholdModules>(HOUSEHOLD_ENDPOINTS.MODULES, modules);
   },
 

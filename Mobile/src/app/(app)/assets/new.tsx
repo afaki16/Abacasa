@@ -6,14 +6,17 @@ import { AssetForm } from '@/features/assets/components/AssetForm';
 import { ASSET_PERMISSIONS } from '@/features/assets/constants';
 import { useCreateAsset } from '@/features/assets/hooks';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { toast } from '@/stores/toastStore';
 
 /** Mal varlığı kalemi ekle; kayıttan sonra listeye dönülür. */
 export default function NewAssetScreen() {
   return (
-    <RequirePermission permission={ASSET_PERMISSIONS.CREATE}>
-      <NewAsset />
-    </RequirePermission>
+    <RequireModule module="assets">
+      <RequirePermission permission={ASSET_PERMISSIONS.CREATE}>
+        <NewAsset />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

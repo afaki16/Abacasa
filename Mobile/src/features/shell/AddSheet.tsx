@@ -8,6 +8,7 @@ import { hasPermission } from '@/features/auth/permissions';
 import { DEBT_PERMISSIONS } from '@/features/debts/constants';
 import { DONATION_PERMISSIONS } from '@/features/donations/constants';
 import { EXPENSE_PERMISSIONS } from '@/features/expenses/constants';
+import { isModuleEnabled } from '@/features/household/modules';
 import { RECURRING_PAYMENT_PERMISSIONS } from '@/features/recurringPayments/constants';
 import { VEHICLE_PERMISSIONS } from '@/features/vehicles/constants';
 import { useAuthStore } from '@/stores/authStore';
@@ -19,14 +20,14 @@ interface AddItem {
   icon: IconName;
   /** Açılacak ekran. Araç işlemi önce araç seçtirir (işlem bir araca bağlıdır); vade ödemesi Dönem listesinden yapılır. */
   href: Href;
-  /** Kullanıcı bu kaydı ekleyebiliyor mu (yalnızca arayüz; asıl kontrol backend'de). */
+  /** Kullanıcı bu kaydı ekleyebiliyor mu ve modülü hanede açık mı (yalnızca arayüz; asıl kontrol backend'de). */
   allowed: (user: User | null) => boolean;
 }
 
 const ITEMS: AddItem[] = [
   { key: 'expense', icon: 'shopping-cart', href: '/expenses/new' as Href, allowed: (u) => hasPermission(u, EXPENSE_PERMISSIONS.CREATE) },
-  { key: 'donation', icon: 'volunteer-activism', href: '/donations/new' as Href, allowed: (u) => hasPermission(u, DONATION_PERMISSIONS.CREATE) },
-  { key: 'debt', icon: 'account-balance-wallet', href: '/debts/new' as Href, allowed: (u) => hasPermission(u, DEBT_PERMISSIONS.CREATE) },
+  { key: 'donation', icon: 'volunteer-activism', href: '/donations/new' as Href, allowed: (u) => isModuleEnabled(u, 'donations') && hasPermission(u, DONATION_PERMISSIONS.CREATE) },
+  { key: 'debt', icon: 'account-balance-wallet', href: '/debts/new' as Href, allowed: (u) => isModuleEnabled(u, 'debts') && hasPermission(u, DEBT_PERMISSIONS.CREATE) },
   {
     // Sabit ödeme ödemesi bağlı bir harcama ya da bağış kaydı oluşturur.
     key: 'recurringPayment',
@@ -34,10 +35,16 @@ const ITEMS: AddItem[] = [
     href: '/recurring' as Href,
     allowed: (u) =>
       hasPermission(u, RECURRING_PAYMENT_PERMISSIONS.READ) &&
-      (hasPermission(u, EXPENSE_PERMISSIONS.CREATE) || hasPermission(u, DONATION_PERMISSIONS.CREATE)),
+      (hasPermission(u, EXPENSE_PERMISSIONS.CREATE) ||
+        (isModuleEnabled(u, 'donations') && hasPermission(u, DONATION_PERMISSIONS.CREATE))),
   },
   // Araç işlemi ekleme Vehicles.Update ister.
-  { key: 'vehicleOperation', icon: 'directions-car', href: '/vehicles' as Href, allowed: (u) => hasPermission(u, VEHICLE_PERMISSIONS.UPDATE) },
+  {
+    key: 'vehicleOperation',
+    icon: 'directions-car',
+    href: '/vehicles' as Href,
+    allowed: (u) => isModuleEnabled(u, 'vehicles') && hasPermission(u, VEHICLE_PERMISSIONS.UPDATE),
+  },
 ];
 
 export interface AddSheetProps {
@@ -46,8 +53,8 @@ export interface AddSheetProps {
 }
 
 /**
- * Sekme çubuğundaki "Ekle" düğmesinin alttan sayfası ("Ne eklemek istersin?"). Yalnızca yetkili
- * olunan kayıt türleri listelenir; ilk (Harcama) vurgulu.
+ * Sekme çubuğundaki "Ekle" düğmesinin alttan sayfası ("Ne eklemek istersin?"). Yalnızca yetkili olunan ve
+ * modülü hanede açık kayıt türleri listelenir; ilk (Harcama) vurgulu.
  */
 export function AddSheet({ visible, onClose }: AddSheetProps) {
   const { t } = useTranslation();

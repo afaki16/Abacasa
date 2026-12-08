@@ -7,7 +7,7 @@ import { Chip, EmptyState, ErrorState, SelectSheet, SkeletonList, Text } from '@
 import { makeStyles, Radius, Spacing, useColors } from '@/constants/theme';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
-import { RequireDonationExtras } from '@/features/donationFunds/components/RequireDonationExtras';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { yearOptions } from '@/features/donations/summary';
 import { DONATION_TARGET_PERMISSIONS } from '@/features/donationTargets/constants';
 import { useDonationTargetReport } from '@/features/donationTargets/hooks';
@@ -23,11 +23,11 @@ export default function DonationTargetsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donationTargets.title') }} />
-      <RequireDonationExtras>
+      <RequireModule module="donationExtras">
         <RequirePermission permission={DONATION_TARGET_PERMISSIONS.READ}>
           <Targets />
         </RequirePermission>
-      </RequireDonationExtras>
+      </RequireModule>
     </>
   );
 }

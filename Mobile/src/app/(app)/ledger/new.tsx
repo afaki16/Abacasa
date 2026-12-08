@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Screen } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { LedgerItemForm } from '@/features/ledger/components/LedgerItemForm';
 import { LEDGER_PERMISSIONS } from '@/features/ledger/constants';
 import { useLedgerItemSave } from '@/features/ledger/useLedgerItemSave';
@@ -15,9 +16,11 @@ import { toast } from '@/stores/toastStore';
 /** Yeni elle kalem: /ledger/new?year=2026[&direction=Expense] */
 export default function NewLedgerItemScreen() {
   return (
-    <RequirePermission permission={LEDGER_PERMISSIONS.CREATE}>
-      <NewLedgerItem />
-    </RequirePermission>
+    <RequireModule module="ledger">
+      <RequirePermission permission={LEDGER_PERMISSIONS.CREATE}>
+        <NewLedgerItem />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

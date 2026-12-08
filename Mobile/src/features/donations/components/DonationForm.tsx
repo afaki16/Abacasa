@@ -22,6 +22,7 @@ import { EXCHANGE_RATE_PERMISSIONS } from '@/features/exchangeRates/constants';
 import { useRatesAsOf } from '@/features/exchangeRates/hooks';
 import { DONATION_FUND_PERMISSIONS } from '@/features/donationFunds/constants';
 import { useDonationFundsInfinite } from '@/features/donationFunds/hooks';
+import { isModuleEnabled } from '@/features/household/modules';
 import { usePaymentMethodOptions } from '@/features/paymentMethods/hooks';
 import { usePersonOptions } from '@/features/people/hooks';
 import {
@@ -84,7 +85,7 @@ export function DonationForm({
   const people = usePersonOptions();
   const fundsEnabled = useAuthStore(
     (s) =>
-      !!s.user?.activeTenant?.modules.donationExtras &&
+      isModuleEnabled(s.user, 'donationExtras') &&
       hasPermission(s.user, DONATION_FUND_PERMISSIONS.READ),
   );
 

@@ -15,11 +15,32 @@
       "saved": "Household renamed to {{name}}"
     },
     "modules": {
-      "section": "Extra modules",
-      "donationExtras": "Donation targets & funds",
-      "donationExtrasDescription": "Yearly target vs. actual; money given by others to distribute. Turning it off keeps the records.",
-      "enabled": "Donation targets & funds turned on",
-      "disabled": "Donation targets & funds turned off"
+      "section": "Modules",
+      "keepsData": "Turning a module off keeps its records; they come back when you turn it on. A module that's off is hidden everywhere in the app.",
+      "names": {
+        "debts": "Debts",
+        "donations": "Donations",
+        "donationExtras": "Donation targets & funds",
+        "budgets": "Budgets",
+        "ledger": "Yearly table",
+        "vehicles": "Vehicles",
+        "properties": "Properties",
+        "assets": "Assets"
+      },
+      "descriptions": {
+        "debts": "Track money you borrowed and your repayments.",
+        "donations": "Record the donations you give; they count in the overview total.",
+        "donationExtras": "Yearly target vs. actual; money given by others to distribute.",
+        "budgets": "Set a monthly limit for the household, a person or a category and see what's left.",
+        "ledger": "See the year's income and spending month by month in one table.",
+        "vehicles": "Remember inspection, insurance and tax dates for your vehicles.",
+        "properties": "Keep track of earthquake insurance, home insurance and lease dates.",
+        "assets": "Follow the value of your gold, currency and other assets."
+      },
+      "enabled": "{{name}} turned on",
+      "disabled": "{{name}} turned off",
+      "offTitle": "{{name}} is off",
+      "offMessage": "{{name}} isn't enabled for this household. A household admin can turn it on in Household settings → Modules; your records are kept."
     },
     "data": {
       "section": "Data",

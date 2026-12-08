@@ -31,6 +31,8 @@ import {
   yearPeriod,
 } from '@/features/donations/summary';
 import { DONATION_TARGET_PERMISSIONS } from '@/features/donationTargets/constants';
+import { RequireModule } from '@/features/household/components/RequireModule';
+import { useModule } from '@/features/household/modules';
 import { CardRow, HeaderTextAction } from '@/features/recurringPayments/components/form/Bits';
 import { flattenPages } from '@/lib/api';
 import { plural } from '@/lib/i18n';
@@ -45,9 +47,11 @@ export default function DonationsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donations.title') }} />
-      <RequirePermission permission={DONATION_PERMISSIONS.READ}>
-        <Donations />
-      </RequirePermission>
+      <RequireModule module="donations">
+        <RequirePermission permission={DONATION_PERMISSIONS.READ}>
+          <Donations />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }
@@ -68,7 +72,7 @@ function Donations() {
   const canUpdate = useHasPermission(DONATION_PERMISSIONS.UPDATE);
   const canDelete = useHasPermission(DONATION_PERMISSIONS.DELETE);
   // Ek modüller (hedefler, emanetler) hanede açıksa ve izin varsa.
-  const extrasEnabled = useAuthStore((st) => !!st.user?.activeTenant?.modules.donationExtras);
+  const extrasEnabled = useModule('donationExtras');
   const canTargets = useAuthStore((st) => hasPermission(st.user, DONATION_TARGET_PERMISSIONS.READ));
   const canFunds = useAuthStore((st) => hasPermission(st.user, DONATION_FUND_PERMISSIONS.READ));
   const showTargets = extrasEnabled && canTargets;

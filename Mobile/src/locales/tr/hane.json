@@ -15,11 +15,32 @@
       "saved": "Hane adı {{name}} olarak değişti"
     },
     "modules": {
-      "section": "Ek modüller",
-      "donationExtras": "Bağış hedefleri ve emanetler",
-      "donationExtrasDescription": "Yıllık hedef ve gerçekleşen; başkasının verdiği, dağıtılacak para. Kapatınca kayıtlar silinmez.",
-      "enabled": "Bağış hedefleri ve emanetler açıldı",
-      "disabled": "Bağış hedefleri ve emanetler kapatıldı"
+      "section": "Modüller",
+      "keepsData": "Kapatınca kayıtlar silinmez, tekrar açınca geri gelir. Kapalı modül uygulamada hiç görünmez.",
+      "names": {
+        "debts": "Borçlar",
+        "donations": "Bağışlar",
+        "donationExtras": "Bağış hedefleri ve emanetler",
+        "budgets": "Bütçeler",
+        "ledger": "Yıllık tablo",
+        "vehicles": "Araçlar",
+        "properties": "Mülkler",
+        "assets": "Mal varlığı"
+      },
+      "descriptions": {
+        "debts": "Aldığın borçları ve geri ödemelerini takip et.",
+        "donations": "Verdiğin bağışları kaydet; Özet'te toplama eklenir.",
+        "donationExtras": "Yıllık hedef ve gerçekleşen; başkasının verdiği, dağıtılacak para.",
+        "budgets": "Hane, kişi ya da kategori için aylık sınır koy, ne kadar kaldığını gör.",
+        "ledger": "Yılın gelir ve giderini ay ay tek tabloda gör.",
+        "vehicles": "Araçlarının muayene, sigorta ve vergi tarihlerini hatırla.",
+        "properties": "Evlerinin DASK, sigorta ve kira tarihlerini takip et.",
+        "assets": "Altın, döviz ve diğer varlıklarının değerini izle."
+      },
+      "enabled": "{{name}} açıldı",
+      "disabled": "{{name}} kapatıldı",
+      "offTitle": "{{name}} kapalı",
+      "offMessage": "{{name}} bu hanede açık değil. Hane yöneticisi Hane ayarları → Modüller'den açabilir; kayıtların silinmedi."
     },
     "data": {
       "section": "Veri",

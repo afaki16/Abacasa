@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, ConfirmDialog, ErrorState, Screen, StateView } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { PropertyForm } from '@/features/properties/components/PropertyForm';
 import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
 import { useDeleteProperty, useProperty, useUpdateProperty } from '@/features/properties/hooks';
@@ -14,9 +15,11 @@ import { toast } from '@/stores/toastStore';
 /** Mülk düzenle (ad, tür, sahip, adres, not, aktiflik) ve yetkiye göre sil (kullanımdaysa 409 mesajı). */
 export default function EditPropertyScreen() {
   return (
-    <RequirePermission permission={PROPERTY_PERMISSIONS.UPDATE}>
-      <EditProperty />
-    </RequirePermission>
+    <RequireModule module="properties">
+      <RequirePermission permission={PROPERTY_PERMISSIONS.UPDATE}>
+        <EditProperty />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

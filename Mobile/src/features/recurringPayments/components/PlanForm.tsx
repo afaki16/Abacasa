@@ -16,6 +16,7 @@ import {
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useHasPermission } from '@/features/auth/permissions';
 import { useCategoryOptions } from '@/features/categories/hooks';
+import { useModule } from '@/features/household/modules';
 import { usePaymentMethodOptions } from '@/features/paymentMethods/hooks';
 import { usePersonOptions } from '@/features/people/hooks';
 import { PROPERTY_PERMISSIONS } from '@/features/properties/constants';
@@ -80,8 +81,11 @@ export function PlanForm({ plan, pending, error, submitLabel, onSubmit }: PlanFo
   const categories = useCategoryOptions();
   const methods = usePaymentMethodOptions();
   const people = usePersonOptions();
-  // Mülk seçici yalnızca Properties.Read varsa ve en az bir mülk (ya da planda mevcut bağ) varsa görünür.
-  const canReadProperties = useHasPermission(PROPERTY_PERMISSIONS.READ);
+  // Mülk seçici yalnızca mülk modülü açık, Properties.Read varsa ve en az bir mülk (ya da planda mevcut bağ) varsa görünür.
+  // Bağış modülü kapalıysa bağış türü sunulmaz (sunucu bağış planlarını listelemez, kaydı 403 ile reddeder).
+  const donationsOn = useModule('donations');
+  const propertiesOn = useModule('properties');
+  const canReadProperties = useHasPermission(PROPERTY_PERMISSIONS.READ) && propertiesOn;
   const properties = usePropertyOptions(canReadProperties);
   const locked = !!plan?.hasPayments;
 
@@ -160,24 +164,26 @@ export function PlanForm({ plan, pending, error, submitLabel, onSubmit }: PlanFo
           maxLength={100}
           returnKeyType="done"
         />
-        <Controller
-          control={control}
-          name="group"
-          render={({ field }) => (
-            <Labeled label={t('recurring.fields.group')} hint={lockHint}>
-              <SegmentedControl<PlanGroup>
-                accessibilityLabel={t('recurring.fields.group')}
-                disabled={locked}
-                segments={[
-                  { value: 'expense', label: t('recurring.group.expense') },
-                  { value: 'donation', label: t('recurring.group.donation') },
-                ]}
-                value={field.value}
-                onChange={field.onChange}
-              />
-            </Labeled>
-          )}
-        />
+        {donationsOn || group === 'donation' ? (
+          <Controller
+            control={control}
+            name="group"
+            render={({ field }) => (
+              <Labeled label={t('recurring.fields.group')} hint={lockHint}>
+                <SegmentedControl<PlanGroup>
+                  accessibilityLabel={t('recurring.fields.group')}
+                  disabled={locked}
+                  segments={[
+                    { value: 'expense', label: t('recurring.group.expense') },
+                    { value: 'donation', label: t('recurring.group.donation') },
+                  ]}
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              </Labeled>
+            )}
+          />
+        ) : null}
         {group === 'expense' ? (
           <Controller
             control={control}

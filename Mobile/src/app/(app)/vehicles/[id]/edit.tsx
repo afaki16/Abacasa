@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, ConfirmDialog, ErrorState, Screen, StateView } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { VehicleForm } from '@/features/vehicles/components/VehicleForm';
 import { VEHICLE_PERMISSIONS } from '@/features/vehicles/constants';
 import { useDeleteVehicle, useUpdateVehicle, useVehicle } from '@/features/vehicles/hooks';
@@ -14,9 +15,11 @@ import { toast } from '@/stores/toastStore';
 /** Araç düzenle (ad, plaka, sahip, not, aktiflik) ve yetkiye göre sil. */
 export default function EditVehicleScreen() {
   return (
-    <RequirePermission permission={VEHICLE_PERMISSIONS.UPDATE}>
-      <EditVehicle />
-    </RequirePermission>
+    <RequireModule module="vehicles">
+      <RequirePermission permission={VEHICLE_PERMISSIONS.UPDATE}>
+        <EditVehicle />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Screen } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { ObligationForm } from '@/features/vehicles/components/ObligationForm';
 import { VEHICLE_PERMISSIONS } from '@/features/vehicles/constants';
 import { useCreateVehicleObligation } from '@/features/vehicles/hooks';
@@ -14,9 +15,11 @@ import { toast } from '@/stores/toastStore';
 /** Araç işlemi ekle: /vehicles/5/obligations/new[?type=Kasko]. İşlem eklemek Vehicles.Update ister. */
 export default function NewObligationScreen() {
   return (
-    <RequirePermission permission={VEHICLE_PERMISSIONS.UPDATE}>
-      <NewObligation />
-    </RequirePermission>
+    <RequireModule module="vehicles">
+      <RequirePermission permission={VEHICLE_PERMISSIONS.UPDATE}>
+        <NewObligation />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

@@ -13,6 +13,7 @@ import { DebtSummaryCard } from '@/features/debts/components/DebtSummaryCard';
 import { DEBT_PERMISSIONS } from '@/features/debts/constants';
 import { debtListRows } from '@/features/debts/debtForm';
 import { useDebtsInfinite, useDebtSummary } from '@/features/debts/hooks';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { HeaderTextAction } from '@/features/recurringPayments/components/form/Bits';
 import { flattenPages } from '@/lib/api';
 
@@ -22,9 +23,11 @@ export default function DebtsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('debts.title') }} />
-      <RequirePermission permission={DEBT_PERMISSIONS.READ}>
-        <Debts />
-      </RequirePermission>
+      <RequireModule module="debts">
+        <RequirePermission permission={DEBT_PERMISSIONS.READ}>
+          <Debts />
+        </RequirePermission>
+      </RequireModule>
     </>
   );
 }

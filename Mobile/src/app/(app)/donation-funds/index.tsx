@@ -9,7 +9,7 @@ import { makeStyles, Spacing, useColors } from '@/constants/theme';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
 import { useHasPermission } from '@/features/auth/permissions';
 import { FundCard } from '@/features/donationFunds/components/FundCard';
-import { RequireDonationExtras } from '@/features/donationFunds/components/RequireDonationExtras';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { DONATION_FUND_PERMISSIONS } from '@/features/donationFunds/constants';
 import { useDonationFundsInfinite } from '@/features/donationFunds/hooks';
 import { CardRow, HeaderTextAction } from '@/features/recurringPayments/components/form/Bits';
@@ -21,11 +21,11 @@ export default function DonationFundsScreen() {
   return (
     <>
       <Stack.Screen options={{ title: t('donationFunds.title') }} />
-      <RequireDonationExtras>
+      <RequireModule module="donationExtras">
         <RequirePermission permission={DONATION_FUND_PERMISSIONS.READ}>
           <Funds />
         </RequirePermission>
-      </RequireDonationExtras>
+      </RequireModule>
     </>
   );
 }

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, ConfirmDialog, ErrorState, Screen, StateView } from '@/components/ui';
 import { RequirePermission } from '@/features/auth/components/RequirePermission';
+import { RequireModule } from '@/features/household/components/RequireModule';
 import { ObligationForm } from '@/features/vehicles/components/ObligationForm';
 import { VEHICLE_PERMISSIONS } from '@/features/vehicles/constants';
 import {
@@ -21,9 +22,11 @@ import { toast } from '@/stores/toastStore';
  */
 export default function EditObligationScreen() {
   return (
-    <RequirePermission permission={VEHICLE_PERMISSIONS.UPDATE}>
-      <EditObligation />
-    </RequirePermission>
+    <RequireModule module="vehicles">
+      <RequirePermission permission={VEHICLE_PERMISSIONS.UPDATE}>
+        <EditObligation />
+      </RequirePermission>
+    </RequireModule>
   );
 }
 

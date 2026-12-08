@@ -99,11 +99,23 @@ export function useUpdateHousehold() {
   });
 }
 
-/** Modül aç/kapat; menü ve sayfalar /me'deki activeTenant.modules'a bakar. Veri silinmez. */
+/**
+ * Modül aç/kapat (yalnızca değişen alan gönderilir). Menü ve sayfalar activeTenant.modules'a bakar; yanıttaki
+ * etkin değerler oturumdaki kullanıcıya yazılır. Özet ve sabit ödemeler modüle göre değiştiği için tazelenir.
+ * Veri silinmez.
+ */
 export function useUpdateHouseholdModules() {
-  return useMutation<HouseholdModules, ApiError, HouseholdModules>({
+  const queryClient = useQueryClient();
+  return useMutation<HouseholdModules, ApiError, Partial<HouseholdModules>>({
     mutationFn: householdApi.updateModules,
-    onSuccess: () => refreshAuthUser(),
+    onSuccess: async (modules) => {
+      const { user, setUser } = useAuthStore.getState();
+      if (user?.activeTenant) {
+        await setUser({ ...user, activeTenant: { ...user.activeTenant, modules } });
+      }
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['recurringPayments'] });
+    },
   });
 }
 

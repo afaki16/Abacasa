@@ -1,5 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import type { User } from '@/features/auth/types';
+import { MODULE_KEYS, type HouseholdModules } from '@/features/household/modules';
+import { useAuthStore } from '@/stores/authStore';
+
 import type { Dashboard } from '../../types';
 import { Overview } from '../Overview';
 
@@ -17,10 +21,29 @@ jest.mock('@/features/dashboard/links', () => ({
   go: (path: string) => mockGo(path),
 }));
 
-// Bütçe kartı izin listesinde Budgets.Read olmadığı sürece görünmez; sorgu ağ çağrısı yapmaz.
+// Bütçe kartı: sorgu ancak bütçe modülü açık ve Budgets.Read varken etkin olmalı (enabled argümanı izlenir).
+const mockBudgetReport = jest.fn();
 jest.mock('@/features/budgets/hooks', () => ({
-  useBudgetReport: () => ({ data: undefined, isPending: false, isError: false }),
+  useBudgetReport: (...args: unknown[]) => mockBudgetReport(...args),
 }));
+
+/** Aktif hanenin modülleri (Özet kapalı modülün bölümlerini göstermez). */
+const setModules = (modules: Partial<HouseholdModules>) =>
+  useAuthStore.setState({
+    isUserVerified: true,
+    user: {
+      id: 1,
+      roles: [],
+      permissions: [],
+      activeTenant: {
+        id: 1,
+        name: 'Test hane',
+        role: 'Admin',
+        modules: { ...Object.fromEntries(MODULE_KEYS.map((k) => [k, false])), ...modules },
+      },
+    } as unknown as User,
+  });
+const allModules = Object.fromEntries(MODULE_KEYS.map((k) => [k, true])) as HouseholdModules;
 
 // Açılış dönemi için kart listesi; kart yoksa takvim ayı.
 jest.mock('@/features/paymentMethods/hooks', () => ({
@@ -131,6 +154,9 @@ const fullDashboard = (): Dashboard => ({
 describe('Overview', () => {
   beforeEach(() => {
     mockGo.mockClear();
+    mockBudgetReport.mockReset();
+    mockBudgetReport.mockReturnValue({ data: undefined, isPending: false, isError: false });
+    setModules(allModules);
     expect(today.iso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
@@ -163,6 +189,77 @@ describe('Overview', () => {
     expect(screen.getByRole('radio', { name: 'Ödeme aracı' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Açık borç/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Tümü' })).toBeNull();
+  });
+
+  it('modüller kapalıyken bütçe, borç, bağış, araç ve mülk bölümleri gizli; bütçe ucu çağrılmaz', async () => {
+    mockPermissions = ['Expenses.Read', 'Debts.Read', 'RecurringPayments.Read', 'Vehicles.Read', 'Properties.Read', 'Budgets.Read'];
+    setModules({});
+    mockDashboard = {
+      ...fullDashboard(),
+      upcoming: [
+        ...fullDashboard().upcoming,
+        {
+          source: 'property',
+          recurringPaymentId: null,
+          vehicleId: null,
+          propertyId: 3,
+          name: 'Test ev · DASK',
+          kind: null,
+          obligationType: null,
+          propertyObligationType: 'Dask',
+          dueDate: daysAgo(-20),
+          amount: null,
+          isEstimated: false,
+          paymentMethodName: null,
+          isOverdue: false,
+        },
+      ],
+    };
+    await render(<Overview />);
+
+    // Çekirdek: dönem toplamı, sabit ödemeler, yaklaşan ödeme, kırılım.
+    expect(screen.getByText('₺48.250,40')).toBeTruthy();
+    expect(screen.getByText('Elektrik faturası')).toBeTruthy();
+    expect(screen.getByText('Market')).toBeTruthy();
+    // Kapalı modüller.
+    expect(screen.queryByText('Bağış')).toBeNull();
+    expect(screen.queryByText('₺2.500,00')).toBeNull();
+    expect(screen.queryByText(/Açık borç/)).toBeNull();
+    expect(screen.queryByText('Aile arabası · Muayene')).toBeNull();
+    expect(screen.queryByText('Test ev · DASK')).toBeNull();
+    expect(mockBudgetReport).toHaveBeenCalled();
+    for (const call of mockBudgetReport.mock.calls) expect(call[3]).toBe(false);
+  });
+
+  it('modüller açıkken araç ve mülk hatırlatmaları görünür, bütçe sorgusu etkin', async () => {
+    mockPermissions = ['Budgets.Read'];
+    mockDashboard = {
+      ...fullDashboard(),
+      upcoming: [
+        ...fullDashboard().upcoming,
+        {
+          source: 'property',
+          recurringPaymentId: null,
+          vehicleId: null,
+          propertyId: 3,
+          name: 'Test ev · DASK',
+          kind: null,
+          obligationType: null,
+          propertyObligationType: 'Dask',
+          dueDate: daysAgo(-20),
+          amount: null,
+          isEstimated: false,
+          paymentMethodName: null,
+          isOverdue: false,
+        },
+      ],
+    };
+    await render(<Overview />);
+
+    expect(screen.getByText('Aile arabası · Muayene')).toBeTruthy();
+    expect(screen.getByText('Test ev · DASK')).toBeTruthy();
+    expect(screen.getByText('₺2.500,00')).toBeTruthy();
+    expect(mockBudgetReport.mock.calls.some((call) => call[3] === true)).toBe(true);
   });
 
   it('kayıt yoksa boş durum; ekleme düğmesi yalnızca izinle', async () => {

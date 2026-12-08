@@ -21,6 +21,7 @@ import { FontFamily, makeStyles, Radius, Spacing, useColorSchemeName, useColors 
 import { useHasPermission } from '@/features/auth/permissions';
 import { translateMessage } from '@/features/auth/validation';
 import { useCategoryOptions } from '@/features/categories/hooks';
+import { useModule } from '@/features/household/modules';
 import { usePaymentMethodOptions } from '@/features/paymentMethods/hooks';
 import { usePersonOptions } from '@/features/people/hooks';
 import { PROPERTY_PERMISSIONS, propertyTypeIcon } from '@/features/properties/constants';
@@ -76,8 +77,9 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
   const categories = useCategoryOptions();
   const paymentMethods = usePaymentMethodOptions();
   const people = usePersonOptions();
-  // Mülk seçici yalnızca Properties.Read varsa ve en az bir mülk (ya da kayıtta mevcut bağ) varsa görünür.
-  const canReadProperties = useHasPermission(PROPERTY_PERMISSIONS.READ);
+  // Mülk seçici yalnızca mülk modülü açık, Properties.Read varsa ve en az bir mülk (ya da kayıtta mevcut bağ) varsa görünür.
+  const propertiesOn = useModule('properties');
+  const canReadProperties = useHasPermission(PROPERTY_PERMISSIONS.READ) && propertiesOn;
   const properties = usePropertyOptions(canReadProperties);
 
   const { control, handleSubmit, setValue, setError, reset, clearErrors } = useForm<ExpenseFormValues>({
