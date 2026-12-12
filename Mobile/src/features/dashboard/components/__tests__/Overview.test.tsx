@@ -269,7 +269,7 @@ describe('Overview', () => {
 
     expect(screen.getByText('Bu ay henüz kayıt yok')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'İlk harcamayı ekle' }));
-    expect(mockGo).toHaveBeenCalledWith('/expenses/new');
+    expect(mockGo).toHaveBeenCalledWith('/expenses/quick');
   });
 
   it('boş durumda izin yoksa ekleme düğmesi görünmez', async () => {

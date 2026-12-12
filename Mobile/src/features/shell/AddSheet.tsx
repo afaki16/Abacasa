@@ -25,7 +25,7 @@ interface AddItem {
 }
 
 const ITEMS: AddItem[] = [
-  { key: 'expense', icon: 'shopping-cart', href: '/expenses/new' as Href, allowed: (u) => hasPermission(u, EXPENSE_PERMISSIONS.CREATE) },
+  { key: 'expense', icon: 'shopping-cart', href: '/expenses/quick' as Href, allowed: (u) => hasPermission(u, EXPENSE_PERMISSIONS.CREATE) },
   { key: 'donation', icon: 'volunteer-activism', href: '/donations/new' as Href, allowed: (u) => isModuleEnabled(u, 'donations') && hasPermission(u, DONATION_PERMISSIONS.CREATE) },
   { key: 'debt', icon: 'account-balance-wallet', href: '/debts/new' as Href, allowed: (u) => isModuleEnabled(u, 'debts') && hasPermission(u, DEBT_PERMISSIONS.CREATE) },
   {

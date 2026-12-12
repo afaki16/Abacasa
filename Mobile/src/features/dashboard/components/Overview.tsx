@@ -92,7 +92,7 @@ export function Overview() {
           message={t('summary.empty.message')}
           actionLabel={canCreateExpense ? t('summary.empty.action') : undefined}
           actionIcon="add"
-          onAction={() => go(ROUTES.newExpense)}
+          onAction={() => go(ROUTES.quickExpense)}
         />
       ) : (
         <OverviewBody data={data} today={today} period={period} />

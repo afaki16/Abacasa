@@ -10,6 +10,7 @@ import type {
   CreateExpenseRequest,
   Expense,
   ExpenseDetail,
+  ExpenseEntryHints,
   ExpenseFilters,
   ExpenseSummary,
   UpdateExpenseRequest,
@@ -24,6 +25,7 @@ export const expenseKeys = {
   summary: (filters: ExpenseFilters) => [...expenseKeys.summaries(), filters] as const,
   details: () => [...expenseKeys.all, 'detail'] as const,
   detail: (id: number) => [...expenseKeys.details(), id] as const,
+  entryHints: () => [...expenseKeys.all, 'entryHints'] as const,
 };
 
 /**
@@ -39,6 +41,7 @@ function invalidateAfterChange(queryClient: QueryClient) {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: expenseKeys.lists() }),
     queryClient.invalidateQueries({ queryKey: expenseKeys.summaries() }),
+    queryClient.invalidateQueries({ queryKey: expenseKeys.entryHints() }),
     ...AFFECTED_ROOTS.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   ]);
 }
@@ -115,5 +118,15 @@ export function useDeleteExpense() {
 export function useVoiceParse() {
   return useMutation<VoiceParseResult, ApiError, string>({
     mutationFn: expensesApi.voiceParse,
+  });
+}
+
+/** Hızlı giriş önerileri (Expenses.Create). Yazarken yerelde süzülür; harcama değişince tazelenir. */
+export function useExpenseEntryHints(enabled = true) {
+  return useQuery<ExpenseEntryHints, ApiError>({
+    queryKey: expenseKeys.entryHints(),
+    queryFn: expensesApi.entryHints,
+    staleTime: 5 * 60 * 1000,
+    enabled,
   });
 }

@@ -106,3 +106,30 @@ export interface VoiceParseResult {
   /** Eksik alanlar (amount → category → paymentMethod sırasıyla); tamamsa boş. */
   missing: VoiceMissingField[];
 }
+
+/** GET /api/Expenses/entry-hints: açıklama ipucu (son 1 yılın plan dışı harcamalarından; sık → az). */
+export interface ExpenseDescriptionHint {
+  description: string;
+  categoryId: number;
+  paymentMethodId: number;
+  ownerPersonId?: number | null;
+  propertyId?: number | null;
+  lastAmount: number;
+  /** 'YYYY-MM-DD' */
+  lastDate: string;
+  count: number;
+}
+
+/** Kategorinin son kaydındaki ödeme aracı / kişi / mülk. */
+export interface ExpenseCategoryHint {
+  categoryId: number;
+  paymentMethodId: number;
+  ownerPersonId?: number | null;
+  propertyId?: number | null;
+}
+
+/** GET /api/Expenses/entry-hints (Expenses.Create): hızlı giriş önerileri; istemci yazdıkça yerelde süzer. */
+export interface ExpenseEntryHints {
+  descriptions: ExpenseDescriptionHint[];
+  categories: ExpenseCategoryHint[];
+}

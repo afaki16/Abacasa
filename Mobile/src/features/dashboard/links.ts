@@ -14,6 +14,8 @@ export const ROUTES = {
   donations: '/donations',
   expenses: '/expenses',
   newExpense: '/expenses/new',
+  /** Harcama eklemenin giriş noktası: hızlı giriş (oradan "Ayrıntılı form" newExpense'e geçer). */
+  quickExpense: '/expenses/quick',
   voiceExpense: '/expenses/voice',
   byCategory: '/expenses/by-category',
   editExpense: (id: number) => `/expenses/${id}`,

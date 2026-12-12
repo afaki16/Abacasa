@@ -27,6 +27,7 @@ export default function AppLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       {/* Ekle / düzenle formları tam ekran açılır: üst barda geri yerine kapat (X). Başlıklar ekranlarda. */}
+      <Stack.Screen name="expenses/quick" options={MODAL} />
       <Stack.Screen name="expenses/new" options={MODAL} />
       <Stack.Screen name="expenses/[id]" options={MODAL} />
       <Stack.Screen name="expenses/voice" options={MODAL} />

@@ -179,6 +179,27 @@
       "undo": "Undo",
       "undone": "Expense undone",
       "newRecord": "New voice entry"
+    },
+    "quick": {
+      "title": "Quick entry",
+      "done": "Done",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "pickDate": "Pick a date",
+      "dateLabel": "Date: {{date}}",
+      "amountPlaceholder": "0",
+      "amountInvalid": "Enter a valid amount (e.g. 1.080,50)",
+      "descriptionPlaceholder": "What did you buy? (optional)",
+      "suggestions": "Suggestions",
+      "categorySuggestion": "Category",
+      "lastAmount": "last {{amount}}",
+      "next": "Next",
+      "save": "Save",
+      "detailedForm": "Detailed form",
+      "addedTitle": "Added this session",
+      "addedCount_one": "{{count}} record · {{total}}",
+      "addedCount_other": "{{count}} records · {{total}}",
+      "saved": "{{summary}} added"
     }
   }
 }

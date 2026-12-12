@@ -1,4 +1,5 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
@@ -8,9 +9,13 @@ import { RequirePermission } from '@/features/auth/components/RequirePermission'
 import { ExpenseForm } from '@/features/expenses/components/ExpenseForm';
 import { EXPENSE_PERMISSIONS } from '@/features/expenses/constants';
 import { useCreateExpense } from '@/features/expenses/hooks';
+import { formParamsToValues } from '@/features/expenses/quickEntry';
 import { toast } from '@/stores/toastStore';
 
-/** Harcama ekle (hızlı giriş): tam ekran, sol üstte kapat. "Ekle" sayfasından ve Özet boş durumundan açılır. */
+/**
+ * Harcama ekle (ayrıntılı form): tam ekran, sol üstte kapat. Hızlı girişteki "Ayrıntılı form"dan açılır; oradaki
+ * değerler route parametreleriyle gelir (quickEntry → formParamsToValues).
+ */
 export default function NewExpenseScreen() {
   const { t } = useTranslation();
   return (
@@ -26,11 +31,15 @@ export default function NewExpenseScreen() {
 function NewExpense() {
   const { t } = useTranslation();
   const create = useCreateExpense();
+  const params = useLocalSearchParams();
+  // Yalnızca ilk açılıştaki parametreler (form bir kez kurulur).
+  const [initialValues] = useState(() => formParamsToValues(params));
 
   return (
     <Screen scroll edges={['bottom']} contentStyle={styles.content}>
       <ExpenseForm
         variant="quick"
+        initialValues={initialValues}
         onSave={create.mutateAsync}
         onSaved={(andNew) => {
           if (andNew) {

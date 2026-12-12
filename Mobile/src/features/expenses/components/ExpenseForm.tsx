@@ -59,6 +59,8 @@ export interface ExpenseFormProps {
   variant: 'quick' | 'full';
   /** Düzenlemede mevcut kayıt. */
   expense?: Expense;
+  /** Yeni kayıtta başlangıç değerleri (hızlı girişten "Ayrıntılı form"a geçince taşınanlar). */
+  initialValues?: Partial<ExpenseFormValues>;
   /** İsteği gönderir; ApiError fırlatırsa alan hataları forma işlenir. */
   onSave: (request: CreateExpenseRequest) => Promise<unknown>;
   /** Başarılı kayıttan sonra. andNew: "Kaydet ve yeni ekle" (yeni kayıtta form tarih/kategori/araç/kişi korunarak boşalır). */
@@ -66,7 +68,7 @@ export interface ExpenseFormProps {
 }
 
 /** Harcama ekle / düzenle formu. Harcamalar yalnızca TL'dir; para birimi çipi salt gösterim. */
-export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormProps) {
+export function ExpenseForm({ variant, expense, initialValues, onSave, onSaved }: ExpenseFormProps) {
   const { t } = useTranslation();
   const styles = useStyles();
   const today = todayIso();
@@ -84,7 +86,13 @@ export function ExpenseForm({ variant, expense, onSave, onSaved }: ExpenseFormPr
 
   const { control, handleSubmit, setValue, setError, reset, clearErrors } = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
-    defaultValues: expense ? expenseToValues(expense) : emptyExpenseValues(today),
+    defaultValues: expense
+      ? expenseToValues(expense)
+      : {
+          ...emptyExpenseValues(today, initialValues),
+          amount: initialValues?.amount ?? '',
+          description: initialValues?.description ?? '',
+        },
   });
   const [date, categoryId, paymentMethodId, ownerPersonId, propertyId] = useWatch({
     control,

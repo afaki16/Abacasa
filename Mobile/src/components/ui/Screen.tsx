@@ -11,6 +11,8 @@ export interface ScreenProps {
   scroll?: boolean;
   edges?: Edge[];
   contentStyle?: StyleProp<ViewStyle>;
+  /** scroll'da odaklı alanın klavyenin üstünde bırakacağı boşluk (klavyeye yapışık bir çubuk varsa onun yüksekliği kadar artır). */
+  keyboardOffset?: number;
 }
 
 /**
@@ -18,13 +20,13 @@ export interface ScreenProps {
  * RN'nin KeyboardAvoidingView'i Android edge-to-edge'de klavye kapanınca boşluk
  * bırakabiliyor — react-native-keyboard-controller kullanılır.
  */
-export function Screen({ children, scroll, edges = ['top', 'bottom'], contentStyle }: ScreenProps) {
+export function Screen({ children, scroll, edges = ['top', 'bottom'], contentStyle, keyboardOffset = Spacing.xl }: ScreenProps) {
   const styles = useStyles();
   return (
     <SafeAreaView edges={edges} style={styles.safeArea}>
       {scroll ? (
         <KeyboardAwareScrollView
-          bottomOffset={Spacing.xl}
+          bottomOffset={keyboardOffset}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, contentStyle]}
         >

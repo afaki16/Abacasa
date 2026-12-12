@@ -284,7 +284,7 @@ export function ExpenseList() {
                 message={t('expenses.list.emptyMessage')}
                 actionLabel={canCreate ? t('expenses.list.add') : undefined}
                 actionIcon="add"
-                onAction={() => go(ROUTES.newExpense)}
+                onAction={() => go(ROUTES.quickExpense)}
               />
             )
           }

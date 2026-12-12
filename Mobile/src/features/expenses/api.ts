@@ -8,6 +8,7 @@ import type {
   CreateExpenseRequest,
   Expense,
   ExpenseDetail,
+  ExpenseEntryHints,
   ExpenseFilters,
   ExpenseSummary,
   UpdateExpenseRequest,
@@ -20,6 +21,8 @@ export const EXPENSES_ENDPOINTS = {
   DETAIL: (id: number) => `/api/Expenses/${id}`,
   /** Sesli/yazılı cümleyi çözümler; kayıt oluşturmaz (Expenses.Create). */
   VOICE_PARSE: '/api/Expenses/voice-parse',
+  /** Hızlı giriş önerileri (Expenses.Create). */
+  ENTRY_HINTS: '/api/Expenses/entry-hints',
 } as const;
 
 export const expensesApi = {
@@ -56,5 +59,10 @@ export const expensesApi = {
   /** Cümle → tarih, tutar, kategori, ödeme aracı, açıklama ve eksik alanlar. Kayıt POST /api/Expenses ile yapılır. */
   voiceParse(text: string): Promise<VoiceParseResult> {
     return apiPost<VoiceParseResult>(EXPENSES_ENDPOINTS.VOICE_PARSE, { text });
+  },
+
+  /** Hızlı giriş önerileri: sık açıklamalar ve kategori başına son ödeme aracı / kişi / mülk. */
+  entryHints(): Promise<ExpenseEntryHints> {
+    return apiGet<ExpenseEntryHints>(EXPENSES_ENDPOINTS.ENTRY_HINTS);
   },
 };

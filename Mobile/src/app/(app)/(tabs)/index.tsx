@@ -44,7 +44,7 @@ export default function OverviewScreen() {
           message={t('summary.forbidden.message')}
           actionLabel={canCreateExpense ? t('summary.forbidden.addExpense') : undefined}
           actionIcon="add"
-          onAction={() => go(ROUTES.newExpense)}
+          onAction={() => go(ROUTES.quickExpense)}
         />
       </TabScreen>
     );

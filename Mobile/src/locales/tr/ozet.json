@@ -179,6 +179,27 @@
       "undo": "Geri al",
       "undone": "Kayıt geri alındı",
       "newRecord": "Yeni sesli kayıt"
+    },
+    "quick": {
+      "title": "Hızlı giriş",
+      "done": "Bitti",
+      "today": "Bugün",
+      "yesterday": "Dün",
+      "pickDate": "Takvimden seç",
+      "dateLabel": "Tarih: {{date}}",
+      "amountPlaceholder": "0",
+      "amountInvalid": "Geçerli bir tutar yaz (ör. 1.080,50)",
+      "descriptionPlaceholder": "Ne aldın? (isteğe bağlı)",
+      "suggestions": "Öneriler",
+      "categorySuggestion": "Kategori",
+      "lastAmount": "son {{amount}}",
+      "next": "İleri",
+      "save": "Kaydet",
+      "detailedForm": "Ayrıntılı form",
+      "addedTitle": "Bu oturumda eklenenler",
+      "addedCount_one": "{{count}} kayıt · {{total}}",
+      "addedCount_other": "{{count}} kayıt · {{total}}",
+      "saved": "{{summary}} eklendi"
     }
   }
 }
