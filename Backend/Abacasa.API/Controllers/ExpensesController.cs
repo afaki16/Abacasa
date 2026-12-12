@@ -4,6 +4,7 @@ using Abacasa.Application.Features.Expenses.Commands.DeleteExpense;
 using Abacasa.Application.Features.Expenses.Dtos;
 using Abacasa.Application.Features.Expenses.Queries.GetAllExpenses;
 using Abacasa.Application.Features.Expenses.Queries.GetExpenseById;
+using Abacasa.Application.Features.Expenses.Queries.GetExpenseEntryHints;
 using Abacasa.Application.Features.Expenses.Queries.GetExpenseSummary;
 using Abacasa.Application.Features.Expenses.Queries.ParseVoiceExpense;
 using MediatR;
@@ -88,6 +89,21 @@ public class ExpensesController : BaseController
         };
 
         var result = await _mediator.Send(query);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Quick-entry hints: recent descriptions with their last category / payment method / person / property,
+    /// and the last payment method / person / property per category. Clients filter locally while typing.
+    /// </summary>
+    [HttpGet("entry-hints")]
+    [Authorize(Policy = "expenses.create")]
+    [ProducesResponseType(typeof(ExpenseEntryHintsDto), 200)]
+    [ProducesResponseType(401)]
+    [ProducesResponseType(403)]
+    public async Task<IActionResult> GetEntryHints()
+    {
+        var result = await _mediator.Send(new GetExpenseEntryHintsQuery());
         return HandleResult(result);
     }
 

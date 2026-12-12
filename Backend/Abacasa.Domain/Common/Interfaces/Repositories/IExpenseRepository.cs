@@ -33,4 +33,7 @@ public interface IExpenseRepository : IRepository<Expense, int>
 
     // Yıllık tablo; yemek kartı hariç, plana bağlı olmayanlar, kategori ve kayıt ayına göre
     Task<List<(int CategoryId, string CategoryName, int Month, decimal Total)>> GetUnplannedCategoryMonthTotalsAsync(int year, OwnerScope? owner = null);
+
+    // Hızlı giriş önerileri: tarihten bu yana plan dışı harcamalar, yeniden eskiye (en fazla 5000)
+    Task<List<ExpenseHintRow>> GetEntryHintRowsAsync(System.DateOnly since);
 }

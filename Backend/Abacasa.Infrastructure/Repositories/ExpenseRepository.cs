@@ -188,4 +188,24 @@ public class ExpenseRepository : RepositoryBase<Expense, int>, IExpenseRepositor
 
         return rows.Select(r => (r.CategoryId, r.Name, r.Month, r.Total)).ToList();
     }
+
+    public async Task<List<ExpenseHintRow>> GetEntryHintRowsAsync(System.DateOnly since)
+    {
+        return await _context.Set<Expense>().AsNoTracking()
+            .Where(e => e.Date >= since && e.RecurringPaymentId == null)
+            .OrderByDescending(e => e.Date)
+            .ThenByDescending(e => e.Id)
+            .Take(5000)
+            .Select(e => new ExpenseHintRow
+            {
+                Date = e.Date,
+                Amount = e.Amount,
+                Description = e.Description,
+                CategoryId = e.CategoryId,
+                PaymentMethodId = e.PaymentMethodId,
+                OwnerPersonId = e.OwnerPersonId,
+                PropertyId = e.PropertyId
+            })
+            .ToListAsync();
+    }
 }
