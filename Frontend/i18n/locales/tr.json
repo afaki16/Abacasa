@@ -746,7 +746,16 @@
     "totalLabel": "Toplam",
     "mealCardSeparate": "Yemek kartı (ayrı)",
     "noMatch": "Bu filtrelerle kayıt yok",
-    "pageOf": "Sayfa {page} / {total}"
+    "pageOf": "Sayfa {page} / {total}",
+    "quick": {
+      "title": "Hızlı giriş",
+      "hint": "Tab ile alanlar arasında ilerleyin, Enter ile kaydedin.",
+      "amountPlaceholder": "Tutar",
+      "descriptionPlaceholder": "Açıklama veya kategori yazın",
+      "add": "Ekle",
+      "saved": "Harcama eklendi",
+      "saveFailed": "Harcama eklenemedi"
+    }
   },
   "donations": {
     "title": "Bağışlar",

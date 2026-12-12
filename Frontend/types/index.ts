@@ -90,7 +90,10 @@ export type {
   CreateExpenseRequest,
   UpdateExpenseRequest,
   ExpenseFilters,
-  ExpenseSummary
+  ExpenseSummary,
+  ExpenseDescriptionHint,
+  ExpenseCategoryHint,
+  ExpenseEntryHints
 } from './expense'
 
 // Donation Types

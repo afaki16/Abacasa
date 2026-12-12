@@ -1,4 +1,4 @@
-import type { Expense, CreateExpenseRequest, UpdateExpenseRequest, ExpenseFilters, ExpenseSummary } from '~/types'
+import type { Expense, CreateExpenseRequest, UpdateExpenseRequest, ExpenseFilters, ExpenseSummary, ExpenseEntryHints } from '~/types'
 import { API_ENDPOINTS, getPaginatedEndpoint } from '~/utils/apiEndpoints'
 import { useApi } from './useApi'
 
@@ -42,6 +42,17 @@ export const useExpenses = () => {
       return response.data
     } catch (error) {
       console.error('Get expense summary error:', error)
+      throw error
+    }
+  }
+
+  // Hızlı giriş önerileri (Expenses.Create)
+  const getExpenseEntryHints = async () => {
+    try {
+      const response = await api.get<ExpenseEntryHints>(API_ENDPOINTS.EXPENSES.ENTRY_HINTS)
+      return response.data
+    } catch (error) {
+      console.error('Get expense entry hints error:', error)
       throw error
     }
   }
@@ -93,6 +104,7 @@ export const useExpenses = () => {
   return {
     getExpenses,
     getExpenseSummary,
+    getExpenseEntryHints,
     getExpenseById,
     createExpense,
     updateExpense,

@@ -33,6 +33,15 @@
       <span>{{ t('expenses.mealCardSeparate') }} <b>{{ formatMoney(summary?.mealCardTotal ?? 0) }}</b></span>
     </div>
 
+    <!-- Hızlı giriş satırı (Expenses.Create) -->
+    <ExpenseQuickEntry
+      v-if="canCreate"
+      :categories="categories"
+      :payment-methods="paymentMethods"
+      :people="people"
+      @saved="refreshData"
+    />
+
     <!-- Tablo -->
     <div class="ab-card ab-card--scroll">
       <div class="ab-table exp-table">
@@ -115,6 +124,7 @@ import { ref, computed, watch, onMounted } from "vue";
 import type { ExpenseSummary, PaymentMethod } from "~/types";
 import { PaymentMethodType } from "~/types";
 import ExpenseForm from "~/components/Expenses/ExpenseForm.vue";
+import ExpenseQuickEntry from "~/components/Expenses/ExpenseQuickEntry.vue";
 import ResizableDrawer from "~/components/UI/ResizableDrawer.vue";
 import ConfirmDialog from "~/components/UI/ConfirmDialog.vue";
 import PeriodSelector from "~/components/Budget/PeriodSelector.vue";

@@ -112,6 +112,7 @@ export const API_ENDPOINTS = {
   EXPENSES: {
     LIST: '/api/expenses',
     SUMMARY: '/api/expenses/summary',
+    ENTRY_HINTS: '/api/expenses/entry-hints',
     CREATE: '/api/expenses',
     GET_BY_ID: (id: string) => `/api/expenses/${id}`,
     UPDATE: (id: string) => `/api/expenses/${id}`,

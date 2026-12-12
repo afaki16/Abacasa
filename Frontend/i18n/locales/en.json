@@ -746,7 +746,16 @@
     "totalLabel": "Total",
     "mealCardSeparate": "Meal card (separate)",
     "noMatch": "No records match these filters",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "quick": {
+      "title": "Quick entry",
+      "hint": "Use Tab to move between fields and Enter to save.",
+      "amountPlaceholder": "Amount",
+      "descriptionPlaceholder": "Type a description or category",
+      "add": "Add",
+      "saved": "Expense added",
+      "saveFailed": "Could not add the expense"
+    }
   },
   "donations": {
     "title": "Donations",

@@ -52,3 +52,29 @@ export interface ExpenseSummary {
   byCategory: { categoryId: number; categoryName: string; categoryIcon?: string | null; total: number }[]
   byPaymentMethod: { paymentMethodId: number; paymentMethodName: string; type: PaymentMethodType; total: number }[]
 }
+
+/** Hızlı giriş önerisi: açıklamanın son plan dışı kaydındaki alanlar */
+export interface ExpenseDescriptionHint {
+  description: string
+  categoryId: number
+  paymentMethodId: number
+  ownerPersonId?: number | null
+  propertyId?: number | null
+  lastAmount: number
+  /** 'YYYY-MM-DD' */
+  lastDate: string
+  count: number
+}
+
+/** Hızlı giriş önerisi: kategorinin son kaydındaki ödeme aracı/kişi/mülk */
+export interface ExpenseCategoryHint {
+  categoryId: number
+  paymentMethodId: number
+  ownerPersonId?: number | null
+  propertyId?: number | null
+}
+
+export interface ExpenseEntryHints {
+  descriptions: ExpenseDescriptionHint[]
+  categories: ExpenseCategoryHint[]
+}
