@@ -27,6 +27,10 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check English page is up to date
+        working-directory: Landing
+        run: node build/build.mjs --check
+
       - name: Deploy to Cloudflare
         working-directory: Landing
         env:
